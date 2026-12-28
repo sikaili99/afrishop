@@ -331,6 +331,16 @@ public class ProductModel : BaseEntityModel, ILocalizedModel<ProductLocalizedMod
     [GrandResourceDisplayName("Admin.Catalog.Products.Fields.Price")]
     public double Price { get; set; }
 
+    [GrandResourceDisplayName("Admin.Catalog.Products.Fields.Currency")]
+    public string? CurrencyCode { get; set; }
+
+    public IList<SelectListItem> AvailableCurrencies { get; set; } = new List<SelectListItem>();
+
+    /// <summary>
+    ///     The currency the price is entered and shown in: the product's own, else its vendor's default
+    /// </summary>
+    public string? SellerCurrencyCode { get; set; }
+
     [GrandResourceDisplayName("Admin.Catalog.Products.Fields.OldPrice")]
     public double OldPrice { get; set; }
 

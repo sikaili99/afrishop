@@ -45,7 +45,10 @@ public class LencoGateway : IPaymentGateway
         if (settings.EnableMobileMoney &&
             LencoDefaults.Countries.TryGetValue(settings.Country, out var country) &&
             string.Equals(country.Currency, currencyCode, StringComparison.OrdinalIgnoreCase))
-            channels.Add(new PaymentChannelOption(PaymentChannel.MobileMoney, "Mobile money (Airtel Money, MTN MoMo)",
+            channels.Add(new PaymentChannelOption(PaymentChannel.MobileMoney,
+                country.Operators.Count == 1
+                    ? country.Operators[0].Name
+                    : $"Mobile money ({string.Join(", ", country.Operators.Select(o => o.Name))})",
                 country.Operators, settings.Country.ToLowerInvariant()));
 
         if (settings.EnableCard && !string.IsNullOrWhiteSpace(settings.PublicKey) &&

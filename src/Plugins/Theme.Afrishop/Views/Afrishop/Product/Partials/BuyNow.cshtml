@@ -1,0 +1,17 @@
+@model ProductDetailsModel.AddToCartModel
+@if (Model.EnteredPrice)
+{
+    <div class="afs-pwyw">
+        <label for="@($"CustomerEnteredPrice_{Model.ProductId}")">@Loc["Products.EnterProductPrice"]</label>
+        <input type="text" inputmode="decimal" id="@($"CustomerEnteredPrice_{Model.ProductId}")" name="CustomerEnteredPrice" value="@Convert.ToInt32(Math.Ceiling(Model.CustomerEnteredPrice))" class="form-control"/>
+        <small class="text-muted" v-pre>@Model.CustomerEnteredPriceRange</small>
+    </div>
+}
+<input type="hidden" name="EnteredQuantity" value="1"/>
+<input type="hidden" name="BuyNow" value="true"/>
+<button type="button" id="add-to-cart-button-@Model.ProductId" class="afs-btn afs-btn--brand afs-btn--lg afs-btn--block add-to-cart-button"
+        data-productid="@Model.ProductId" data-cart-action="add-details"
+        data-url="@Url.RouteUrl("AddProductDetails", new { productId = Model.ProductId, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart })"
+        data-form="#product-details-form-@(Model.ProductId)">
+    @AfrishopText.Get(Loc, "Theme.Afrishop.Product.BuyNow")
+</button>

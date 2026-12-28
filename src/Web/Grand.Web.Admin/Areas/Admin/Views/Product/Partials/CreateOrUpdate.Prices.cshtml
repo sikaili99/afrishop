@@ -10,7 +10,10 @@
    pnlIsTelecommunicationsOrBroadcastingOrElectronicServices - sits on the same field as before. *@
 <admin-card id="group-prices">
     <div class="grand-fields grand-fields--2col">
-        <admin-field asp-for="Price" suffix="@Model.PrimaryStoreCurrencyCode"/>
+        <admin-field asp-for="CurrencyCode">
+            <admin-select asp-for="CurrencyCode" asp-items="Model.AvailableCurrencies"/>
+        </admin-field>
+        <admin-field asp-for="Price" suffix="@(Model.SellerCurrencyCode ?? Model.PrimaryStoreCurrencyCode)"/>
         <admin-field asp-for="OldPrice" suffix="@Model.PrimaryStoreCurrencyCode"/>
         <admin-field asp-for="CatalogPrice" suffix="@Model.PrimaryStoreCurrencyCode"/>
         <admin-field asp-for="StartPrice" id="pnlStartPrice" suffix="@Model.PrimaryStoreCurrencyCode"/>

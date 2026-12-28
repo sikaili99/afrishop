@@ -1,4 +1,5 @@
-﻿using Grand.Business.Core.Interfaces.Catalog.Discounts;
+﻿using Grand.Web.Extensions;
+using Grand.Business.Core.Interfaces.Catalog.Discounts;
 using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Checkout.CheckoutAttributes;
 using Grand.Business.Core.Interfaces.Checkout.GiftVouchers;
@@ -278,6 +279,9 @@ public class ShoppingCartController : BasePublicController
             return RedirectToRoute("HomePage");
 
         var cart = await _shoppingCartService.GetCurrentCart(_contextAccessor, PrepareCartTypes());
+        if (HttpContext?.RequestServices is { } services && await services.AlignCartCurrency(_contextAccessor, cart) != null)
+            return RedirectToRoute("ShoppingCart", new { checkoutAttributes });
+
         var model = await _mediator.Send(ShoppingCartRequest(cart, validateCheckoutAttributes: checkoutAttributes));
         return View(model);
     }
@@ -384,9 +388,14 @@ public class ShoppingCartController : BasePublicController
             await _shoppingCartService.DeleteShoppingCartItem(_contextAccessor.WorkContext.CurrentCustomer, item,
                 ensureOnlyActiveCheckoutAttributes: true);
 
+        var cart = await _shoppingCartService.GetCurrentCart(_contextAccessor, PrepareCartTypes());
+        var currency = (HttpContext?.RequestServices is { } services
+            ? await services.AlignCartCurrency(_contextAccessor, cart)
+            : null) ?? _contextAccessor.WorkContext.WorkingCurrency;
+
         var miniShoppingCartmodel = await _mediator.Send(new GetMiniShoppingCart {
             Customer = _contextAccessor.WorkContext.CurrentCustomer,
-            Currency = _contextAccessor.WorkContext.WorkingCurrency,
+            Currency = currency,
             Language = _contextAccessor.WorkContext.WorkingLanguage,
             TaxDisplayType = _contextAccessor.WorkContext.TaxDisplayType,
             Store = _contextAccessor.StoreContext.CurrentStore,
@@ -399,8 +408,9 @@ public class ShoppingCartController : BasePublicController
                 sidebarshoppingcartmodel = miniShoppingCartmodel
             });
 
-        var cart = await _shoppingCartService.GetCurrentCart(_contextAccessor, PrepareCartTypes());
-        var shoppingcartmodel = await _mediator.Send(ShoppingCartRequest(cart));
+        var request = ShoppingCartRequest(cart);
+        request.Currency = currency;
+        var shoppingcartmodel = await _mediator.Send(request);
 
         return Json(new {
             totalproducts = string.Format(_translationService.GetResource("ShoppingCart.HeaderQuantity"),

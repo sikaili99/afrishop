@@ -1,0 +1,37 @@
+@model VendorListModel
+@inject IPageHeadBuilder pagebuilder
+@{
+    Layout = "_SingleColumn";
+    pagebuilder.AddTitleParts(Loc["Title.Vendors"]);
+}
+<div class="page vendor-list-page afs-creators-page">
+    <div class="afs-section-head">
+        <h1 class="afs-section-title">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.Title")</h1>
+        <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--ghost")"/>
+    </div>
+    @if (Model.VendorsModel.Any())
+    {
+        <div class="afs-creators__grid afs-creators__grid--wide">
+            @foreach (var item in Model.VendorsModel)
+            {
+                var hasPicture = !string.IsNullOrEmpty(item.PictureModel?.ImageUrl) && !item.PictureModel.ImageUrl.Contains("no-image");
+                <a class="afs-creator afs-creator--card" href="@Url.RouteUrl("Vendor", new { item.SeName })">
+                    @if (hasPicture)
+                    {
+                        <img class="afs-avatar afs-avatar--lg" src="@item.PictureModel!.ImageUrl" alt="" loading="lazy"/>
+                    }
+                    else
+                    {
+                        <span class="afs-avatar afs-avatar--initial afs-avatar--lg" aria-hidden="true">@((item.Name ?? "?").Substring(0, 1).ToUpperInvariant())</span>
+                    }
+                    <span class="afs-creator__name" v-pre>@item.Name</span>
+                </a>
+            }
+        </div>
+        <page-navigation asp-query-param="pagenumber" asp-pagination="Model.PagingModel"/>
+    }
+    else
+    {
+        <p class="text-muted">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.None")</p>
+    }
+</div>

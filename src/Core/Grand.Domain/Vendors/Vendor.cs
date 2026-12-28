@@ -42,6 +42,11 @@ public class Vendor : BaseEntity, ITranslationEntity, ISlugEntity
     public string? Description { get; set; }
 
     /// <summary>
+    ///     Gets or sets the currency the creator prices in by default; null means the store's primary currency
+    /// </summary>
+    public string? CurrencyCode { get; set; }
+
+    /// <summary>
     ///     Gets or sets the store identifier
     /// </summary>
     [AuditReference(typeof(Store))]

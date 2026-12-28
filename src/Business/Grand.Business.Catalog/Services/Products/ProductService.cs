@@ -316,6 +316,7 @@ public class ProductService : IProductService
             .Set(x => x.ParentGroupedProductId, product.ParentGroupedProductId)
             .Set(x => x.PreOrderDateTimeUtc, product.PreOrderDateTimeUtc)
             .Set(x => x.Price, product.Price)
+            .Set(x => x.CurrencyCode, product.CurrencyCode)
             .Set(x => x.ProductCost, product.ProductCost)
             .Set(x => x.ProductLayoutId, product.ProductLayoutId)
             .Set(x => x.ProductTypeId, product.ProductTypeId)

@@ -12,6 +12,7 @@ public class VendorProfile : Profile, IAutoMapperProfile
         CreateMap<Domain.Vendors.Vendor, VendorModel>()
             .ForMember(dest => dest.Locales, mo => mo.Ignore())
             .ForMember(dest => dest.UserFields, mo => mo.Ignore())
+            .ForMember(dest => dest.AvailableCurrencies, mo => mo.Ignore())
             .ForMember(dest => dest.SeName, mo => mo.MapFrom(src => src.GetSeName("", true)));
 
         CreateMap<VendorModel, Domain.Vendors.Vendor>()

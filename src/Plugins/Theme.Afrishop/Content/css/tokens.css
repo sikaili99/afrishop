@@ -1,0 +1,87 @@
+/*
+    Afrishop theme - design tokens.
+
+    The palette lives in --afs-*; Bootstrap's own variables are pointed at it for both
+    schemes, so every component the theme does not restyle still follows the palette.
+    The scheme is switched by ColorScheme.cshtml through data-bs-theme on <html>.
+*/
+
+:root,
+[data-bs-theme=light] {
+    --afs-bg: #faf8f4;
+    --afs-surface: #ffffff;
+    --afs-soft: #f1ede5;
+    --afs-ink: #16181d;
+    --afs-muted: #8b8f99;
+    /* --afs-muted is decoration only; small text uses --afs-muted-text (5.9:1 on bg) */
+    --afs-muted-text: #555a66;
+    --afs-line: #e6e1d8;
+    --afs-brand: #0d7a52;
+    --afs-brand-ink: #ffffff;
+    --afs-brand-soft: #e2f3ea;
+    --afs-accent: #e0702a;
+    --afs-accent-soft: #fdeee3;
+    --afs-sale: #c2410c;
+    --afs-on-image: #ffffff;
+}
+
+[data-bs-theme=dark] {
+    --afs-bg: #121418;
+    --afs-surface: #1b1e24;
+    --afs-soft: #23272f;
+    --afs-ink: #f3f1ec;
+    --afs-muted: #8f95a1;
+    --afs-muted-text: #a9aeb9;
+    --afs-line: #2e333c;
+    --afs-brand: #34c38a;
+    --afs-brand-ink: #0b1a13;
+    --afs-brand-soft: #16362a;
+    --afs-accent: #f29455;
+    --afs-accent-soft: #3a2618;
+    --afs-sale: #f29455;
+    --afs-on-image: #ffffff;
+}
+
+:root,
+[data-bs-theme=light],
+[data-bs-theme=dark] {
+    /* the display face is the body face at a heavier weight */
+    --afs-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --afs-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --afs-track: .04em;
+    --afs-radius: 14px;
+    --afs-radius-sm: 10px;
+    --afs-shadow: 0 1px 2px rgba(22, 24, 29, .04), 0 8px 24px rgba(22, 24, 29, .06);
+
+    --bs-body-bg: var(--afs-bg);
+    --bs-body-bg-rgb: 250, 248, 244;
+    --bs-body-color: var(--afs-ink);
+    --bs-emphasis-color: var(--afs-ink);
+    --bs-secondary-color: var(--afs-muted-text);
+    --bs-tertiary-color: var(--afs-muted-text);
+    --bs-secondary-bg: var(--afs-soft);
+    --bs-tertiary-bg: var(--afs-soft);
+    --bs-border-color: var(--afs-line);
+    --bs-border-radius: var(--afs-radius-sm);
+    --bs-border-radius-sm: 8px;
+    --bs-border-radius-lg: var(--afs-radius);
+    --bs-border-radius-xl: 20px;
+    --bs-link-color: var(--afs-brand);
+    --bs-link-color-rgb: 13, 122, 82;
+    --bs-link-hover-color: var(--afs-ink);
+    --bs-link-hover-color-rgb: 22, 24, 29;
+    --bs-body-font-family: var(--afs-sans);
+    --bs-heading-color: var(--afs-ink);
+    --bs-primary: var(--afs-brand);
+    --bs-primary-rgb: 13, 122, 82;
+    --bs-dark: var(--afs-ink);
+    --bs-light: var(--afs-soft);
+    --bs-focus-ring-color: color-mix(in srgb, var(--afs-brand) 30%, transparent);
+}
+
+[data-bs-theme=dark] {
+    --bs-body-bg-rgb: 18, 20, 24;
+    --bs-link-color-rgb: 52, 195, 138;
+    --bs-link-hover-color-rgb: 243, 241, 236;
+    --bs-primary-rgb: 52, 195, 138;
+}

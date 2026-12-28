@@ -2,6 +2,7 @@
 using Grand.Infrastructure.Models;
 using Grand.Infrastructure.Validators;
 using Grand.Web.Common.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Grand.Web.Vendor.Models.Common;
 
 namespace Grand.Web.Vendor.Models.Vendor;
@@ -15,6 +16,11 @@ public class VendorModel : BaseEntityModel, ILocalizedModel<VendorLocalizedModel
     [GrandResourceDisplayName("Vendor.Fields.Email")]
 
     public string? Email { get; set; }
+
+    [GrandResourceDisplayName("Vendor.Fields.Currency")]
+    public string? CurrencyCode { get; set; }
+
+    public IList<SelectListItem> AvailableCurrencies { get; set; } = new List<SelectListItem>();
 
     [GrandResourceDisplayName("Vendor.Fields.Description")]
     [SanitizeHtml]

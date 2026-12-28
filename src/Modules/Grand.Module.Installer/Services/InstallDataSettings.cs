@@ -208,7 +208,7 @@ public partial class InstallationService
             NewProductsEnabled = true,
             NewProductsOnHomePage = false,
             NewProductsNumberOnHomePage = 6,
-            CompareProductsEnabled = true,
+            CompareProductsEnabled = false,
             CompareProductsNumber = 4,
             ProductSearchAutoCompleteEnabled = true,
             ProductSearchAutoCompleteNumberOfProducts = 10,
@@ -325,7 +325,7 @@ public partial class InstallationService
             LogoPictureId = storePictureId,
             StoreClosed = false,
             //the sample store is presented in the Nordic Editorial theme; a plain install stays on Default
-            DefaultStoreTheme = installSampleData ? "Nordic" : "Default",
+            DefaultStoreTheme = "Afrishop",
             AllowCustomerToSelectTheme = false,
             DisplayCookieInformation = false,
             FacebookLink = "https://www.facebook.com/grandnodecom",
@@ -443,9 +443,9 @@ public partial class InstallationService
                 "Payments.BrainTree"
             ],
             AllowRePostingPayments = true,
-            SkipPaymentIfOnlyOne = false,
+            SkipPaymentIfOnlyOne = true,
             ShowPaymentDescriptions = true,
-            SkipPaymentInfo = false
+            SkipPaymentInfo = true
         });
 
         await _settingRepository.SaveSetting(new OrderApprovalSettings {
@@ -541,10 +541,11 @@ public partial class InstallationService
 
         await _settingRepository.SaveSetting(new VendorSettings {
             DefaultVendorPageSizeOptions = "6, 3, 9",
-            VendorsBlockItemsToDisplay = 0,
+            VendorsBlockItemsToDisplay = 8,
             ShowVendorOnProductDetailsPage = true,
             AllowCustomersToContactVendors = true,
-            AllowCustomersToApplyForVendorAccount = false,
+            AllowCustomersToApplyForVendorAccount = true,
+            AllowVendorsToEditInfo = true,
             AllowAnonymousUsersToReviewVendor = false,
             DefaultVendorRatingValue = 5,
             NumberOfReview = 10,
@@ -561,7 +562,7 @@ public partial class InstallationService
         });
 
         await _settingRepository.SaveSetting(new WidgetSettings {
-            ActiveWidgetSystemNames = ["Widgets.Slider"]
+            ActiveWidgetSystemNames = []
         });
     }
 }

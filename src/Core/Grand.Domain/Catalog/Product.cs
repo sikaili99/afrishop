@@ -491,6 +491,12 @@ public class Product : BaseEntity, ITranslationEntity, ISlugEntity, IGroupLinkEn
     public double Price { get; set; }
 
     /// <summary>
+    ///     Gets or sets the currency the seller priced this product in; null means the vendor's default currency.
+    ///     The exact price in that currency is kept in ProductPrices, Price holds its primary currency equivalent
+    /// </summary>
+    public string? CurrencyCode { get; set; }
+
+    /// <summary>
     ///     Gets or sets the old price
     /// </summary>
     public double OldPrice { get; set; }

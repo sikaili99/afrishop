@@ -1,0 +1,22 @@
+@model IList<BrandModel>
+@inject DisplayOrderHomePage order
+<section class="categoryGrid afs-section afs-brands order-@order.HomePageBrands">
+    <div class="afs-section-head">
+        <h2 class="afs-section-title">@Loc["Brands"]</h2>
+        <a class="afs-section-link" href="@Url.RouteUrl("BrandList")">@Loc["Brands.List"] <span aria-hidden="true">&rarr;</span></a>
+    </div>
+    <ul class="afs-brands__strip">
+        @foreach (var item in Model)
+        {
+            <li>
+                <a class="afs-brands__link" href="@Url.RouteUrl("Brand", new { item.SeName })" title="@item.PictureModel.Title">
+                    @if (!string.IsNullOrEmpty(item.PictureModel.ImageUrl))
+                    {
+                        <img class="afs-brands__pic" src="@item.PictureModel.ImageUrl" alt="" loading="lazy">
+                    }
+                    <span>@item.Name</span>
+                </a>
+            </li>
+        }
+    </ul>
+</section>

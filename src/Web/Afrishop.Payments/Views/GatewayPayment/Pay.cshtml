@@ -20,18 +20,26 @@
     else
     {
         <form method="post" asp-route="@PaymentRoutes.Pay" asp-route-gateway="@Model.Gateway" asp-route-orderGuid="@Model.OrderGuid" id="afs-pay-form">
-            <fieldset class="mb-3">
-                <legend class="form-label fw-semibold fs-6">How would you like to pay?</legend>
-                @foreach (var channel in Model.Channels)
-                {
-                    var id = "afs-channel-" + (int)channel.Channel;
-                    <div class="form-check border rounded p-3 mb-2">
-                        <input class="form-check-input ms-0 me-2" type="radio" name="Channel" id="@id" value="@channel.Channel"
-                               checked="@(channel.Channel == Model.SelectedChannel)" />
-                        <label class="form-check-label" for="@id">@channel.Label</label>
-                    </div>
-                }
-            </fieldset>
+            @if (Model.Channels.Count == 1)
+            {
+                <input type="hidden" name="Channel" value="@Model.Channels[0].Channel" />
+                <p class="fw-semibold mb-3">@Model.Channels[0].Label</p>
+            }
+            else
+            {
+                <fieldset class="mb-3">
+                    <legend class="form-label fw-semibold fs-6">How would you like to pay?</legend>
+                    @foreach (var channel in Model.Channels)
+                    {
+                        var id = "afs-channel-" + (int)channel.Channel;
+                        <div class="form-check border rounded p-3 mb-2">
+                            <input class="form-check-input ms-0 me-2" type="radio" name="Channel" id="@id" value="@channel.Channel"
+                                   checked="@(channel.Channel == Model.SelectedChannel)" />
+                            <label class="form-check-label" for="@id">@channel.Label</label>
+                        </div>
+                    }
+                </fieldset>
+            }
 
             @if (mobile != null)
             {
@@ -62,7 +70,7 @@
         if (!form) return;
         var fields = document.getElementById('afs-mobile-fields');
         function sync() {
-            var chosen = form.querySelector('input[name="Channel"]:checked');
+            var chosen = form.querySelector('input[name="Channel"]:checked, input[name="Channel"][type="hidden"]');
             if (fields) fields.style.display = chosen && chosen.value === 'MobileMoney' ? '' : 'none';
         }
         form.addEventListener('change', sync);

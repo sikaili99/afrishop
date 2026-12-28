@@ -1,0 +1,114 @@
+﻿@using Grand.Business.Core.Interfaces.Storage
+@using Grand.Business.Core.Interfaces.Customers
+@inject IPictureService pictureService
+@inject IVendorService vendorService
+@inject SeoSettings seoSettings
+@{
+    Layout = "_SingleColumn";
+}
+
+@section meta {
+    @if (seoSettings.OpenGraphMetaTags)
+    {
+        <meta property="og:type" content="website"/>
+        <meta property="og:title" content="@seoSettings.DefaultTitle"/>
+        <meta property="og:description" content="@Html.Encode(seoSettings.DefaultMetaDescription)"/>
+        @if (!string.IsNullOrWhiteSpace(seoSettings.StorePictureId))
+        {
+            var picture = await pictureService.GetPictureUrl(seoSettings.StorePictureId);
+            <meta property="og:image" content="@picture"/>
+        }
+
+        <meta property="og:url" content="@Url.ActionContext.HttpContext.Request.GetEncodedUrl()"/>
+    }
+    @if (seoSettings.TwitterMetaTags)
+    {
+        <meta property="twitter:card" content="summary"/>
+        <meta property="twitter:site" content="@seoSettings.DefaultTitle"/>
+        <meta property="twitter:title" content="@seoSettings.DefaultTitle"/>
+        <meta property="twitter:description" content="@Html.Encode(seoSettings.DefaultMetaDescription)"/>
+        @if (!string.IsNullOrWhiteSpace(seoSettings.StorePictureId))
+        {
+            var picture = await pictureService.GetPictureUrl(seoSettings.StorePictureId);
+            <meta property="twitter:image" content="@picture"/>
+        }
+
+        <meta property="twitter:url" content="@Url.ActionContext.HttpContext.Request.GetEncodedUrl()"/>
+    }
+}
+
+@{
+    var creators = await vendorService.GetAllVendors(pageSize: 8);
+}
+<div class="page home-page afs-home custom-container d-flex flex-column mt-0">
+    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_top" })
+    <section class="afs-hero">
+        <div class="afs-hero__copy">
+            <p class="afs-eyebrow">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Eyebrow")</p>
+            <h1 class="afs-hero__title">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Title")</h1>
+            <p class="afs-hero__lead">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Lead")</p>
+            <div class="afs-hero__actions">
+                <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--brand afs-btn--lg")"/>
+                <a class="afs-btn afs-btn--ghost afs-btn--lg" href="@Url.RouteUrl("CategoryList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Browse")</a>
+            </div>
+        </div>
+        <ol class="afs-steps">
+            @foreach (var step in new[] { "Upload", "Share", "Paid" })
+            {
+                <li class="afs-step">
+                    <strong>@AfrishopText.Get(Loc, $"Theme.Afrishop.Step.{step}")</strong>
+                    <span>@AfrishopText.Get(Loc, $"Theme.Afrishop.Step.{step}.Text")</span>
+                </li>
+            }
+        </ol>
+    </section>
+    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_categories" })
+    @await Component.InvokeAsync("HomePageCategories")
+    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_products" })
+    @await Component.InvokeAsync("PersonalizedProducts")
+    @await Component.InvokeAsync("CustomerRecommendedProducts")
+    @await Component.InvokeAsync("SuggestedProducts")
+    @await Component.InvokeAsync("HomePageProducts")
+    @await Component.InvokeAsync("HomePageNewProducts")
+    @await Component.InvokeAsync("CategoryFeaturedProducts")
+    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_best_sellers" })
+    @await Component.InvokeAsync("HomePageBestSellers")
+    @if (creators.Any())
+    {
+        <section class="afs-section afs-creators order-90">
+            <div class="afs-section-head">
+                <h2 class="afs-section-title">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.Title")</h2>
+                <a class="afs-section-link" href="@Url.RouteUrl("VendorList")">@AfrishopText.Get(Loc, "Theme.Afrishop.SeeAll")</a>
+            </div>
+            <div class="afs-creators__grid">
+                @foreach (var creator in creators)
+                {
+                    var avatar = string.IsNullOrEmpty(creator.PictureId) ? null : await pictureService.GetPictureUrl(creator.PictureId, 160);
+                    <a class="afs-creator" href="@Url.RouteUrl("Vendor", new { creator.SeName })">
+                        @if (avatar != null)
+                        {
+                            <img class="afs-avatar" src="@avatar" alt="" loading="lazy"/>
+                        }
+                        else
+                        {
+                            <span class="afs-avatar afs-avatar--initial" aria-hidden="true">@creator.Name?.Substring(0, 1).ToUpperInvariant()</span>
+                        }
+                        <span class="afs-creator__name">@creator.Name</span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_blog" })
+    @await Component.InvokeAsync("HomePageBlog")
+    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_news" })
+    @await Component.InvokeAsync("HomePageNews")
+    <section class="afs-sell-band order-100">
+        <div>
+            <h2>@AfrishopText.Get(Loc, "Theme.Afrishop.Band.Title")</h2>
+            <p>@AfrishopText.Get(Loc, "Theme.Afrishop.Band.Text")</p>
+        </div>
+        <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--light afs-btn--lg")"/>
+    </section>
+    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_bottom" })
+</div>

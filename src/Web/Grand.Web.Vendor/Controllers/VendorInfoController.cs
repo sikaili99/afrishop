@@ -27,8 +27,10 @@ public class VendorInfoController : BaseVendorController
         IContextAccessor contextAccessor,
         ICountryService countryService,
         VendorSettings vendorSettings, 
-        ISeNameService seNameService)
+        ISeNameService seNameService,
+        ICurrencyService currencyService)
     {
+        _currencyService = currencyService;
         _translationService = translationService;
         _vendorService = vendorService;
         _languageService = languageService;
@@ -47,6 +49,7 @@ public class VendorInfoController : BaseVendorController
     private readonly IVendorService _vendorService;
     private readonly ILanguageService _languageService;
     private readonly ICountryService _countryService;
+    private readonly ICurrencyService _currencyService;
     private readonly ISeNameService _seNameService;
     private readonly VendorSettings _vendorSettings;
 
@@ -80,6 +83,13 @@ public class VendorInfoController : BaseVendorController
         model.Address.FaxRequired = _vendorSettings.AddressSettings.FaxRequired;
         model.Address.NoteEnabled = _vendorSettings.AddressSettings.NoteEnabled;
         model.Address.AddressTypeEnabled = false;
+
+        //the currency buyers pay in, unless a product sets its own
+        foreach (var currency in await _currencyService.GetAllCurrencies() ?? [])
+            model.AvailableCurrencies.Add(new SelectListItem {
+                Text = $"{currency.Name} ({currency.CurrencyCode})", Value = currency.CurrencyCode,
+                Selected = currency.CurrencyCode == model.CurrencyCode
+            });
 
         //address
         model.Address.AvailableCountries.Add(new SelectListItem

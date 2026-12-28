@@ -1,0 +1,133 @@
+﻿@using System.Text.Encodings.Web
+@inject IContextAccessor contextAccessor
+@inject StoreInformationSettings StoreInformationSettings
+@inject CommonSettings CommonSettings
+@{
+    var supportRtl = contextAccessor.WorkContext.WorkingLanguage.Rtl;
+
+    @* the promotional line is store content from the HeaderPromoText page; the bar
+       is left out entirely when that page is missing or unpublished (PageBlock renders "") *@
+    var promo = await Component.InvokeAsync("PageBlock", new { systemName = "HeaderPromoText" });
+    string promoHtml;
+    using (var promoWriter = new StringWriter())
+    {
+        promo.WriteTo(promoWriter, HtmlEncoder.Default);
+        promoHtml = promoWriter.ToString();
+    }
+}
+@if (!string.IsNullOrWhiteSpace(promoHtml))
+{
+    <div class="afs-topbar">
+        @Html.Raw(promoHtml)
+    </div>
+}
+<header class="header-nav afs-header" vue-island>
+    <nav class="navbar navbar-light navbar-expand">
+        <div class="container" id="header-container">
+            <div class="menu-container">
+                <button type="button" aria-label="@Loc["Menu"]" class="btn menu-toggler" data-bs-toggle="offcanvas" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+            <partial name="Partials/Logo"/>
+            <ul class="afs-nav">
+                <li><a href="@Url.RouteUrl("CategoryList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Discover")</a></li>
+                <li><a href="@Url.RouteUrl("VendorList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.Title")</a></li>
+            </ul>
+            <button type="button" class="afs-search-trigger" data-bs-toggle="modal" data-bs-target="#search-box">
+                <i class="b-icon bi bi-search" aria-hidden="true"></i>
+                <span>@AfrishopText.Get(Loc, "Theme.Afrishop.SearchPlaceholder")</span>
+            </button>
+            <ul class="navbar-nav top-header-items order-3">
+                <li class="nav-item">
+                    <span class="nav-link">
+                        <div class="form-check form-switch form-check-lg contrast-switch">
+                            <input class="form-check-input" type="checkbox" id="contrast-button" name="contrast-button" v-model="darkMode">
+                            <label class="form-check-label" for="contrast-button">
+                                <span class="visually-hidden">@Loc["Common.DarkMode"]</span>
+                                <i class="b-icon bi bi-sun light text-info" aria-hidden="true"></i>
+                                <i class="b-icon bi bi-moon dark text-dark" aria-hidden="true"></i>
+                            </label>
+                        </div>
+                    </span>
+                </li>
+                <li class="nav-item afs-search-item">
+                    <button type="button" class="nav-link" data-bs-toggle="modal" data-bs-target="#search-box">
+                        <i class="b-icon bi bi-search" :class="[darkMode ? 'text-white' : 'text-dark']" aria-hidden="true"></i>
+                        <span class="visually-hidden">@Loc["Search"]</span>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" data-bs-toggle="offcanvas" data-bs-target="#sidebar-right" aria-controls="sidebar-right">
+                        <i class="b-icon bi bi-person-circle" :class="[darkMode ? 'text-white' : 'text-dark']" aria-hidden="true"></i>
+                        <span class="visually-hidden">@Loc["Account.MyAccount"]</span>
+                    </button>
+                </li>
+                <partial name="Partials/ShoppingCartLinks"/>
+            </ul>
+            <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--brand afs-header-cta")"/>
+        </div>
+    </nav>
+</header>
+@* Drawers and the search modal are rendered at the top level of #app, outside
+   .header-nav: that element is position:sticky with a z-index, so it forms a
+   stacking context, and anything inside it ends up underneath the backdrop that
+   Bootstrap appends to <body>. It also keeps the drawers out of
+   <nav class="navbar-expand">, which Bootstrap would otherwise flatten into the
+   bar. The triggers stay in the header and reference these by id. *@
+<div class="offcanvas @(supportRtl ? "offcanvas-end b-sidebar b-sidebar-right" : "offcanvas-start b-sidebar") shadow" tabindex="-1" id="sidebar-menu" aria-labelledby="sidebar-menu-label">
+    <div class="b-sidebar-header">
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="@Loc["Common.Close"]"></button>
+        <strong class="ms-2" id="sidebar-menu-label"></strong>
+    </div>
+    <div class="b-sidebar-body">
+        @*the catalogue menu is a navigation landmark of its own, and it lives
+            in a drawer rather than inside <nav> up in the bar*@
+        <nav aria-label="@Loc["Categories"]">
+            <ul class="afs-drawer-links">
+                <li><a href="@Url.RouteUrl("CategoryList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Discover")</a></li>
+                <li><a href="@Url.RouteUrl("VendorList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.Title")</a></li>
+            </ul>
+            <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--brand w-100 mb-3")"/>
+            <ul class="Menu -vertical">
+                @await Component.InvokeAsync("Menu")
+            </ul>
+        </nav>
+    </div>
+</div>
+<div class="offcanvas @(!supportRtl ? "offcanvas-end b-sidebar b-sidebar-right" : "offcanvas-start b-sidebar")" tabindex="-1" id="sidebar-right" aria-labelledby="sidebar-right-label">
+    <div class="b-sidebar-header">
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="@Loc["Common.Close"]"></button>
+        <strong class="ms-2" id="sidebar-right-label">@Loc["Account.MyAccount"]</strong>
+    </div>
+    <div class="b-sidebar-body user-panel">
+        <div class="d-inline-flex flex-wrap mb-2">
+            <partial name="Partials/Selector_TaxType"/>
+            <partial name="Partials/Selector_Country" model="@("header")"/>
+            <partial name="Partials/Selector_Language"/>
+            @if (CommonSettings.AllowToSelectStore)
+            {
+                <partial name="Partials/Selector_Store"/>
+            }
+            @if (StoreInformationSettings.AllowCustomerToSelectTheme)
+            {
+                <partial name="Partials/Selector_Theme"/>
+            }
+            @await Component.InvokeAsync("Widget", new { widgetZone = "header_selectors" })
+        </div>
+        <partial name="Partials/HeaderLinks"/>
+    </div>
+</div>
+<partial name="Partials/SidebarPanels"/>
+@*dark-theme dropped: <html> and <body> carry it from Partials/ColorScheme, and
+    the search box is styled off those*@
+<div class="modal fade" id="search-box" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-body">
+                @await Component.InvokeAsync("SearchBox")
+            </div>
+        </div>
+    </div>
+</div>
+<script type="application/json" data-grand-vm="searchModal">{"elements":{"modalId":"search-box"}}</script>

@@ -1,4 +1,6 @@
-﻿using Grand.Business.Core.Events.Catalog;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Grand.Business.Core.Interfaces.Catalog.Prices;
+using Grand.Business.Core.Events.Catalog;
 using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Checkout.Orders;
@@ -367,8 +369,11 @@ public class ProductController : BasePublicController
         if (product == null)
             return new JsonResult("");
 
+        var productCurrencyService = HttpContext?.RequestServices?.GetService<IProductCurrencyService>();
         var modelProduct = await _mediator.Send(new GetProductDetailsAttributeChange {
-            Currency = _contextAccessor.WorkContext.WorkingCurrency,
+            Currency = productCurrencyService != null
+                ? await productCurrencyService.GetProductCurrency(product)
+                : _contextAccessor.WorkContext.WorkingCurrency,
             Customer = _contextAccessor.WorkContext.CurrentCustomer,
             Store = _contextAccessor.StoreContext.CurrentStore,
             Model = model,

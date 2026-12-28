@@ -4,8 +4,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Grand.Modules.Tests.Installer;
 
 /// <summary>
-///     A sample-data install opens in the Nordic theme with a header promo line; a plain install
-///     stays on Default with no promo page. Read from the installer sources, like the other
+///     Every install opens in the Afrishop creator theme; a sample-data install also gets a header
+///     promo line, a plain install no promo page. Read from the installer sources, like the other
 ///     sample-data guards in this folder.
 /// </summary>
 [TestClass]
@@ -14,9 +14,9 @@ public class SampleThemeTests
     private static string Read(string file) => File.ReadAllText(Path.Combine(RepositoryPaths.InstallerServices, file));
 
     [TestMethod]
-    public void DefaultStoreTheme_IsNordicOnlyForSampleInstalls()
+    public void DefaultStoreTheme_IsAfrishop()
     {
-        StringAssert.Contains(Read("InstallDataSettings.cs"), "DefaultStoreTheme = installSampleData ? \"Nordic\" : \"Default\"");
+        StringAssert.Contains(Read("InstallDataSettings.cs"), "DefaultStoreTheme = \"Afrishop\"");
     }
 
     [TestMethod]

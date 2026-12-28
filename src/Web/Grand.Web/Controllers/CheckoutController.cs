@@ -107,6 +107,9 @@ public class CheckoutController : BasePublicController
         if (await _groupService.IsGuest(customer) && !await GuestCanCheckOut(cart))
             return Challenge();
 
+        if (HttpContext?.RequestServices is { } services && await services.AlignCartCurrency(_contextAccessor, cart) != null)
+            return RedirectToRoute("Checkout");
+
         //reset checkout data
         await _customerService.ResetCheckoutData(customer, _contextAccessor.StoreContext.CurrentStore.Id);
 

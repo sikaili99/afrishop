@@ -1,0 +1,14 @@
+@model IList<CategoryModel>
+@inject DisplayOrderHomePage order
+<section class="afs-section afs-cats order-@order.HomePageCategories">
+    <div class="afs-section-head">
+        <h2 class="afs-section-title">@AfrishopText.Get(Loc, "Theme.Afrishop.Categories.Title")</h2>
+        <a class="afs-section-link" href="@Url.RouteUrl("CategoryList")">@AfrishopText.Get(Loc, "Theme.Afrishop.SeeAll")</a>
+    </div>
+    <ul class="afs-chips">
+        @foreach (var item in Model)
+        {
+            <li><a class="afs-chip" href="@Url.RouteUrl("Category", new { item.SeName })" v-pre>@item.Name</a></li>
+        }
+    </ul>
+</section>

@@ -46,11 +46,11 @@
         confirmOrderStepNumber -= 2;
     }
 }
-<div class="page checkout-page" vue-island="vmorder">
+<div class="page checkout-page@(Model.ShippingRequired ? "" : " checkout-page--express")" vue-island="vmorder" data-express="@((!Model.ShippingRequired).ToString().ToLower())">
     <h1 class="generalTitle h2 my-3">@Loc["Checkout"]</h1>
     @await Component.InvokeAsync("Widget", new { widgetZone = "checkout_content_before" })
     <div class="col-12 px-0">
-        <div class="opc-header">
+        <div class="opc-header@(Model.ShippingRequired ? "" : " d-none")">
             @if (Model.ShippingRequired)
             {
                 <div class="card-header">
@@ -133,7 +133,8 @@
                                     {
                                         <a class="btn btn-secondary" id="back-billing" href="#" @@click="vmorder.backStep(vmorder.previousStep)">@Loc["Common.Back"]</a>
                                     }
-                                    <input type="button" title="@Loc["Common.Continue"]" class="btn btn-info new-address-next-step-button"
+                                    @{ var billingButtonText = Model.ShippingRequired ? Loc["Common.Continue"] : Loc["Checkout.ContinueToPayment"]; }
+                                    <input type="button" title="@billingButtonText" class="btn btn-info new-address-next-step-button"
                                            @if (Model.BillingAddress?.ExistingAddresses.Any() == true)
                                            {
                                                <text>@@click="vmorder.saveStep('vBilling', 'billingSubmit', vm.$refs.billingSelect.value === '')"</text>
@@ -142,7 +143,7 @@
                                            {
                                                <text>@@click="vmorder.saveStep('vBilling', 'billingSubmit', true)"</text>
                                            }
-                                           value="@Loc["Common.Continue"]"/>
+                                           value="@billingButtonText"/>
                                     <span class="please-wait" id="billing-please-wait" style="display: none;">@Loc["Common.LoadingNextStep"]</span>
                                 </div>
                             </div>

@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Grand.Business.Core.Interfaces.Catalog.Prices;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Common.Directory;
 using Grand.Business.Core.Interfaces.Common.Localization;
@@ -19,13 +20,14 @@ public record ShoppingCartWarningsValidatorRecord(
 public class ShoppingCartWarningsValidator : AbstractValidator<ShoppingCartWarningsValidatorRecord>
 {
     public ShoppingCartWarningsValidator(ITranslationService translationService, IProductService productService,
-        IGroupService groupService)
+        IGroupService groupService, IProductCurrencyService? productCurrencyService = null)
     {
         RuleFor(x => x).CustomAsync(async (value, context, _) =>
         {
             var hasStandardProducts = false;
             var hasRecurringProducts = false;
             var hasRecurringProductsMix = false;
+            var currencies = new HashSet<string>();
 
             (RecurringCyclePeriod recurringCyclePeriod, int recurringCycleLength, int recurringTotalCycles)?
                 recurringProducts = null;
@@ -39,6 +41,9 @@ public class ShoppingCartWarningsValidator : AbstractValidator<ShoppingCartWarni
                         sci.ProductId));
                     return;
                 }
+
+                if (productCurrencyService != null && sci.ShoppingCartTypeId != ShoppingCartType.Wishlist)
+                    currencies.Add((await productCurrencyService.GetProductCurrency(product)).CurrencyCode);
 
                 if (product.IsRecurring)
                 {
@@ -57,6 +62,10 @@ public class ShoppingCartWarningsValidator : AbstractValidator<ShoppingCartWarni
                     hasStandardProducts = true;
                 }
             }
+
+            //products are paid in the currency their sellers set, so one checkout holds one currency
+            if (currencies.Count > 1)
+                context.AddFailure(translationService.GetResource("ShoppingCart.CannotMixCurrencies", value.Language.Id));
 
             //don't mix standard and recurring products
             if (hasStandardProducts && hasRecurringProducts)

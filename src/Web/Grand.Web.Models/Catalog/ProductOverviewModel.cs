@@ -30,6 +30,14 @@ public class ProductOverviewModel : BaseEntityModel
     public string? Gtin { get; set; }
     public string? Mpn { get; set; }
     public string? BrandName { get; set; }
+
+    /// <summary>
+    ///     The creator selling the product and the link to their page; empty for the store's own products
+    /// </summary>
+    public string? VendorName { get; set; }
+
+    public string? VendorUrl { get; set; }
+
     public bool IsFreeShipping { get; set; }
     public bool ShowSku { get; set; }
     public bool ShowQty { get; set; }
@@ -77,6 +85,11 @@ public class ProductOverviewModel : BaseEntityModel
         public string? Price { get; set; }
         public bool CallForPrice { get; set; }
         public double PriceValue { get; set; }
+
+        /// <summary>
+        ///     The price in the visitor's own currency, when it differs from the seller's
+        /// </summary>
+        public string? ApproxPrice { get; set; }
         public bool PriceIncludesTax { get; set; }
         public string? StartPrice { get; set; }
         public double StartPriceValue { get; set; }

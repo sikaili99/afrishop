@@ -19,6 +19,19 @@ public partial class InstallationService
                 RoundingTypeId = RoundingType.Rounding001,
                 MidpointRoundId = MidpointRounding.ToEven
             },
+            //mobile money is paid in kwacha; set the rate to the current one before going live
+            new() {
+                Name = "Zambian Kwacha",
+                CurrencyCode = "ZMW",
+                Rate = 26,
+                DisplayLocale = "",
+                CustomFormatting = "K0.00",
+                NumberDecimal = 2,
+                Published = true,
+                DisplayOrder = 0,
+                RoundingTypeId = RoundingType.Rounding001,
+                MidpointRoundId = MidpointRounding.AwayFromZero
+            },
             new() {
                 Name = "Euro",
                 CurrencyCode = "EUR",

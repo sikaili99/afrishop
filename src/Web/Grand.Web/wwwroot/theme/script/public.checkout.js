@@ -301,6 +301,10 @@ var vmorder = Vue.registerViewModel('vmorder', new Vue({
                             vmorder.OrderReviewData = model.OrderReviewData;
                             vmorder.Confirm = true;
                             vmorder.updateTotals();
+                            if (vmorder.canSkipConfirm(model)) {
+                                //after the billing save has released its wait, so the confirm save is not refused
+                                setTimeout(function () { vmorder.vConfirmOrder.save(); }, 0);
+                            }
                         }
 
                         if (!response.data.wrong_billing_address) {
@@ -733,6 +737,20 @@ var vmorder = Vue.registerViewModel('vmorder', new Vue({
                     vmorder.Checkout.setStepResponse(response);
                 }
             };
+        },
+        /**
+         * A digital order (nothing to ship) goes from the buyer's details straight to the payment page,
+         * unless the confirm step has something for the buyer to read, accept or fill in.
+         */
+        canSkipConfirm(model) {
+            var page = document.querySelector('.checkout-page');
+            return !!page && page.dataset.express === 'true'
+                && model.MinOrderTotalWarning == null
+                && !model.OrderPlacementBlocked
+                && !model.OrderApprovalRequired
+                && !(model.Warnings && model.Warnings.length)
+                && model.PurchaseOrderNumberMode != 20
+                && !(vmorder.cart && vmorder.cart.TermsOfServiceOnOrderConfirmPage);
         },
         vmConfirmOrder() {
             this.vConfirmOrder = {

@@ -52,7 +52,7 @@ public class VendorInfoControllerTests
         var httpContext = new DefaultHttpContext();
         _controller = new VendorInfoController(translationService.Object, _vendorService.Object,
             Mock.Of<ILanguageService>(), contextAccessor.Object, Mock.Of<ICountryService>(),
-            new VendorSettings { AllowVendorsToEditInfo = true }, _seNameService.Object) {
+            new VendorSettings { AllowVendorsToEditInfo = true }, _seNameService.Object, Mock.Of<ICurrencyService>()) {
             ControllerContext = new ControllerContext { HttpContext = httpContext },
             TempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>())
         };

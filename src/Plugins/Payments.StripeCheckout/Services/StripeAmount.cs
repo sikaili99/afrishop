@@ -24,7 +24,7 @@ public static class StripeAmount
 
     public static decimal ToMinorUnits(double amount, string? currencyCode)
     {
-        return (decimal)amount * Multiplier(currencyCode);
+        return Math.Round((decimal)amount * Multiplier(currencyCode), MidpointRounding.AwayFromZero);
     }
 
     public static double FromMinorUnits(long amount, string? currencyCode)

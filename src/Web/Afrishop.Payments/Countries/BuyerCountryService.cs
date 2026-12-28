@@ -4,6 +4,7 @@ using Grand.Domain.Common;
 using Grand.Domain.Customers;
 using Grand.Domain.Directory;
 using Grand.Infrastructure;
+using System.Globalization;
 using Microsoft.AspNetCore.Http;
 
 namespace Afrishop.Payments.Countries;
@@ -24,6 +25,12 @@ public interface IBuyerCountryService
     ///     Saves the buyer's choice. Returns false when the code is not a published country.
     /// </summary>
     Task<bool> SetCountry(Customer customer, string twoLetterIsoCode);
+
+    /// <summary>
+    ///     The currency of the buyer's country when the store has it published, else null. Shown only as a hint
+    ///     next to the seller's price; buyers always pay in the currency the seller set.
+    /// </summary>
+    Task<Currency?> GetLocalCurrency(Customer? customer);
 }
 
 public class BuyerCountryService : IBuyerCountryService
@@ -35,6 +42,7 @@ public class BuyerCountryService : IBuyerCountryService
 
     private readonly IContextAccessor _contextAccessor;
     private readonly ICountryService _countryService;
+    private readonly ICurrencyService? _currencyService;
     private readonly ICustomerService _customerService;
     private readonly IHttpContextAccessor _httpContextAccessor;
 
@@ -42,8 +50,10 @@ public class BuyerCountryService : IBuyerCountryService
         ICountryService countryService,
         ICustomerService customerService,
         IContextAccessor contextAccessor,
-        IHttpContextAccessor httpContextAccessor)
+        IHttpContextAccessor httpContextAccessor,
+        ICurrencyService? currencyService = null)
     {
+        _currencyService = currencyService;
         _countryService = countryService;
         _customerService = customerService;
         _contextAccessor = contextAccessor;
@@ -74,6 +84,27 @@ public class BuyerCountryService : IBuyerCountryService
 
         await _customerService.UpdateUserField(customer, SystemCustomerFieldNames.CountryId, country.Id);
         return true;
+    }
+
+    public async Task<Currency?> GetLocalCurrency(Customer? customer)
+    {
+        var storeId = _contextAccessor.StoreContext.CurrentStore?.Id;
+        if (_currencyService == null || string.IsNullOrEmpty(storeId)) return null;
+        if (await GetCountry(customer) is not { } country) return null;
+
+        string code;
+        try
+        {
+            code = new RegionInfo(country.TwoLetterIsoCode).ISOCurrencySymbol;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+
+        var currency = await _currencyService.GetCurrencyByCode(code);
+        if (currency is not { Published: true }) return null;
+        return (await _currencyService.GetAllCurrencies(storeId: storeId)).Any(c => c.Id == currency.Id) ? currency : null;
     }
 
     internal static bool IsCountryCode(string? code) =>

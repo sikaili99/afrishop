@@ -77,6 +77,7 @@ public class StartupApplication : IStartupApplication
         serviceCollection.AddScoped<IInventoryManageService, InventoryManageService>();
         serviceCollection.AddScoped<IStockQuantityService, StockQuantityService>();
         serviceCollection.AddScoped<IPricingService, PricingService>();
+        serviceCollection.AddScoped<IProductCurrencyService, ProductCurrencyService>();
         serviceCollection.AddScoped<ISearchTermService, SearchTermService>();
         serviceCollection.AddScoped<IMeasureService, MeasureService>();
     }

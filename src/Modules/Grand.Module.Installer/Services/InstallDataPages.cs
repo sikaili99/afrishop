@@ -134,7 +134,7 @@ public partial class InstallationService
                 DisplayOrder = 1,
                 Title = "",
                 Body =
-                    "<p>Provide information about the application process for creating a seller (vendor) account. You can edit this in the admin panel.</p>",
+                    "<p>Create your creator page in a minute. Add your products, share your link and get paid by mobile money or card.</p>",
                 PageLayoutId = defaultPageLayout.Id,
                 Published = true
             },
@@ -203,7 +203,7 @@ public partial class InstallationService
                 IsPasswordProtected = false,
                 DisplayOrder = 1,
                 Title = "",
-                Body = "<p>Free shipping on orders over $75 &middot; 30-day returns</p>",
+                Body = "<p>Pay with Airtel Money, MTN MoMo or card &middot; Instant downloads</p>",
                 PageLayoutId = defaultPageLayout.Id,
                 Published = true
             });

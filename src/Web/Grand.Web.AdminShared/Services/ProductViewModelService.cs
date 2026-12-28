@@ -1,4 +1,5 @@
-﻿using Grand.Business.Core.Extensions;
+﻿using Grand.Business.Core.Interfaces.Catalog.Prices;
+using Grand.Business.Core.Extensions;
 using Grand.Web.AdminShared.Models.Inventory;
 using Grand.Business.Core.Interfaces.Catalog.Brands;
 using Grand.Business.Core.Interfaces.Catalog.Categories;
@@ -68,7 +69,8 @@ public class ProductViewModelService(
     ISettingService settingService,
     IProductUnitService productUnitService,
     IWarehouseLocationService locationService,
-    IProductReservationService productReservationService)
+    IProductReservationService productReservationService,
+    IProductCurrencyService? productCurrencyService = null)
     : IProductViewModelService
 {
     private StockSource ManualEditSource(Product product)
@@ -259,6 +261,7 @@ public class ProductViewModelService(
         ArgumentNullException.ThrowIfNull(model);
 
         model.PrimaryStoreCurrencyCode = (await currencyService.GetCurrencyById(currencySettings.PrimaryStoreCurrencyId))?.CurrencyCode;
+        await PrepareCurrency(model, product, excludeProperties);
         model.BaseWeightIn = (await measureService.GetMeasureWeightById(measureSettings.BaseWeightId))?.Name;
         model.BaseDimensionIn = (await measureService.GetMeasureDimensionById(measureSettings.BaseDimensionId))?.Name;
         var inventorySettings = await settingService.LoadSetting<InventorySettings>();
@@ -738,6 +741,29 @@ public class ProductViewModelService(
         return products;
     }
 
+    /// <summary>
+    ///     The price is entered in the product's own currency; blank uses the vendor's default
+    /// </summary>
+    private async Task PrepareCurrency(ProductModel model, Product? product, bool excludeProperties)
+    {
+        model.AvailableCurrencies.Add(new SelectListItem { Text = "", Value = "" });
+        foreach (var currency in await currencyService.GetAllCurrencies() ?? [])
+            model.AvailableCurrencies.Add(new SelectListItem {
+                Text = $"{currency.Name} ({currency.CurrencyCode})", Value = currency.CurrencyCode,
+                Selected = currency.CurrencyCode == model.CurrencyCode
+            });
+
+        if (productCurrencyService == null || product == null)
+        {
+            model.SellerCurrencyCode = model.PrimaryStoreCurrencyCode;
+            return;
+        }
+
+        model.SellerCurrencyCode = (await productCurrencyService.GetProductCurrency(product)).CurrencyCode;
+        if (!excludeProperties)
+            model.Price = await productCurrencyService.GetSellerPrice(product);
+    }
+
     public virtual async Task<Product> InsertProductModel(ProductModel model)
     {
         //product
@@ -786,6 +812,9 @@ public class ProductViewModelService(
         await SaveProductWarehouseInventory(product, model.ProductWarehouseInventoryModels);
 
         await productService.UpdateProduct(product);
+
+        if (productCurrencyService != null)
+            await productCurrencyService.SetSellerPrice(product, model.Price);
 
         return product;
     }
@@ -877,6 +906,8 @@ public class ProductViewModelService(
         //UpdateProduct leaves the interval out, so only the panels, whose Save checks the unit, change it
         await productService.UpdateProductField(product, x => x.Interval, product.Interval);
         await productService.UpdateProductField(product, x => x.IntervalUnitId, product.IntervalUnitId);
+        if (productCurrencyService != null)
+            await productCurrencyService.SetSellerPrice(product, model.Price);
 
         //stock, kept in one place: a product kept per warehouse has its stock in the rows below
         if (product.ManageInventoryMethodId == ManageInventoryMethod.ManageStock && !product.UseMultipleWarehouses &&

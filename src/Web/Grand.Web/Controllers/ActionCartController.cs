@@ -1,4 +1,9 @@
-﻿using Grand.Business.Core.Extensions;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Grand.Domain.Directory;
+using Grand.Domain.Customers;
+using Grand.Business.Core.Interfaces.Customers;
+using Grand.Business.Core.Interfaces.Catalog.Prices;
+using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Checkout.Orders;
 using Grand.Business.Core.Interfaces.Common.Directory;
@@ -170,15 +175,40 @@ public class ActionCartController : BasePublicController
         return null;
     }
 
-    private async Task<double?> GetCustomerEnteredPrice(ProductDetailsCart model)
+    private async Task<double?> GetCustomerEnteredPrice(ProductDetailsCart model, Product product)
     {
         double? customerEnteredPriceConverted = null;
         if (double.TryParse(model.CustomerEnteredPrice, out var customerEnteredPrice))
             customerEnteredPriceConverted =
-                await _currencyService.ConvertToPrimaryStoreCurrency(customerEnteredPrice,
-                    _contextAccessor.WorkContext.WorkingCurrency);
+                await _currencyService.ConvertToPrimaryStoreCurrency(customerEnteredPrice, await SellerCurrency(product));
 
         return customerEnteredPriceConverted;
+    }
+
+    /// <summary>
+    ///     The currency the product is sold in: the product page shows and takes prices in it
+    /// </summary>
+    private async Task<Currency> SellerCurrency(Product product)
+    {
+        var productCurrency = HttpContext?.RequestServices?.GetService<IProductCurrencyService>();
+        return productCurrency != null
+            ? await productCurrency.GetProductCurrency(product)
+            : _contextAccessor.WorkContext.WorkingCurrency;
+    }
+
+    /// <summary>
+    ///     The cart is paid in its products' currency, so the buyer's currency follows what they put in the cart
+    /// </summary>
+    private async Task UseCartCurrency(Product product, ShoppingCartType cartType)
+    {
+        if (cartType == ShoppingCartType.Wishlist) return;
+        var currency = await SellerCurrency(product);
+        if (currency.Id == _contextAccessor.WorkContext.WorkingCurrency.Id) return;
+
+        var customerService = HttpContext?.RequestServices?.GetService<ICustomerService>();
+        if (customerService != null)
+            await customerService.UpdateUserField(_contextAccessor.WorkContext.CurrentCustomer,
+                SystemCustomerFieldNames.CurrencyId, currency.Id, _contextAccessor.StoreContext.CurrentStore.Id);
     }
 
     /// <summary>
@@ -294,6 +324,8 @@ public class ActionCartController : BasePublicController
                 redirect = Url.RouteUrl("Product", new { SeName = product.GetSeName(_contextAccessor.WorkContext.WorkingLanguage.Id) })
             });
 
+        await UseCartCurrency(product, model.ShoppingCartTypeId);
+
         var addtoCartModel = await _mediator.Send(new GetAddToCart {
             Product = product,
             Customer = customer,
@@ -398,7 +430,7 @@ public class ActionCartController : BasePublicController
             return message;
 
         double? customerEnteredPriceConverted = null;
-        if (product.EnteredPrice) customerEnteredPriceConverted = await GetCustomerEnteredPrice(model);
+        if (product.EnteredPrice) customerEnteredPriceConverted = await GetCustomerEnteredPrice(model, product);
         //product attributes
         var attributes = await _mediator.Send(new GetParseProductAttributes
             { Product = product, Attributes = model.Attributes });
@@ -455,6 +487,8 @@ public class ActionCartController : BasePublicController
                 message = addToCartWarnings.ToArray()
             });
 
+        await UseCartCurrency(product, model.ShoppingCartTypeId);
+
         var addtoCartModel = await _mediator.Send(new GetAddToCart {
             Product = product,
             Customer = _contextAccessor.WorkContext.CurrentCustomer,
@@ -505,6 +539,11 @@ public class ActionCartController : BasePublicController
             case ShoppingCartType.ShoppingCart:
             default:
             {
+                if (model.BuyNow)
+                    return Json(new {
+                        redirect = Url.RouteUrl("Checkout")
+                    });
+
                 if (_shoppingCartSettings.DisplayCartAfterAddingProduct)
                     //redirect to the shopping cart page
                     return Json(new {
@@ -605,8 +644,7 @@ public class ActionCartController : BasePublicController
         if (product.EnteredPrice)
             if (double.TryParse(model.CustomerEnteredPrice, out var customerEnteredPrice))
                 customerEnteredPriceConverted =
-                    await _currencyService.ConvertToPrimaryStoreCurrency(customerEnteredPrice,
-                        _contextAccessor.WorkContext.WorkingCurrency);
+                    await _currencyService.ConvertToPrimaryStoreCurrency(customerEnteredPrice, await SellerCurrency(product));
 
         #endregion
 

@@ -1,0 +1,26 @@
+@using Grand.Business.Core.Interfaces.Common.Directory
+@using Grand.Domain.Vendors
+@model string
+@inject IContextAccessor contextAccessor
+@inject IGroupService groupService
+@inject VendorSettings vendorSettings
+@{
+    var customer = contextAccessor.WorkContext.CurrentCustomer;
+    string? href = null;
+    string? label = null;
+    if (contextAccessor.WorkContext.CurrentVendor != null)
+    {
+        href = Url.Content("~/Vendor");
+        label = AfrishopText.Get(Loc, "Theme.Afrishop.Dashboard");
+    }
+    else if (vendorSettings.AllowCustomersToApplyForVendorAccount)
+    {
+        var apply = Url.RouteUrl("ApplyVendorAccount");
+        href = await groupService.IsRegistered(customer) ? apply : Url.RouteUrl("Register", new { returnUrl = apply });
+        label = AfrishopText.Get(Loc, "Theme.Afrishop.StartSelling");
+    }
+}
+@if (href != null)
+{
+    <a class="@Model" href="@href" v-pre>@label</a>
+}

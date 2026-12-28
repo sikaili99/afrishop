@@ -24,7 +24,7 @@ public class StorefrontTextViewTests
     //resources, urls and form helpers, and values the store computes: numbers, dates, prices and result messages
     private static readonly Regex NotAName = new(
         """
-        ^@(Loc\["[^"]*"\]$|Html\.(Raw\(Loc\["[^"]*"\]\)|AntiForgeryToken\(|Hidden\(|Password\(|ActionLink\(Loc)|Json\.Serialize\(|Url\.|await\s|NordicText\.)
+        ^@(Loc\["[^"]*"\]$|Html\.(Raw\(Loc\["[^"]*"\]\)|AntiForgeryToken\(|Hidden\(|Password\(|ActionLink\(Loc)|Json\.Serialize\(|Url\.|await\s|NordicText\.|AfrishopText\.)
         |\{\{
         |\.ToString\((CultureInfo|"g"|"0\.0"|"tt|"MMMM")
         |(Price|PriceWithDiscount|LowestPrice30Days|HighestBid|StartPrice|PickupFee|ChargeStr|CurrencyCode)\)?$

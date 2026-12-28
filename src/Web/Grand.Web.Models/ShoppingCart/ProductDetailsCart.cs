@@ -25,4 +25,9 @@ public class ProductDetailsCart
 
     public string? Reservation { get; set; }
     public string? CustomerEnteredPrice { get; set; }
+
+    /// <summary>
+    ///     Go straight to checkout once the product is in the cart
+    /// </summary>
+    public bool BuyNow { get; set; }
 }

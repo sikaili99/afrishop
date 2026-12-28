@@ -1,4 +1,5 @@
-﻿using Grand.Business.Core.Interfaces.Common.Directory;
+﻿using Grand.Business.Core.Commands.Customers;
+using Grand.Business.Core.Interfaces.Common.Directory;
 using Grand.Business.Core.Interfaces.Common.Seo;
 using Grand.Business.Core.Interfaces.Customers;
 using Grand.Business.Core.Interfaces.Messages;
@@ -173,11 +174,14 @@ public class VendorController : BasePublicController
             await _vendorService.UpdateVendor(vendor);
 
             //associate to the current customer
-            //but a store owner will have to manually activate this vendor
-            //if he wants to grant access to admin area
             _contextAccessor.WorkContext.CurrentCustomer.VendorId = vendor.Id;
             await _customerService.UpdateCustomerField(_contextAccessor.WorkContext.CurrentCustomer.Id, x => x.VendorId,
                 _contextAccessor.WorkContext.CurrentCustomer.VendorId);
+
+            //creators sign up themselves; an admin can still deactivate one
+            await _mediator.Send(new ActiveVendorCommand {
+                Vendor = vendor, Active = true, CustomerIds = [_contextAccessor.WorkContext.CurrentCustomer.Id]
+            });
 
             //notify store owner here (email)
             await _vendorMessageProviderService.SendNewVendorAccountApplyStoreOwnerMessage(_contextAccessor.WorkContext.CurrentCustomer,

@@ -44,6 +44,9 @@
 <admin-card>
     <div class="grand-fields grand-fields--2col">
         <admin-field asp-for="Email"/>
+        <admin-field asp-for="CurrencyCode">
+            <admin-select asp-for="CurrencyCode" asp-items="Model.AvailableCurrencies"/>
+        </admin-field>
         <admin-field asp-for="AllowCustomersToSelectPageSize"/>
         <admin-field asp-for="PageSize" id="pnlPageSize" size="sm"/>
         <admin-field asp-for="PageSizeOptions" id="pnlPageSizeOptions"/>
