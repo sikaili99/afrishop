@@ -31,7 +31,8 @@ public class VendorAddressValidator : BaseGrandValidator<VendorAddressModel>
             {
                 var countryId = !string.IsNullOrEmpty(x.CountryId) ? x.CountryId : "";
                 var country = await countryService.GetCountryById(countryId);
-                if (country == null || !country.StateProvinces.Any()) return false;
+                if (country == null) return false;
+                if (!country.StateProvinces.Any()) return true;
                 //if yes, then ensure that state is selected
                 if (string.IsNullOrEmpty(y)) return false;
                 return country.StateProvinces.FirstOrDefault(s => s.Id == y) != null;

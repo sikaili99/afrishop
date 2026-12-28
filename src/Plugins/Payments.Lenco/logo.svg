@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60" role="img" aria-label="Mobile money or card">
+  <rect width="120" height="60" rx="8" fill="#0f766e"/>
+  <rect x="14" y="12" width="20" height="36" rx="4" fill="none" stroke="#fff" stroke-width="3"/>
+  <circle cx="24" cy="42" r="2" fill="#fff"/>
+  <rect x="44" y="20" width="34" height="22" rx="3" fill="none" stroke="#fff" stroke-width="3"/>
+  <rect x="44" y="26" width="34" height="4" fill="#fff"/>
+  <text x="84" y="37" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#fff">PAY</text>
+</svg>

@@ -111,7 +111,7 @@ public abstract class BaseProductController(
             Success(translationService.GetResource($"{scope.ResourceKeyPrefix}.Catalog.Products.Added"));
             //a popup has no list to go back to: it goes on as the quick-edit popup of the new product
             if (popup) return RedirectToAction("Edit", new { id = product.Id, popup = true });
-            return continueEditing ? RedirectToAction("Edit", new { id = product.Id }) : RedirectToAction("List");
+            return continueEditing || model.IsDownload ? RedirectToAction("Edit", new { id = product.Id }) : RedirectToAction("List");
         }
 
         if (scope.DefaultStoreId is not null) model.StoreId = scope.DefaultStoreId;

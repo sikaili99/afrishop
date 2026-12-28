@@ -27,6 +27,8 @@
 		<ProjectReference Include="..\Grand.Web.Admin\Grand.Web.Admin.csproj" />
 		<ProjectReference Include="..\Grand.Web.Vendor\Grand.Web.Vendor.csproj" />
 		<ProjectReference Include="..\Grand.Web.Store\Grand.Web.Store.csproj" />
+		<!-- Afrishop: shared payment-gateway layer (mobile money, card, ...) for gateway plugins -->
+		<ProjectReference Include="..\Afrishop.Payments\Afrishop.Payments.csproj" />
 	</ItemGroup>
 	
 	<ItemGroup>

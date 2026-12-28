@@ -163,13 +163,13 @@
                         <li class="email">
                             @Loc["Order.Email"]: @Model.BillingAddress.Email
                         </li>
-                        @if (Model.BillingAddress.PhoneEnabled)
+                        @if ((Model.BillingAddress.PhoneEnabled && !string.IsNullOrEmpty(Model.BillingAddress.PhoneNumber)))
                         {
                             <li class="phone">
                                 @Loc["Order.Phone"]: @Model.BillingAddress.PhoneNumber
                             </li>
                         }
-                        @if (Model.BillingAddress.FaxEnabled)
+                        @if ((Model.BillingAddress.FaxEnabled && !string.IsNullOrEmpty(Model.BillingAddress.FaxNumber)))
                         {
                             <li class="fax">
                                 @Loc["Order.Fax"]: @Model.BillingAddress.FaxNumber
@@ -187,7 +187,7 @@
                                 @Model.BillingAddress.VatNumber
                             </li>
                         }
-                        @if (Model.BillingAddress.StreetAddressEnabled)
+                        @if ((Model.BillingAddress.StreetAddressEnabled && !string.IsNullOrEmpty(Model.BillingAddress.Address1)))
                         {
                             <li class="address1">
                                 @Model.BillingAddress.Address1
@@ -199,24 +199,24 @@
                                 @Model.BillingAddress.Address2
                             </li>
                         }
-                        @if (Model.BillingAddress.CityEnabled ||
-                             Model.BillingAddress.StateProvinceEnabled ||
-                             Model.BillingAddress.ZipPostalCodeEnabled)
+                        @if ((Model.BillingAddress.CityEnabled && !string.IsNullOrEmpty(Model.BillingAddress.City)) ||
+                             (Model.BillingAddress.StateProvinceEnabled && !string.IsNullOrEmpty(Model.BillingAddress.StateProvinceName)) ||
+                             (Model.BillingAddress.ZipPostalCodeEnabled && !string.IsNullOrEmpty(Model.BillingAddress.ZipPostalCode)))
                         {
                             <li class="city-state-zip">
-                                @if (Model.BillingAddress.CityEnabled)
+                                @if ((Model.BillingAddress.CityEnabled && !string.IsNullOrEmpty(Model.BillingAddress.City)))
                                 {
                                     @Model.BillingAddress.City
                                 }
-                                @if (Model.BillingAddress.CityEnabled && (Model.BillingAddress.StateProvinceEnabled || Model.BillingAddress.ZipPostalCodeEnabled))
+                                @if ((Model.BillingAddress.CityEnabled && !string.IsNullOrEmpty(Model.BillingAddress.City)) && ((Model.BillingAddress.StateProvinceEnabled && !string.IsNullOrEmpty(Model.BillingAddress.StateProvinceName)) || (Model.BillingAddress.ZipPostalCodeEnabled && !string.IsNullOrEmpty(Model.BillingAddress.ZipPostalCode))))
                                 {
                                     <text>, </text>
                                 }
-                                @if (Model.BillingAddress.StateProvinceEnabled)
+                                @if ((Model.BillingAddress.StateProvinceEnabled && !string.IsNullOrEmpty(Model.BillingAddress.StateProvinceName)))
                                 {
                                     @Model.BillingAddress.StateProvinceName
                                 }
-                                @if (Model.BillingAddress.ZipPostalCodeEnabled)
+                                @if ((Model.BillingAddress.ZipPostalCodeEnabled && !string.IsNullOrEmpty(Model.BillingAddress.ZipPostalCode)))
                                 {
                                     <text> </text>
                                     @Model.BillingAddress.ZipPostalCode
@@ -311,14 +311,14 @@
                                 <li class="email">
                                     @Loc["Order.Email"]: @Model.ShippingAddress.Email
                                 </li>
-                                if (Model.ShippingAddress.PhoneEnabled)
+                                if ((Model.ShippingAddress.PhoneEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.PhoneNumber)))
                                 {
                                     <li class="phone">
                                         @Loc["Order.Phone"]: @Model.ShippingAddress.PhoneNumber
                                     </li>
                                 }
 
-                                if (Model.ShippingAddress.FaxEnabled)
+                                if ((Model.ShippingAddress.FaxEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.FaxNumber)))
                                 {
                                     <li class="fax">
                                         @Loc["Order.Fax"]: @Model.ShippingAddress.FaxNumber
@@ -332,7 +332,7 @@
                                     </li>
                                 }
 
-                                if (Model.ShippingAddress.StreetAddressEnabled)
+                                if ((Model.ShippingAddress.StreetAddressEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.Address1)))
                                 {
                                     <li class="address1">
                                         @Model.ShippingAddress.Address1
@@ -346,24 +346,24 @@
                                     </li>
                                 }
 
-                                if (Model.ShippingAddress.CityEnabled ||
-                                    Model.ShippingAddress.StateProvinceEnabled ||
-                                    Model.ShippingAddress.ZipPostalCodeEnabled)
+                                if ((Model.ShippingAddress.CityEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.City)) ||
+                                    (Model.ShippingAddress.StateProvinceEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.StateProvinceName)) ||
+                                    (Model.ShippingAddress.ZipPostalCodeEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.ZipPostalCode)))
                                 {
                                     <li class="city-state-zip">
-                                        @if (Model.ShippingAddress.CityEnabled)
+                                        @if ((Model.ShippingAddress.CityEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.City)))
                                         {
                                             @Model.ShippingAddress.City
                                         }
-                                        @if (Model.ShippingAddress.CityEnabled && (Model.ShippingAddress.StateProvinceEnabled || Model.ShippingAddress.ZipPostalCodeEnabled))
+                                        @if ((Model.ShippingAddress.CityEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.City)) && ((Model.ShippingAddress.StateProvinceEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.StateProvinceName)) || (Model.ShippingAddress.ZipPostalCodeEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.ZipPostalCode))))
                                         {
                                             <text>, </text>
                                         }
-                                        @if (Model.ShippingAddress.StateProvinceEnabled)
+                                        @if ((Model.ShippingAddress.StateProvinceEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.StateProvinceName)))
                                         {
                                             @Model.ShippingAddress.StateProvinceName
                                         }
-                                        @if (Model.ShippingAddress.ZipPostalCodeEnabled)
+                                        @if ((Model.ShippingAddress.ZipPostalCodeEnabled && !string.IsNullOrEmpty(Model.ShippingAddress.ZipPostalCode)))
                                         {
                                             <text> </text>
                                             @Model.ShippingAddress.ZipPostalCode

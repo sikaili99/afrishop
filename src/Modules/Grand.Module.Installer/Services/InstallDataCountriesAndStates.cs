@@ -3168,6 +3168,29 @@ public partial class InstallationService
                 Published = true
             }
         };
+        var zambia = countries.First(x => x.TwoLetterIsoCode == "ZM");
+        foreach (var (name, abbreviation) in new[] {
+                     ("Central", "CE"),
+                     ("Copperbelt", "CB"),
+                     ("Eastern", "EA"),
+                     ("Luapula", "LP"),
+                     ("Lusaka", "LK"),
+                     ("Muchinga", "MU"),
+                     ("Northern", "NO"),
+                     ("North-Western", "NW"),
+                     ("Southern", "SO"),
+                     ("Western", "WE")
+                 })
+            zambia.StateProvinces.Add(new StateProvince {
+                Name = name, Abbreviation = abbreviation, Published = true, DisplayOrder = 1
+            });
+
         countries.ForEach(x => _countryRepository.Insert(x));
+
+        foreach (var store in _storeRepository.Table.ToList())
+        {
+            store.DefaultCountryId = zambia.Id;
+            await _storeRepository.UpdateAsync(store);
+        }
     }
 }

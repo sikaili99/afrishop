@@ -1,0 +1,43 @@
+@model WidgetModel
+@{
+    Layout = "_SingleColumn";
+    ViewBag.Title = $"Pay order #{Model.OrderCode}";
+    var returnUrl = Url.RouteUrl(PaymentRoutes.Return, new { gateway = Model.Gateway, attemptId = Model.AttemptId });
+    var retryUrl = Url.RouteUrl(PaymentRoutes.Pay, new { gateway = Model.Gateway, orderGuid = Model.OrderGuid });
+    //System.Text.Json escapes <, > and & by default, so the options are safe inside a script block
+    var options = System.Text.Json.JsonSerializer.Serialize(Model.Widget.Options);
+}
+<div class="page afs-widget container py-4 text-center" style="max-width: 560px">
+    <h1 class="h3 mb-1">Pay for order #@Model.OrderCode</h1>
+    <p class="text-muted mb-4">@Model.AmountText · via @Model.GatewayName</p>
+    <div id="afs-loading">
+        <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+        <p>Opening the secure payment window…</p>
+    </div>
+    <div id="afs-reopen" style="display:none">
+        <button type="button" class="btn btn-primary mb-2" id="afs-open">Open payment window</button><br />
+        <a href="@retryUrl">Choose another way to pay</a>
+    </div>
+</div>
+
+<script src="@Model.Widget.ScriptUrl"></script>
+<script>
+    (function () {
+        var returnUrl = '@returnUrl';
+        var options = @Html.Raw(options);
+        function done() { window.location.href = returnUrl; }
+        function closed() {
+            document.getElementById('afs-loading').style.display = 'none';
+            document.getElementById('afs-reopen').style.display = '';
+        }
+        function launch() {
+            try {
+                (function (options, done, closed) { @Html.Raw(Model.Widget.Launcher); })(options, done, closed);
+            } catch (e) {
+                closed();
+            }
+        }
+        document.getElementById('afs-open').addEventListener('click', launch);
+        if (document.readyState === 'complete') launch(); else window.addEventListener('load', launch);
+    })();
+</script>

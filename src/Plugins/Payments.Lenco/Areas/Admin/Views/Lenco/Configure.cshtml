@@ -1,0 +1,73 @@
+@inject IContextAccessor contextAccessor
+@using Grand.Infrastructure
+@using Payments.Lenco
+@model Payments.Lenco.Models.ConfigurationModel
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Lenco";
+    var webhookUrl = contextAccessor.StoreContext.CurrentHost.Url.TrimEnd('/') + "/payments/" + LencoDefaults.ProviderSystemName + "/webhook";
+}
+
+<form asp-area="Admin" asp-controller="Lenco" asp-action="Configure" method="post">
+    <admin-page title="Lenco: mobile money and cards" icon="bi-phone">
+        <page-actions>
+            <button type="submit" name="save" class="btn btn-primary">
+                <i class="bi bi-check-lg"></i> @Loc["Admin.Common.Save"]
+            </button>
+        </page-actions>
+
+        @await Component.InvokeAsync("StoreScope")
+
+        <div class="note note-info">
+            1. In the Lenco dashboard, create API keys (sandbox first, then live).<br/>
+            2. Add this webhook URL in Lenco and subscribe it to <code>collection.*</code> events:<br/>
+            <code>@webhookUrl</code><br/>
+            3. Paste the keys below and save. Webhooks are verified with your secret key.<br/>
+            4. The store's currency must be <code>ZMW</code> for mobile money (cards also accept <code>USD</code>).<br/>
+            5. Lenco is offered only to buyers paying from the country above. A buyer's country is detected from their
+            connection (Cloudflare) and they can change it with the "Paying from" selector or at sign-up. Buyers
+            elsewhere pay by card with Stripe, and Stripe is hidden in Lenco's country (see Configuration &gt;
+            Payments &gt; Restrictions).<br/>
+            <em>If a webhook is missed, payments are still confirmed: the payment page checks the status, and the
+            "Reconcile gateway payments" scheduled task re-checks unfinished payments every few minutes.</em>
+        </div>
+
+        <admin-card>
+            <div class="grand-fields grand-fields--2col">
+                <admin-field asp-for="Environment">
+                    <select asp-for="Environment" class="form-select">
+                        <option value="sandbox">Sandbox (testing)</option>
+                        <option value="live">Live</option>
+                    </select>
+                </admin-field>
+                <admin-field asp-for="Country">
+                    <select asp-for="Country" class="form-select">
+                        @foreach (var country in LencoDefaults.Countries)
+                        {
+                            <option value="@country.Key">@country.Key.ToUpperInvariant() (@country.Value.Currency)</option>
+                        }
+                    </select>
+                </admin-field>
+                <admin-field asp-for="SecretKey">
+                    <input asp-for="SecretKey" type="password" autocomplete="new-password" class="form-control"
+                           placeholder="@(Model.HasSecretKey ? "Saved. Leave empty to keep it" : "Paste the secret key")" value="" />
+                </admin-field>
+                <admin-field asp-for="PublicKey"/>
+                <admin-field asp-for="EnableMobileMoney"/>
+                <admin-field asp-for="EnableCard"/>
+                <admin-field asp-for="FeeBearer">
+                    <select asp-for="FeeBearer" class="form-select">
+                        <option value="merchant">The store</option>
+                        <option value="customer">The customer</option>
+                    </select>
+                </admin-field>
+                <admin-field asp-for="DisplayOrder" size="sm"/>
+            </div>
+            <div class="grand-fields">
+                <admin-field asp-for="Description">
+                    <admin-textarea asp-for="Description"/>
+                </admin-field>
+            </div>
+        </admin-card>
+    </admin-page>
+</form>

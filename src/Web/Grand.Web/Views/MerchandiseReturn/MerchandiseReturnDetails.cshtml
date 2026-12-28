@@ -177,13 +177,13 @@
                             <li class="email">
                                 @Loc["Order.Email"]: @Model.PickupAddress.Email
                             </li>
-                            @if (Model.PickupAddress.PhoneEnabled)
+                            @if ((Model.PickupAddress.PhoneEnabled && !string.IsNullOrEmpty(Model.PickupAddress.PhoneNumber)))
                             {
                                 <li class="phone">
                                     @Loc["Order.Phone"]: @Model.PickupAddress.PhoneNumber
                                 </li>
                             }
-                            @if (Model.PickupAddress.FaxEnabled)
+                            @if ((Model.PickupAddress.FaxEnabled && !string.IsNullOrEmpty(Model.PickupAddress.FaxNumber)))
                             {
                                 <li class="fax">
                                     @Loc["Order.Fax"]: @Model.PickupAddress.FaxNumber
@@ -201,7 +201,7 @@
                                     @Model.PickupAddress.VatNumber
                                 </li>
                             }
-                            @if (Model.PickupAddress.StreetAddressEnabled)
+                            @if ((Model.PickupAddress.StreetAddressEnabled && !string.IsNullOrEmpty(Model.PickupAddress.Address1)))
                             {
                                 <li class="address1">
                                     @Model.PickupAddress.Address1
@@ -213,22 +213,22 @@
                                     @Model.PickupAddress.Address2
                                 </li>
                             }
-                            @if (Model.PickupAddress.CityEnabled || Model.PickupAddress.StateProvinceEnabled || Model.PickupAddress.ZipPostalCodeEnabled)
+                            @if ((Model.PickupAddress.CityEnabled && !string.IsNullOrEmpty(Model.PickupAddress.City)) || (Model.PickupAddress.StateProvinceEnabled && !string.IsNullOrEmpty(Model.PickupAddress.StateProvinceName)) || (Model.PickupAddress.ZipPostalCodeEnabled && !string.IsNullOrEmpty(Model.PickupAddress.ZipPostalCode)))
                             {
                                 <li class="city-state-zip">
-                                    @if (Model.PickupAddress.CityEnabled)
+                                    @if ((Model.PickupAddress.CityEnabled && !string.IsNullOrEmpty(Model.PickupAddress.City)))
                                     {
                                         @Model.PickupAddress.City
                                     }
-                                    @if (Model.PickupAddress.CityEnabled && (Model.PickupAddress.StateProvinceEnabled || Model.PickupAddress.ZipPostalCodeEnabled))
+                                    @if ((Model.PickupAddress.CityEnabled && !string.IsNullOrEmpty(Model.PickupAddress.City)) && ((Model.PickupAddress.StateProvinceEnabled && !string.IsNullOrEmpty(Model.PickupAddress.StateProvinceName)) || (Model.PickupAddress.ZipPostalCodeEnabled && !string.IsNullOrEmpty(Model.PickupAddress.ZipPostalCode))))
                                     {
                                         <text>,</text>
                                     }
-                                    @if (Model.PickupAddress.StateProvinceEnabled)
+                                    @if ((Model.PickupAddress.StateProvinceEnabled && !string.IsNullOrEmpty(Model.PickupAddress.StateProvinceName)))
                                     {
                                         @Model.PickupAddress.StateProvinceName
                                     }
-                                    @if (Model.PickupAddress.ZipPostalCodeEnabled)
+                                    @if ((Model.PickupAddress.ZipPostalCodeEnabled && !string.IsNullOrEmpty(Model.PickupAddress.ZipPostalCode)))
                                     {
                                         @Model.PickupAddress.ZipPostalCode
                                     }

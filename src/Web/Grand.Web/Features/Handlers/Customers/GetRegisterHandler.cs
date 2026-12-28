@@ -1,4 +1,5 @@
-﻿using Grand.Business.Core.Extensions;
+﻿using Afrishop.Payments.Countries;
+using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Common.Directory;
 using Grand.Business.Core.Interfaces.Marketing.Newsletters;
 using Grand.Domain.Common;
@@ -15,6 +16,7 @@ namespace Grand.Web.Features.Handlers.Customers;
 
 public class GetRegisterHandler : IRequestHandler<GetRegister, RegisterModel>
 {
+    private readonly IBuyerCountryService? _buyerCountry;
     private readonly CaptchaSettings _captchaSettings;
     private readonly ICountryService _countryService;
 
@@ -32,8 +34,10 @@ public class GetRegisterHandler : IRequestHandler<GetRegister, RegisterModel>
         IMediator mediator,
         CustomerSettings customerSettings,
         TaxSettings taxSettings,
-        CaptchaSettings captchaSettings)
+        CaptchaSettings captchaSettings,
+        IBuyerCountryService? buyerCountry = null)
     {
+        _buyerCountry = buyerCountry;
         _newsletterCategoryService = newsletterCategoryService;
         _translationService = translationService;
         _countryService = countryService;
@@ -86,6 +90,11 @@ public class GetRegisterHandler : IRequestHandler<GetRegister, RegisterModel>
         if (_customerSettings.CountryEnabled)
         {
             var countries = await _countryService.GetAllCountries(request.Language.Id, request.Store.Id);
+
+            if (string.IsNullOrEmpty(model.CountryId) && _buyerCountry != null &&
+                await _buyerCountry.GetCountry(request.Customer) is { } buyerCountry &&
+                countries.Any(c => c.Id == buyerCountry.Id))
+                model.CountryId = buyerCountry.Id;
 
             //start in the store's default country; the form binds CountryId, not the Selected flag
             if (string.IsNullOrEmpty(model.CountryId)

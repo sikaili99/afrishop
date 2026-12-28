@@ -1,3 +1,6 @@
+using Afrishop.Payments.Countries;
+using Grand.Web.Features.Handlers.Checkout;
+using Microsoft.Extensions.DependencyInjection;
 ﻿using Grand.Business.Core.Commands.Checkout.Orders;
 using Grand.Business.Core.Enums.Checkout;
 using Grand.Business.Core.Extensions;
@@ -219,6 +222,10 @@ public class CheckoutController : BasePublicController
             }
             else
             {
+                if (!cart.RequiresShipping())
+                    foreach (var field in GetBillingAddressHandler.FieldsNotAskedWithoutShipping)
+                        ModelState.Remove($"{nameof(model.BillingNewAddress)}.{field}");
+
                 if (!ModelState.IsValid)
                 {
                     //model is not valid. redisplay the form with errors
@@ -967,11 +974,11 @@ public class CheckoutController : BasePublicController
         if (isPaymentWorkflowRequired)
         {
             //filter by country
-            var filterByCountryId = "";
-            if (_addressSettings.CountryEnabled &&
-                _contextAccessor.WorkContext.CurrentCustomer.BillingAddress != null &&
-                !string.IsNullOrEmpty(_contextAccessor.WorkContext.CurrentCustomer.BillingAddress.CountryId))
-                filterByCountryId = _contextAccessor.WorkContext.CurrentCustomer.BillingAddress.CountryId;
+            //by the buyer's country, not the billing address
+            var buyerCountry = HttpContext.RequestServices?.GetService<IBuyerCountryService>();
+            var filterByCountryId = buyerCountry == null
+                ? ""
+                : (await buyerCountry.GetCountry(_contextAccessor.WorkContext.CurrentCustomer))?.Id ?? "";
 
             //payment is required
             var paymentMethodModel = await _mediator.Send(new GetPaymentMethod {

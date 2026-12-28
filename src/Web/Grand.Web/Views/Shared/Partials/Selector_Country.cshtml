@@ -1,0 +1,30 @@
+@using Afrishop.Payments.Countries
+@using Afrishop.Payments.Infrastructure
+@using Grand.Business.Core.Extensions
+@using Grand.Business.Core.Interfaces.Common.Directory
+@inject IBuyerCountryService buyerCountryService
+@inject ICountryService countryService
+@inject IContextAccessor contextAccessor
+@model string
+@*Afrishop: the country the buyer pays from; it decides the payment methods at checkout. Model: "header" or "checkout".*@
+@{
+    var languageId = contextAccessor.WorkContext.WorkingLanguage.Id;
+    var countries = await countryService.GetAllCountries(languageId, contextAccessor.StoreContext.CurrentStore.Id);
+    var current = await buyerCountryService.GetCountry(contextAccessor.WorkContext.CurrentCustomer);
+    var returnUrl = Context?.Request?.GetEncodedPathAndQuery();
+    var selectId = "buyer-country-" + (Model ?? "header");
+}
+@if (countries.Count > 1)
+{
+    <div class="buyer-country @(Model == "checkout" ? "d-flex align-items-center gap-2 mb-3" : "me-2")">
+        <label for="@selectId" class="@(Model == "checkout" ? "mb-0 text-nowrap" : "visually-hidden")">Paying from</label>
+        <select id="@selectId" class="form-select form-select-sm w-auto" aria-label="Country you are paying from"
+                onchange="if (this.value) window.location.href = this.value;">
+            @foreach (var country in countries)
+            {
+                var url = Url.RouteUrl(PaymentRoutes.ChangeCountry, new { isoCode = country.TwoLetterIsoCode, returnUrl });
+                <option value="@url" selected="@(current?.Id == country.Id)">@country.GetTranslation(x => x.Name, languageId)</option>
+            }
+        </select>
+    </div>
+}

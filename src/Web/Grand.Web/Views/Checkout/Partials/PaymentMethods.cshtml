@@ -1,4 +1,5 @@
 ﻿@await Component.InvokeAsync("Widget", new { widgetZone = "checkout_payment_method_top" })
+<partial name="~/Views/Shared/Partials/Selector_Country.cshtml" model="@("checkout")"/>
 @*v-cloak - see the note in Partials/ConfirmOrder*@
 <div v-if="vmorder.PaymentMethod" v-cloak class="payment-method">
     <div v-if="vmorder.DisplayLoyaltyPoints" class="use-loyalty-points">

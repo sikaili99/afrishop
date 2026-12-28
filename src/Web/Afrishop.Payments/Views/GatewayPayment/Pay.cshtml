@@ -1,0 +1,76 @@
+@model PayModel
+@{
+    Layout = "_SingleColumn";
+    ViewBag.Title = $"Pay order #{Model.OrderCode}";
+    var mobile = Model.Channels.FirstOrDefault(c => c.Channel == PaymentChannel.MobileMoney);
+}
+<div class="page afs-pay container py-4" style="max-width: 560px">
+    <h1 class="h3 mb-1">Pay for order #@Model.OrderCode</h1>
+    <p class="text-muted mb-4">Amount due: <strong>@Model.AmountText</strong> · via @Model.GatewayName</p>
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-danger" role="alert">@Model.Error</div>
+    }
+
+    @if (Model.Channels.Count == 0)
+    {
+        <div class="alert alert-warning">This payment method is not available for this order. Please contact the store.</div>
+    }
+    else
+    {
+        <form method="post" asp-route="@PaymentRoutes.Pay" asp-route-gateway="@Model.Gateway" asp-route-orderGuid="@Model.OrderGuid" id="afs-pay-form">
+            <fieldset class="mb-3">
+                <legend class="form-label fw-semibold fs-6">How would you like to pay?</legend>
+                @foreach (var channel in Model.Channels)
+                {
+                    var id = "afs-channel-" + (int)channel.Channel;
+                    <div class="form-check border rounded p-3 mb-2">
+                        <input class="form-check-input ms-0 me-2" type="radio" name="Channel" id="@id" value="@channel.Channel"
+                               checked="@(channel.Channel == Model.SelectedChannel)" />
+                        <label class="form-check-label" for="@id">@channel.Label</label>
+                    </div>
+                }
+            </fieldset>
+
+            @if (mobile != null)
+            {
+                <div id="afs-mobile-fields" class="mb-3">
+                    <label class="form-label fw-semibold" for="afs-operator">Mobile network</label>
+                    <select class="form-select mb-3" id="afs-operator" name="Operator">
+                        @foreach (var op in mobile.Operators ?? [])
+                        {
+                            <option value="@op.Code" selected="@(string.Equals(op.Code, Model.SelectedOperator, StringComparison.OrdinalIgnoreCase))">@op.Name</option>
+                        }
+                    </select>
+
+                    <label class="form-label fw-semibold" for="afs-phone">Mobile money number</label>
+                    <input class="form-control" id="afs-phone" name="Phone" type="tel" inputmode="tel" autocomplete="tel"
+                           value="@Model.Phone" placeholder="e.g. 097 123 4567" />
+                    <div class="form-text">You will get a prompt on this phone to approve the payment with your PIN.</div>
+                </div>
+            }
+
+            <button type="submit" class="btn btn-primary w-100 py-2" id="afs-pay-button">Pay @Model.AmountText</button>
+        </form>
+    }
+</div>
+
+<script>
+    (function () {
+        var form = document.getElementById('afs-pay-form');
+        if (!form) return;
+        var fields = document.getElementById('afs-mobile-fields');
+        function sync() {
+            var chosen = form.querySelector('input[name="Channel"]:checked');
+            if (fields) fields.style.display = chosen && chosen.value === 'MobileMoney' ? '' : 'none';
+        }
+        form.addEventListener('change', sync);
+        form.addEventListener('submit', function () {
+            var button = document.getElementById('afs-pay-button');
+            button.disabled = true;
+            button.textContent = 'Please wait…';
+        });
+        sync();
+    })();
+</script>

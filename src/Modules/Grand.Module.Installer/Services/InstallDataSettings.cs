@@ -283,8 +283,8 @@ public partial class InstallationService
             StreetAddress2Enabled = false,
             ZipPostalCodeEnabled = false,
             CityEnabled = false,
-            CountryEnabled = false,
-            CountryRequired = false,
+            CountryEnabled = true,
+            CountryRequired = true,
             StateProvinceEnabled = false,
             StateProvinceRequired = false,
             PhoneEnabled = false,
@@ -392,6 +392,7 @@ public partial class InstallationService
             MinOrderSubtotalAmountIncludingTax = false,
             MinOrderTotalAmount = 0,
             AnonymousCheckoutAllowed = true,
+            AllowGuestOrderAccess = true,
             TermsOfServiceOnShoppingCartPage = true,
             TermsOfServiceOnOrderConfirmPage = false,
             DisableOrderCompletedPage = false,
@@ -442,7 +443,7 @@ public partial class InstallationService
                 "Payments.BrainTree"
             ],
             AllowRePostingPayments = true,
-            SkipPaymentIfOnlyOne = true,
+            SkipPaymentIfOnlyOne = false,
             ShowPaymentDescriptions = true,
             SkipPaymentInfo = false
         });

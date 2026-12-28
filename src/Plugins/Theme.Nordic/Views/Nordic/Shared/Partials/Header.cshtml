@@ -107,6 +107,7 @@
     <div class="b-sidebar-body user-panel">
         <div class="d-inline-flex flex-wrap mb-2">
             <partial name="Partials/Selector_TaxType"/>
+            <partial name="~/Views/Shared/Partials/Selector_Country.cshtml" model="@("header")"/>
             <partial name="Partials/Selector_Currency"/>
             <partial name="Partials/Selector_Language"/>
             @if (CommonSettings.AllowToSelectStore)

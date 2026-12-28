@@ -10,10 +10,10 @@
                     <li class="email">
                         <span>@Loc["Order.Email"]:</span> {{vmorder.OrderReviewData.BillingAddress.Email}}
                     </li>
-                    <li class="phone" v-if="vmorder.OrderReviewData.BillingAddress.PhoneEnabled">
+                    <li class="phone" v-if="(vmorder.OrderReviewData.BillingAddress.PhoneEnabled && vmorder.OrderReviewData.BillingAddress.PhoneNumber)">
                         <span>@Loc["Order.Phone"]:</span> {{vmorder.OrderReviewData.BillingAddress.PhoneNumber}}
                     </li>
-                    <li class="fax" v-if="vmorder.OrderReviewData.BillingAddress.FaxEnabled">
+                    <li class="fax" v-if="(vmorder.OrderReviewData.BillingAddress.FaxEnabled && vmorder.OrderReviewData.BillingAddress.FaxNumber)">
                         <span>@Loc["Order.Fax"]:</span> {{vmorder.OrderReviewData.BillingAddress.FaxNumber}}
                     </li>
                     <li class="company" v-if="vmorder.OrderReviewData.BillingAddress.CompanyEnabled && vmorder.OrderReviewData.BillingAddress.Company !== null">
@@ -22,24 +22,24 @@
                     <li class="vatnumber" v-if="vmorder.OrderReviewData.BillingAddress.VatNumberEnabled && vmorder.OrderReviewData.BillingAddress.VatNumber !== null">
                         {{vmorder.OrderReviewData.BillingAddress.VatNumber}}
                     </li>
-                    <li class="address1" v-if="vmorder.OrderReviewData.BillingAddress.StreetAddressEnabled">
+                    <li class="address1" v-if="(vmorder.OrderReviewData.BillingAddress.StreetAddressEnabled && vmorder.OrderReviewData.BillingAddress.Address1)">
                         {{vmorder.OrderReviewData.BillingAddress.Address1}}
                     </li>
                     <li class="address2" v-if="vmorder.OrderReviewData.BillingAddress.StreetAddress2Enabled && vmorder.OrderReviewData.BillingAddress.Address2 !== null">
                         {{vmorder.OrderReviewData.BillingAddress.Address2}}
                     </li>
-                    <template v-if="vmorder.OrderReviewData.BillingAddress.CityEnabled && vmorder.OrderReviewData.BillingAddress.StateProvinceEnabled && vmorder.OrderReviewData.BillingAddress.ZipPostalCodeEnabled">
+                    <template v-if="(vmorder.OrderReviewData.BillingAddress.CityEnabled && vmorder.OrderReviewData.BillingAddress.City) && (vmorder.OrderReviewData.BillingAddress.StateProvinceEnabled && vmorder.OrderReviewData.BillingAddress.StateProvinceName) && (vmorder.OrderReviewData.BillingAddress.ZipPostalCodeEnabled && vmorder.OrderReviewData.BillingAddress.ZipPostalCode)">
                         <li class="city-state-zip">
-                            <template v-if="vmorder.OrderReviewData.BillingAddress.CityEnabled">
+                            <template v-if="(vmorder.OrderReviewData.BillingAddress.CityEnabled && vmorder.OrderReviewData.BillingAddress.City)">
                                 {{vmorder.OrderReviewData.BillingAddress.City}}
                             </template>
-                            <template v-if="vmorder.OrderReviewData.BillingAddress.CityEnabled && (vmorder.OrderReviewData.BillingAddress.StateProvinceEnabled || vmorder.OrderReviewData.BillingAddress.ZipPostalCodeEnabled)">
+                            <template v-if="(vmorder.OrderReviewData.BillingAddress.CityEnabled && vmorder.OrderReviewData.BillingAddress.City) && ((vmorder.OrderReviewData.BillingAddress.StateProvinceEnabled && vmorder.OrderReviewData.BillingAddress.StateProvinceName) || (vmorder.OrderReviewData.BillingAddress.ZipPostalCodeEnabled && vmorder.OrderReviewData.BillingAddress.ZipPostalCode))">
                                 ,
                             </template>
-                            <template v-if="vmorder.OrderReviewData.BillingAddress.StateProvinceEnabled">
+                            <template v-if="(vmorder.OrderReviewData.BillingAddress.StateProvinceEnabled && vmorder.OrderReviewData.BillingAddress.StateProvinceName)">
                                 {{vmorder.OrderReviewData.BillingAddress.StateProvinceName}}
                             </template>
-                            <template v-if="vmorder.OrderReviewData.BillingAddress.ZipPostalCodeEnabled">
+                            <template v-if="(vmorder.OrderReviewData.BillingAddress.ZipPostalCodeEnabled && vmorder.OrderReviewData.BillingAddress.ZipPostalCode)">
                                 {{vmorder.OrderReviewData.BillingAddress.ZipPostalCode}}
                             </template>
                         </li>
@@ -76,34 +76,34 @@
                         <li class="email">
                             <span>@Loc["Order.Email"]:</span> {{vmorder.OrderReviewData.ShippingAddress.Email}}
                         </li>
-                        <li class="phone" v-if="vmorder.OrderReviewData.ShippingAddress.PhoneEnabled">
+                        <li class="phone" v-if="(vmorder.OrderReviewData.ShippingAddress.PhoneEnabled && vmorder.OrderReviewData.ShippingAddress.PhoneNumber)">
                             <span>@Loc["Order.Phone"]:</span> {{vmorder.OrderReviewData.ShippingAddress.PhoneNumber}}
                         </li>
-                        <li class="fax" v-if="vmorder.OrderReviewData.ShippingAddress.FaxEnabled">
+                        <li class="fax" v-if="(vmorder.OrderReviewData.ShippingAddress.FaxEnabled && vmorder.OrderReviewData.ShippingAddress.FaxNumber)">
                             <span>@Loc["Order.Fax"]:</span> {{vmorder.OrderReviewData.ShippingAddress.FaxNumber}}
                         </li>
                         <li class="company" v-if="vmorder.OrderReviewData.ShippingAddress.CompanyEnabled && vmorder.OrderReviewData.ShippingAddress.Company !== null">
                             {{vmorder.OrderReviewData.ShippingAddress.Company}}
                         </li>
-                        <li class="address1" v-if="vmorder.OrderReviewData.ShippingAddress.StreetAddressEnabled">
+                        <li class="address1" v-if="(vmorder.OrderReviewData.ShippingAddress.StreetAddressEnabled && vmorder.OrderReviewData.ShippingAddress.Address1)">
                             {{vmorder.OrderReviewData.ShippingAddress.Address1}}
                         </li>
                         <li class="address2" v-if="vmorder.OrderReviewData.ShippingAddress.StreetAddress2Enabled && vmorder.OrderReviewData.ShippingAddress.Address2 !== null">
                             {{vmorder.OrderReviewData.ShippingAddress.Address2}}
                         </li>
-                        <template v-if="vmorder.OrderReviewData.ShippingAddress.CityEnabled && vmorder.OrderReviewData.ShippingAddress.StateProvinceEnabled && vmorder.OrderReviewData.ShippingAddress.ZipPostalCodeEnabled">
+                        <template v-if="(vmorder.OrderReviewData.ShippingAddress.CityEnabled && vmorder.OrderReviewData.ShippingAddress.City) && (vmorder.OrderReviewData.ShippingAddress.StateProvinceEnabled && vmorder.OrderReviewData.ShippingAddress.StateProvinceName) && (vmorder.OrderReviewData.ShippingAddress.ZipPostalCodeEnabled && vmorder.OrderReviewData.ShippingAddress.ZipPostalCode)">
                             <li class="city-state-zip">
-                                <template v-if="vmorder.OrderReviewData.ShippingAddress.CityEnabled">
+                                <template v-if="(vmorder.OrderReviewData.ShippingAddress.CityEnabled && vmorder.OrderReviewData.ShippingAddress.City)">
                                     {{vmorder.OrderReviewData.ShippingAddress.City}}
                                 </template>
-                                <template v-if="vmorder.OrderReviewData.ShippingAddress.CityEnabled && (vmorder.OrderReviewData.ShippingAddress.StateProvinceEnabled || vmorder.OrderReviewData.ShippingAddress.ZipPostalCodeEnabled)">
+                                <template v-if="(vmorder.OrderReviewData.ShippingAddress.CityEnabled && vmorder.OrderReviewData.ShippingAddress.City) && ((vmorder.OrderReviewData.ShippingAddress.StateProvinceEnabled && vmorder.OrderReviewData.ShippingAddress.StateProvinceName) || (vmorder.OrderReviewData.ShippingAddress.ZipPostalCodeEnabled && vmorder.OrderReviewData.ShippingAddress.ZipPostalCode))">
                                     ,
                                 </template>
-                                <template v-if="vmorder.OrderReviewData.ShippingAddress.StateProvinceEnabled">
+                                <template v-if="(vmorder.OrderReviewData.ShippingAddress.StateProvinceEnabled && vmorder.OrderReviewData.ShippingAddress.StateProvinceName)">
                                     {{vmorder.OrderReviewData.ShippingAddress.StateProvinceName}}
                                 </template>
 
-                                <template v-if="vmorder.OrderReviewData.ShippingAddress.ZipPostalCodeEnabled">
+                                <template v-if="(vmorder.OrderReviewData.ShippingAddress.ZipPostalCodeEnabled && vmorder.OrderReviewData.ShippingAddress.ZipPostalCode)">
                                     {{vmorder.OrderReviewData.ShippingAddress.ZipPostalCode}}
                                 </template>
                             </li>

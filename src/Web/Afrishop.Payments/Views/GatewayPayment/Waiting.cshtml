@@ -1,0 +1,93 @@
+@model WaitingModel
+@{
+    Layout = "_SingleColumn";
+    ViewBag.Title = $"Order #{Model.OrderCode}: waiting for payment";
+    var statusUrl = Url.RouteUrl(PaymentRoutes.Status, new { gateway = Model.Gateway, attemptId = Model.AttemptId });
+    var otpUrl = Url.RouteUrl(PaymentRoutes.Otp, new { gateway = Model.Gateway, attemptId = Model.AttemptId });
+    var retryUrl = Url.RouteUrl(PaymentRoutes.Pay, new { gateway = Model.Gateway, orderGuid = Model.OrderGuid });
+    var failed = Model.Status == GatewayPaymentStatus.Failed;
+}
+<div class="page afs-wait container py-4 text-center" style="max-width: 560px">
+    <h1 class="h3 mb-1">Order #@Model.OrderCode</h1>
+    <p class="text-muted mb-4">@Model.AmountText · via @Model.GatewayName</p>
+
+    <div id="afs-pending" style="@(failed ? "display:none" : "")">
+        <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+        @if (Model.Channel == PaymentChannel.MobileMoney)
+        {
+            <p class="lead mb-1">Check your phone@(string.IsNullOrEmpty(Model.PhoneMasked) ? "" : $" ({Model.PhoneMasked})")</p>
+            <p class="text-muted">Approve the payment request with your mobile money PIN. This page updates by itself.</p>
+        }
+        else
+        {
+            <p class="lead mb-1">Confirming your payment…</p>
+            <p class="text-muted">This page updates by itself.</p>
+        }
+    </div>
+
+    <form id="afs-otp" class="text-start" style="display:none">
+        @Html.AntiForgeryToken()
+        <label class="form-label fw-semibold" for="afs-otp-code">Enter the code you received by SMS</label>
+        <input class="form-control mb-2" id="afs-otp-code" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="12" />
+        <button class="btn btn-primary w-100" type="submit">Confirm</button>
+    </form>
+
+    <div id="afs-message" class="alert mt-3" role="status" style="display:none"></div>
+
+    <div id="afs-failed" style="@(failed ? "" : "display:none")">
+        <div class="alert alert-danger" id="afs-failed-text">@(Model.FailureReason ?? "The payment was not completed.")</div>
+        <a class="btn btn-primary" href="@retryUrl">Try again</a>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var statusUrl = '@statusUrl', otpUrl = '@otpUrl';
+        var pending = document.getElementById('afs-pending'), failed = document.getElementById('afs-failed');
+        var otp = document.getElementById('afs-otp'), message = document.getElementById('afs-message');
+        var started = Date.now(), timer = null, done = @(failed ? "true" : "false");
+
+        function show(el, on) { el.style.display = on ? '' : 'none'; }
+        function info(text, kind) {
+            message.className = 'alert mt-3 alert-' + (kind || 'info');
+            message.textContent = text || '';
+            show(message, !!text);
+        }
+
+        function apply(data) {
+            if (data.status === 'paid') { done = true; window.location.href = data.redirect; return; }
+            if (data.status === 'failed') {
+                done = true; show(pending, false); show(otp, false); show(failed, true);
+                document.getElementById('afs-failed-text').textContent = data.message || 'The payment was not completed.';
+                return;
+            }
+            if (data.status === 'review') { done = true; show(pending, false); info(data.message, 'success'); return; }
+            show(otp, data.status === 'otp-required');
+            if (data.message) info(data.message, 'warning');
+        }
+
+        function poll() {
+            if (done) return;
+            fetch(statusUrl, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) { if (data) apply(data); })
+                .catch(function () { })
+                .finally(function () {
+                    if (done) return;
+                    //every 3 s for 3 minutes, then every 10 s: approving on a phone can take a while
+                    timer = setTimeout(poll, Date.now() - started < 180000 ? 3000 : 10000);
+                });
+        }
+
+        otp.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var body = new URLSearchParams(new FormData(otp));
+            fetch(otpUrl, { method: 'POST', body: body, credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(apply)
+                .catch(function () { info('The code could not be sent. Please try again.', 'danger'); });
+        });
+
+        if (!done) timer = setTimeout(poll, 2000);
+    })();
+</script>

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+    <Import Project="..\..\Build\Grand.Common.props" />
+
+    <!--
+        The shared payment-gateway layer: one checkout page, status polling, webhooks and
+        background reconciliation for every gateway plugin (Lenco, DPO Pay, ...).
+
+        It is referenced by the host (Grand.Web), so it is loaded once into the default load
+        context and every plugin shares its types. A plugin references it with Private=false
+        (see Grand.Plugin.props) and only implements IPaymentGateway.
+    -->
+    <PropertyGroup>
+        <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+        <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\Core\Grand.SharedKernel\Grand.SharedKernel.csproj" />
+        <ProjectReference Include="..\..\Core\Grand.Domain\Grand.Domain.csproj" />
+        <ProjectReference Include="..\..\Core\Grand.Data\Grand.Data.csproj" />
+        <ProjectReference Include="..\..\Core\Grand.Mediator\Grand.Mediator.csproj" />
+        <ProjectReference Include="..\..\Core\Grand.Infrastructure\Grand.Infrastructure.csproj" />
+        <ProjectReference Include="..\..\Business\Grand.Business.Core\Grand.Business.Core.csproj" />
+        <ProjectReference Include="..\Grand.Web.Common\Grand.Web.Common.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Afrishop.Payments.Tests" />
+    </ItemGroup>
+</Project>
