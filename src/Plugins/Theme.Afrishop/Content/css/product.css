@@ -519,3 +519,114 @@
         max-width: 50%;
     }
 }
+
+/* ---------- a creator's product: picture a third wide, the details beside it ---------- */
+
+@media (min-width: 992px) {
+    .afs-pd--creator .afs-pd__gallery {
+        flex: 0 0 38%;
+        max-width: 38%;
+    }
+
+    .afs-pd--creator .afs-pd__info {
+        flex: 0 0 62%;
+        max-width: 62%;
+    }
+}
+
+.afs-pd--creator {
+    padding-top: 32px;
+}
+
+.afs-pd--creator .gallery img.main-image,
+.afs-pd__tile {
+    border-radius: 16px;
+}
+
+.afs-pd__tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    font-size: 4.5rem;
+}
+
+.afs-pd--creator .afs-pd__title {
+    margin-top: 10px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.afs-pd__byline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+}
+
+.afs-pd__byline .afs-card__rating {
+    margin: 0;
+    color: var(--afs-ink);
+    text-decoration: none;
+}
+
+.afs-pd.afs-pd--creator .product-price .actual-price,
+.afs-pd.afs-pd--creator .product-price span,
+[dark-theme="true"] .afs-pd.afs-pd--creator .product-price .actual-price {
+    font-family: var(--afs-sans);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.afs-perks:empty {
+    display: none;
+}
+
+.afs-more .afs-card__creator {
+    display: none;
+}
+
+.afs-pd--creator .afs-pd__buy .afs-btn--block {
+    width: auto;
+    min-width: 200px;
+    border-radius: 999px;
+}
+
+.afs-pd__tabs {
+    margin-top: 24px;
+    border-top: 1px solid var(--afs-line);
+}
+
+.afs-pd__tabs .nav-tabs {
+    justify-content: flex-start;
+}
+
+.afs-pd__details {
+    color: var(--afs-ink);
+    line-height: 1.6;
+}
+
+.afs-more {
+    margin-top: 64px;
+}
+
+.afs-more__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.afs-more__title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.afs-more__all {
+    color: var(--afs-brand);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}

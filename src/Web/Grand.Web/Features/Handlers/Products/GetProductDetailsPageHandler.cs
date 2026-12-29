@@ -196,7 +196,10 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
         {
             model.VendorModel = await PrepareVendorBriefInfoModel(product);
             if (model.VendorModel != null)
+            {
                 model.ShowVendor = true;
+                model.CreatorKind = product.CreatorKind;
+            }
         }
 
         #endregion
@@ -563,7 +566,10 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
             return new VendorBriefInfoModel {
                 Id = vendor.Id,
                 Name = vendor.GetTranslation(x => x.Name, _contextAccessor.WorkContext.WorkingLanguage.Id),
-                SeName = vendor.GetSeName(_contextAccessor.WorkContext.WorkingLanguage.Id)
+                SeName = vendor.GetSeName(_contextAccessor.WorkContext.WorkingLanguage.Id),
+                PictureUrl = string.IsNullOrEmpty(vendor.PictureId)
+                    ? null
+                    : await _pictureService.GetPictureUrl(vendor.PictureId, 80, false)
             };
 
         return null;

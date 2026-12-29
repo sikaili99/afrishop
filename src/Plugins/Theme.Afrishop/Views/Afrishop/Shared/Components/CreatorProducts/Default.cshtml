@@ -1,0 +1,18 @@
+@model IList<ProductOverviewModel>
+@{
+    var titleParts = AfrishopText.Get(Loc, "Theme.Afrishop.Product.MoreFrom").Split("{0}");
+}
+<section class="afs-more" aria-labelledby="afs-more-title" vue-island>
+    <div class="afs-more__head">
+        <h2 id="afs-more-title" class="afs-more__title">@titleParts[0]<span v-pre>@ViewData["VendorName"]</span>@(titleParts.Length > 1 ? titleParts[1] : "")</h2>
+        <a class="afs-more__all" href="@Url.RouteUrl("Vendor", new { SeName = ViewData["VendorSeName"] })">@AfrishopText.Get(Loc, "Theme.Afrishop.Product.VisitStore") <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="row product-grid">
+        @foreach (var item in Model)
+        {
+            <div class="col-xl-3 col-lg-4 col-6 product-container mb-3">
+                <partial name="Partials/CatalogProductView" model="item"/>
+            </div>
+        }
+    </div>
+</section>

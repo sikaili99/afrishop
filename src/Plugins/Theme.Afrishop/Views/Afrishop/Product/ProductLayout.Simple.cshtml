@@ -16,6 +16,14 @@
         var productUrl = Url.RouteUrl("Product", new { Model.SeName }, Url.ActionContext.HttpContext.Request.Scheme);
         pagebuilder.AddCanonicalUrlParts(productUrl);
     }
+
+    var creator = Model.ShowVendor && Model.VendorModel != null ? Model.VendorModel : null;
+    if (creator != null)
+    {
+        ViewData["AfsStore"] = new AfsStore(creator.Name ?? "", Url.RouteUrl("Vendor", new { creator.SeName }) ?? "/", creator.PictureUrl);
+    }
+    var reviews = Model.ProductReviewOverview;
+    var details = !string.IsNullOrWhiteSpace(Model.FullDescription) ? Model.FullDescription : Model.ShortDescription;
 }
 
 @section meta {
@@ -49,11 +57,14 @@
 
 @section Breadcrumb
 {
-    <partial name="Partials/Breadcrumbs" model="Model.Breadcrumb"/>
+    @if (creator == null)
+    {
+        <partial name="Partials/Breadcrumbs" model="Model.Breadcrumb"/>
+    }
 }
 
 <vc:widget widget-zone="productdetails_after_breadcrumb" additional-data="@Model.Id"></vc:widget>
-<div class="page product-details-page product-standard afs-pd" vue-island="productreviews productreviewsoverview">
+<div class="page product-details-page product-standard afs-pd @(creator != null ? "afs-pd--creator" : "")" vue-island="productreviews productreviewsoverview">
     <vc:widget widget-zone="productdetails_top" additional-data="@Model.Id"></vc:widget>
     <validation-observer ref="ProductFormObserver">
         <form asp-route="Product" asp-route-sename="@Model.SeName" method="post" id=@($"product-details-form-{Model.Id}") ref="form" v-on:submit.prevent="formSubmitParam($event, vm.$refs.ProductFormObserver)">
@@ -62,7 +73,18 @@
                     <div class="row afs-pd__main">
                         <vc:widget widget-zone="productdetails_before_pictures" additional-data="@Model.Id"></vc:widget>
                         <!--product pictures-->
-                        <partial name="Partials/Pictures" model="Model"/>
+                        @if (creator != null && !Model.PictureModels.Any())
+                        {
+                            <div class="col-12 px-0 afs-pd__gallery">
+                                <div class="afs-pd__tile afs-tint--peach" aria-hidden="true">
+                                    <i class="bi @(Model.CreatorKind == CreatorKind.Content ? "bi-link-45deg" : "bi-file-earmark-arrow-down")"></i>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <partial name="Partials/Pictures" model="Model"/>
+                        }
                         <vc:widget widget-zone="productdetails_after_pictures" additional-data="@Model.Id"></vc:widget>
                         <div class="col-12 overview afs-pd__info">
                             @if (!string.IsNullOrEmpty(Model.Flag))
@@ -72,25 +94,48 @@
                                 </div>
                             }
                             <partial name="Partials/Unavailable" model="Model"/>
+                            @if (Model.CreatorKind is { } kind)
+                            {
+                                <span class="afs-kind"><i class="bi @(kind == CreatorKind.File ? "bi-download" : "bi-link-45deg")" aria-hidden="true"></i>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kind.{kind}")</span>
+                            }
                             <h1 class="generalTitle afs-pd__title" itemprop="name" v-pre>
                                 @Model.Name
                             </h1>
-                            @if (Model.ShowVendor && !string.IsNullOrEmpty(Model.VendorModel?.Name))
+                            @if (creator != null)
                             {
-                                <a class="afs-pd__creator" href="@Url.RouteUrl("Vendor", new { Model.VendorModel.SeName })" v-pre>
-                                    <span class="afs-avatar afs-avatar--initial afs-avatar--sm" aria-hidden="true">@((string.IsNullOrEmpty(Model.VendorModel.Name) ? "?" : Model.VendorModel.Name).Substring(0, 1).ToUpperInvariant())</span>
-                                    <span>@Model.VendorModel.Name</span>
-                                </a>
+                                <div class="afs-pd__byline">
+                                    <a class="afs-pd__creator" href="@Url.RouteUrl("Vendor", new { creator.SeName })" v-pre>
+                                        @if (creator.PictureUrl != null)
+                                        {
+                                            <img class="afs-avatar afs-avatar--sm" src="@creator.PictureUrl" alt="">
+                                        }
+                                        else
+                                        {
+                                            <span class="afs-avatar afs-avatar--initial afs-avatar--sm" aria-hidden="true">@((string.IsNullOrEmpty(creator.Name) ? "?" : creator.Name).Substring(0, 1).ToUpperInvariant())</span>
+                                        }
+                                        <span>@creator.Name</span>
+                                    </a>
+                                    @if (reviews.AllowCustomerReviews && reviews.TotalReviews > 0)
+                                    {
+                                        <a class="afs-card__rating" href="#afs-pd-reviews">
+                                            <i class="bi bi-star-fill" aria-hidden="true"></i>@((reviews.RatingSum / (double)reviews.TotalReviews).ToString("0.0"))
+                                            <span class="afs-card__rating-count">(@reviews.TotalReviews)</span>
+                                        </a>
+                                    }
+                                </div>
                             }
-                            <div class="afs-pd__meta">
-                                <!--product reviews-->
-                                @if (Model.ProductReviewOverview.AllowCustomerReviews)
-                                {
-                                    <partial name="Partials/ProductReviewOverview" model="Model.ProductReviewOverview"/>
-                                }
-                                <!--Code products - SKU, MAN, GTIN, Vendor info -->
-                                <partial name="Partials/Codes" model="Model"/>
-                            </div>
+                            else
+                            {
+                                <div class="afs-pd__meta">
+                                    <!--product reviews-->
+                                    @if (reviews.AllowCustomerReviews)
+                                    {
+                                        <partial name="Partials/ProductReviewOverview" model="reviews"/>
+                                    }
+                                    <!--Code products - SKU, MAN, GTIN, Vendor info -->
+                                    <partial name="Partials/Codes" model="Model"/>
+                                </div>
+                            }
                             <vc:widget widget-zone="productdetails_overview_top" additional-data="@Model.Id"></vc:widget>
                             <!--price-->
                             <div class="overview-buttons generalMarginSupporter afs-pd__price">
@@ -118,7 +163,7 @@
                                     <partial name="Partials/DeliveryInfo" model="Model"/>
                                 </div>
                             }
-                            @if (!string.IsNullOrEmpty(Model.ShortDescription))
+                            @if (creator == null && !string.IsNullOrEmpty(Model.ShortDescription))
                             {
                                 <div class="short-description generalMarginSupporter" v-pre>
                                     @Html.Raw(Model.ShortDescription)
@@ -198,17 +243,39 @@
                                         <partial name="Partials/DownloadSample" model="Model"/>
                                     </div>
                                 }
-                                <div class="btn-group afs-perk afs-perk--actions">
-                                    @if (Model.ProductType is ProductType.SimpleProduct or ProductType.BundledProduct)
-                                    {
-                                        <partial name="Partials/AddToWishlist" model="Model.AddToCart"/>
-                                    }
-                                    @if (Model.EmailAFriendEnabled)
-                                    {
-                                        <partial name="Partials/SendFriend" model="Model"/>
-                                    }
-                                </div>
+                                @if (creator == null)
+                                {
+                                    <div class="btn-group afs-perk afs-perk--actions">
+                                        @if (Model.ProductType is ProductType.SimpleProduct or ProductType.BundledProduct)
+                                        {
+                                            <partial name="Partials/AddToWishlist" model="Model.AddToCart"/>
+                                        }
+                                        @if (Model.EmailAFriendEnabled)
+                                        {
+                                            <partial name="Partials/SendFriend" model="Model"/>
+                                        }
+                                    </div>
+                                }
                             </div>
+                            @if (creator != null && (!string.IsNullOrWhiteSpace(details) || reviews.AllowCustomerReviews))
+                            {
+                                <div class="afs-pd__tabs" id="afs-pd-reviews">
+                                    <gn-tabs content-class="mt-3">
+                                        @if (!string.IsNullOrWhiteSpace(details))
+                                        {
+                                            <gn-tab title="@AfrishopText.Get(Loc, "Theme.Afrishop.Product.Details")" active="true">
+                                                <div class="afs-pd__details" v-pre>@Html.Raw(details)</div>
+                                            </gn-tab>
+                                        }
+                                        @if (reviews.AllowCustomerReviews)
+                                        {
+                                            <gn-tab id="review-tab" title="@Loc["Products.Reviews"]" active="@string.IsNullOrWhiteSpace(details)">
+                                                @await Component.InvokeAsync("ProductReviews", new { productId = Model.Id })
+                                            </gn-tab>
+                                        }
+                                    </gn-tabs>
+                                </div>
+                            }
                             @if (!string.IsNullOrWhiteSpace(Model.PageShareCode))
                             {
                                 <div class="col-12 product-share px-0">
@@ -220,55 +287,62 @@
                     </div>
                 </div>
 
-                <div class="col-12 px-0 my-3">
-                    <div>
-                        <gn-tabs content-class="mt-3" align="center">
-                            <gn-tab title="@Loc["Products.Description"]" active="true">
-                                @* v-pre: this content comes from the database and lands inside the #app template,
-                                   so Vue would compile any {{ }} it contains - a stray brace in an editor's text
-                                   threw at compile time and took the whole page down with it *@
-                                <div v-pre>
-                                    @Html.Raw(Model.FullDescription)
-                                </div>
-                            </gn-tab>
-                            @if (Model.ProductTags.Any())
-                            {
-                                <gn-tab title="@Loc["Products.Tags"]">
-                                    <partial name="Partials/ProductTags" model="Model.ProductTags"/>
+                @if (creator == null)
+                {
+                    <div class="col-12 px-0 my-3">
+                        <div>
+                            <gn-tabs content-class="mt-3" align="center">
+                                <gn-tab title="@Loc["Products.Description"]" active="true">
+                                    @* v-pre: this content comes from the database and lands inside the #app template,
+                                       so Vue would compile any {{ }} it contains - a stray brace in an editor's text
+                                       threw at compile time and took the whole page down with it *@
+                                    <div v-pre>
+                                        @Html.Raw(Model.FullDescription)
+                                    </div>
                                 </gn-tab>
-                            }
-                            @if (Model.ProductSpecifications.Any())
-                            {
-                                <gn-tab title="@Loc["Products.Specs"]">
-                                    <partial name="Partials/ProductSpecifications" model="Model.ProductSpecifications"/>
-                                </gn-tab>
-                            }
-                            @if (Model.ProductSafety != null)
-                            {
-                                <gn-tab title="@Loc["Products.ProductSafety"]">
-                                    <partial name="Partials/ProductSafety" model="Model.ProductSafety"/>
-                                </gn-tab>
-                            }
-                            @if (Model.ProductReviewOverview.AllowCustomerReviews)
-                            {
-                                <gn-tab id="review-tab" title="@Loc["Products.Reviews"]">
-                                    @await Component.InvokeAsync("ProductReviews", new { productId = Model.Id })
-                                </gn-tab>
-                            }
-                            @if (Model.AskQuestionOnProduct)
-                            {
-                                <gn-tab title="@Loc["Products.ContactUs"]"
-                                        on-click="@(Model.ProductAskQuestion.DisplayCaptcha ? "askquestion.getCaptcha()" : null)">
-                                    <partial name="Partials/AskQuestionOnProduct" model="Model.ProductAskQuestion"/>
-                                </gn-tab>
-                            }
-                        </gn-tabs>
+                                @if (Model.ProductTags.Any())
+                                {
+                                    <gn-tab title="@Loc["Products.Tags"]">
+                                        <partial name="Partials/ProductTags" model="Model.ProductTags"/>
+                                    </gn-tab>
+                                }
+                                @if (Model.ProductSpecifications.Any())
+                                {
+                                    <gn-tab title="@Loc["Products.Specs"]">
+                                        <partial name="Partials/ProductSpecifications" model="Model.ProductSpecifications"/>
+                                    </gn-tab>
+                                }
+                                @if (Model.ProductSafety != null)
+                                {
+                                    <gn-tab title="@Loc["Products.ProductSafety"]">
+                                        <partial name="Partials/ProductSafety" model="Model.ProductSafety"/>
+                                    </gn-tab>
+                                }
+                                @if (Model.ProductReviewOverview.AllowCustomerReviews)
+                                {
+                                    <gn-tab id="review-tab" title="@Loc["Products.Reviews"]">
+                                        @await Component.InvokeAsync("ProductReviews", new { productId = Model.Id })
+                                    </gn-tab>
+                                }
+                                @if (Model.AskQuestionOnProduct)
+                                {
+                                    <gn-tab title="@Loc["Products.ContactUs"]"
+                                            on-click="@(Model.ProductAskQuestion.DisplayCaptcha ? "askquestion.getCaptcha()" : null)">
+                                        <partial name="Partials/AskQuestionOnProduct" model="Model.ProductAskQuestion"/>
+                                    </gn-tab>
+                                }
+                            </gn-tabs>
+                        </div>
                     </div>
-                </div>
-                @await Component.InvokeAsync("ProductsAlsoPurchased", new { productId = Model.Id })
-                @await Component.InvokeAsync("RelatedProducts", new { productId = Model.Id })
-                @await Component.InvokeAsync("SimilarProducts", new { productId = Model.Id })
-                @await Component.InvokeAsync("RecommendedProducts", new { productId = Model.Id })
+                    @await Component.InvokeAsync("ProductsAlsoPurchased", new { productId = Model.Id })
+                    @await Component.InvokeAsync("RelatedProducts", new { productId = Model.Id })
+                    @await Component.InvokeAsync("SimilarProducts", new { productId = Model.Id })
+                    @await Component.InvokeAsync("RecommendedProducts", new { productId = Model.Id })
+                }
+                else
+                {
+                    @await Component.InvokeAsync("CreatorProducts", new { productId = Model.Id, vendorId = creator.Id, vendorName = creator.Name, vendorSeName = creator.SeName })
+                }
                 @if (Model.RenderCaptcha)
                 {
                     <partial name="Partials/Captcha"/>

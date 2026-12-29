@@ -14,4 +14,9 @@ public class VendorBriefInfoModel : BaseEntityModel
     public string? Name { get; set; }
 
     public string? SeName { get; set; }
+
+    /// <summary>
+    ///     The creator's picture, or null when they have none
+    /// </summary>
+    public string? PictureUrl { get; set; }
 }

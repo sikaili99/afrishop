@@ -39,6 +39,11 @@ public class ProductDetailsModel : BaseEntityModel
 
     public bool ShowVendor { get; set; }
     public VendorBriefInfoModel? VendorModel { get; set; }
+
+    /// <summary>
+    ///     What a creator's product is; null for a product the store itself sells
+    /// </summary>
+    public CreatorKind? CreatorKind { get; set; }
     public bool IsDownload { get; set; }
     public bool HasSampleDownload { get; set; }
     public GiftVoucherModel GiftVoucher { get; set; } = new();
