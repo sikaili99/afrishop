@@ -24,7 +24,7 @@ public class AfrishopThemePlugin(IPluginTranslateResource pluginTranslateResourc
         ["Theme.Afrishop.Creators.Title"] = "Creators",
         ["Theme.Afrishop.Dashboard"] = "Dashboard",
         ["Theme.Afrishop.Discover"] = "Discover",
-        ["Theme.Afrishop.Footer.Creators"] = "For creators",
+        ["Theme.Afrishop.Footer.SellToo"] = "Sell your own on",
         ["Theme.Afrishop.Hero.Browse"] = "Discover products",
         ["Theme.Afrishop.Hero.Lead"] = "Sell e-books, courses, templates and more. Get paid by mobile money or card, and your buyers download instantly.",
         ["Theme.Afrishop.Hero.Title"] = "Turn what you know into income",

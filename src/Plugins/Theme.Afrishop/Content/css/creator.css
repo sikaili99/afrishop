@@ -22,8 +22,7 @@ h1, h2, h3, h4,
 .afs-chip,
 .afs-section-link,
 .add-to-cart-button,
-.product-box.afs-card .quick-view-button,
-.afs-footer__head {
+.product-box.afs-card .quick-view-button {
     text-transform: none;
     letter-spacing: 0;
 }
@@ -713,59 +712,6 @@ h1, h2, h3, h4,
 
 .afs-btn.add-to-cart-button {
     font-size: 1.05rem;
-}
-
-/* ---------- newsletter, inside the footer ---------- */
-
-.afs-footer .newsletter.afs-newsletter {
-    margin: 40px 0 0;
-    padding: 28px 0;
-    border-bottom: 0;
-    text-align: left;
-}
-
-.afs-footer .afs-newsletter .newsletter-subscribe {
-    max-width: none;
-    padding: 0;
-    align-items: flex-start;
-}
-
-.afs-footer .afs-newsletter .newsletter-title {
-    font-family: var(--afs-sans);
-    font-size: 1.1rem;
-    font-weight: 700;
-}
-
-.afs-footer .afs-newsletter .newsletter-inputs {
-    margin-top: 12px;
-}
-
-.afs-footer .afs-newsletter .newsletter-email-button {
-    font-size: .875rem;
-    font-weight: 600;
-    text-transform: none;
-    letter-spacing: 0;
-}
-
-@media (min-width: 768px) {
-    .afs-footer .afs-newsletter .newsletter-subscribe {
-        display: grid;
-        grid-template-columns: 1fr minmax(280px, 420px);
-        column-gap: 32px;
-        align-items: center;
-    }
-
-    .afs-footer .afs-newsletter .newsletter-title,
-    .afs-footer .afs-newsletter .newsletter-desc {
-        grid-column: 1;
-    }
-
-    .afs-footer .afs-newsletter .newsletter-inputs,
-    .afs-footer .afs-newsletter #newsletterbox {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-        margin-top: 0;
-    }
 }
 
 .afs-approx-price {
