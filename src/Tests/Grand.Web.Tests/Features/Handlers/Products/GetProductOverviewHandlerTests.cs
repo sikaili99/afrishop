@@ -34,6 +34,7 @@ public class GetProductOverviewHandlerTests
     private readonly GetProductOverviewHandler _handler;
     private readonly Mock<IProductPriceHistoryService> _productPriceHistoryServiceMock = new();
     private readonly Mock<IPermissionService> _permissionServiceMock = new();
+    private readonly Mock<IVendorService> _vendorServiceMock = new();
 
     public GetProductOverviewHandlerTests()
     {
@@ -76,7 +77,7 @@ public class GetProductOverviewHandlerTests
             currencyServiceMock.Object, priceFormatterMock.Object, new Mock<IPictureService>().Object,
             new Mock<IDateTimeService>().Object, new Mock<IMediator>().Object, new Mock<LinkGenerator>().Object,
             new Mock<IHttpContextAccessor>().Object, new MediaSettings(), new CatalogSettings(),
-            new Mock<IVendorService>().Object, productCurrencyServiceMock.Object, new Mock<IBuyerCountryService>().Object);
+            _vendorServiceMock.Object, productCurrencyServiceMock.Object, new Mock<IBuyerCountryService>().Object);
     }
 
     private async Task<Web.Models.Catalog.ProductOverviewModel.ProductPriceModel> PriceOf(Product product)
@@ -176,5 +177,28 @@ public class GetProductOverviewHandlerTests
         _productPriceHistoryServiceMock.Verify(x => x.GetLowestPrices(It.IsAny<IEnumerable<Product>>(), false),
             Times.Once);
         CollectionAssert.AreEqual(new[] { "p1", "p3" }, asked!.Select(x => x.Id).ToArray());
+    }
+
+    [TestMethod]
+    public async Task Handle_CreatorProduct_CarriesItsKind()
+    {
+        _vendorServiceMock.Setup(x => x.GetVendorById("v1"))
+            .ReturnsAsync(new Grand.Domain.Vendors.Vendor { Id = "v1", Name = "Natasha", SeName = "natasha", Active = true });
+
+        var result = await _handler.Handle(new GetProductOverview {
+            Products = [new Product { Id = "p1", Price = 10, VendorId = "v1", CreatorKind = CreatorKind.Content }]
+        }, CancellationToken.None);
+
+        Assert.AreEqual(CreatorKind.Content, result.Single().CreatorKind);
+    }
+
+    [TestMethod]
+    public async Task Handle_StoreProduct_HasNoKind()
+    {
+        var result = await _handler.Handle(new GetProductOverview {
+            Products = [new Product { Id = "p1", Price = 10, CreatorKind = CreatorKind.File }]
+        }, CancellationToken.None);
+
+        Assert.IsNull(result.Single().CreatorKind);
     }
 }
