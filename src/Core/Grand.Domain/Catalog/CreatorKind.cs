@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 namespace Grand.Domain.Catalog;
 
 /// <summary>
@@ -15,25 +17,48 @@ public enum CreatorKind
     Membership = 60
 }
 
+/// <summary>
+///     What a kind of product needs and gives: the seller form shows the sections it needs and the buyer gets what it
+///     delivers. A kind not yet available cannot be picked.
+/// </summary>
+public sealed record CreatorKindProfile(
+    CreatorKind Kind,
+    bool IsAvailable,
+    bool DeliversFile = false,
+    bool DeliversContent = false,
+    bool IsShipped = false);
+
 public static class CreatorKindExtensions
 {
+    private static readonly IReadOnlyDictionary<CreatorKind, CreatorKindProfile> Profiles =
+        new CreatorKindProfile[] {
+            new(CreatorKind.File, IsAvailable: true, DeliversFile: true),
+            new(CreatorKind.Content, IsAvailable: true, DeliversContent: true),
+            new(CreatorKind.Physical, IsAvailable: false, IsShipped: true),
+            new(CreatorKind.Course, IsAvailable: false),
+            new(CreatorKind.Ticket, IsAvailable: false),
+            new(CreatorKind.Booking, IsAvailable: false),
+            new(CreatorKind.Membership, IsAvailable: false)
+        }.ToFrozenDictionary(x => x.Kind);
+
     /// <summary>
     ///     The kinds a creator can pick when adding a product
     /// </summary>
-    public static IReadOnlyList<CreatorKind> Available { get; } = [CreatorKind.File, CreatorKind.Content];
+    public static IReadOnlyList<CreatorKind> Available { get; } =
+        Profiles.Values.Where(x => x.IsAvailable).Select(x => x.Kind).Order().ToArray();
 
-    public static bool IsAvailable(this CreatorKind kind) => Available.Contains(kind);
+    public static CreatorKindProfile Profile(this CreatorKind kind) =>
+        Profiles.TryGetValue(kind, out var profile) ? profile : new CreatorKindProfile(kind, IsAvailable: false);
 
-    public static bool IsDownloaded(this CreatorKind kind) => kind == CreatorKind.File;
-
-    public static bool IsShipped(this CreatorKind kind) => kind == CreatorKind.Physical;
+    public static bool IsAvailable(this CreatorKind kind) => kind.Profile().IsAvailable;
 
     /// <summary>
     ///     Sets what follows from the product's kind: a file is downloaded and only physical goods are shipped
     /// </summary>
     public static void ApplyCreatorKind(this Product product)
     {
-        product.IsDownload = product.CreatorKind.IsDownloaded();
-        product.IsShipEnabled = product.CreatorKind.IsShipped();
+        var profile = product.CreatorKind.Profile();
+        product.IsDownload = profile.DeliversFile;
+        product.IsShipEnabled = profile.IsShipped;
     }
 }

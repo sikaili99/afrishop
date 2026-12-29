@@ -449,9 +449,9 @@ public class ProductViewModelService(
             model.TaxCategoryId = taxSettings.DefaultTaxCategoryId;
             model.UnlimitedDownloads = true;
             //a creator's product follows the kind they picked; the store's own products start shipped
-            var kind = (CreatorKind)model.CreatorKind;
-            model.IsShipEnabled = scope.DefaultVendorId is null || kind.IsShipped();
-            model.IsDownload = scope.DefaultVendorId is not null && kind.IsDownloaded();
+            var kind = model.CreatorKind.Profile();
+            model.IsShipEnabled = scope.DefaultVendorId is null || kind.IsShipped;
+            model.IsDownload = scope.DefaultVendorId is not null && kind.DeliversFile;
             model.AllowCustomerReviews = true;
             model.Published = true;
             model.VisibleIndividually = true;
@@ -834,7 +834,7 @@ public class ProductViewModelService(
     private void KeepFieldsNotShown(Product product, ProductModel model)
     {
         //picked when the product is added, never changed by a form
-        model.CreatorKind = (int)product.CreatorKind;
+        model.CreatorKind = product.CreatorKind;
         var vendorPanel = scope.DefaultVendorId is not null;
         if (!vendorPanel && scope.DefaultStoreId is null) return;
 

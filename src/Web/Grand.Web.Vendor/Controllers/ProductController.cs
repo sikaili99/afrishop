@@ -42,7 +42,7 @@ public class ProductController(
     {
         if (!kind.IsAvailable()) return RedirectToAction(nameof(Choose));
 
-        var model = new ProductModel { CreatorKind = (int)kind };
+        var model = new ProductModel { CreatorKind = kind };
         await viewModelService.PrepareProductModel(model, null, true, true);
         await AddLocales(languages, model.Locales);
         return View("Create", model);

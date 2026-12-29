@@ -2,20 +2,20 @@
 @model ProductModel
 @{
     var saved = !string.IsNullOrEmpty(Model.Id);
-    var kind = (CreatorKind)Model.CreatorKind;
+    var kind = Model.CreatorKind.Profile();
 }
 <div asp-validation-summary="All"></div>
 <input asp-for="Id" type="hidden"/>
 <input asp-for="Ticks" type="hidden"/>
 <input asp-for="CreatorKind" type="hidden"/>
-@if (saved && kind == CreatorKind.File && string.IsNullOrEmpty(Model.DownloadId))
+@if (saved && kind.DeliversFile && string.IsNullOrEmpty(Model.DownloadId))
 {
     <div class="alert alert-warning d-flex align-items-center gap-2">
         <i class="bi bi-exclamation-triangle"></i>
         <span>@Loc["Vendor.Creator.Product.NoFile"]</span>
     </div>
 }
-@if (saved && kind == CreatorKind.Content && string.IsNullOrWhiteSpace(Model.DeliveryContent))
+@if (saved && kind.DeliversContent && string.IsNullOrWhiteSpace(Model.DeliveryContent))
 {
     <div class="alert alert-warning d-flex align-items-center gap-2">
         <i class="bi bi-exclamation-triangle"></i>
@@ -38,7 +38,7 @@
                 </div>
             </content>
         </tabstrip-item>
-        @if (kind == CreatorKind.File)
+        @if (kind.DeliversFile)
         {
             <tabstrip-item text="@Loc["Vendor.Creator.Product.File"]" tab-index="2">
                 <content>
@@ -91,7 +91,7 @@
 @* posted with the form so a save keeps them, though the creator's kind of product has no use for them *@
 <div hidden>
     <input asp-for="AuctionEnded" type="hidden"/>
-    @if (kind != CreatorKind.File)
+    @if (!kind.DeliversFile)
     {
         <partial name="Partials/Additional.Downloads" model="Model"/>
     }

@@ -19,4 +19,20 @@ public class CreatorKindExtensionsTests
         Assert.AreEqual(download, product.IsDownload);
         Assert.AreEqual(shipped, product.IsShipEnabled);
     }
+
+    [TestMethod]
+    public void EveryKindHasAProfile()
+    {
+        foreach (var kind in Enum.GetValues<CreatorKind>())
+            Assert.AreEqual(kind, kind.Profile().Kind);
+    }
+
+    [TestMethod]
+    public void OnlyKindsWithWhatTheyDeliverBuiltCanBePicked()
+    {
+        CollectionAssert.AreEqual(new[] { CreatorKind.File, CreatorKind.Content },
+            CreatorKindExtensions.Available.ToArray());
+        Assert.IsFalse(CreatorKind.Physical.IsAvailable());
+        Assert.IsFalse(((CreatorKind)999).IsAvailable());
+    }
 }

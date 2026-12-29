@@ -170,7 +170,7 @@ public class ProductModel : BaseEntityModel, ILocalizedModel<ProductLocalizedMod
     [GrandResourceDisplayName("Admin.Catalog.Products.Fields.UserAgreementText")]
     public string? UserAgreementText { get; set; }
 
-    public int CreatorKind { get; set; }
+    public CreatorKind CreatorKind { get; set; }
 
     [GrandResourceDisplayName("Admin.Catalog.Products.Fields.DeliveryContent")]
     public string? DeliveryContent { get; set; }

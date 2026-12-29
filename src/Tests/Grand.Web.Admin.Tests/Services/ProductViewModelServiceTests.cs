@@ -1057,7 +1057,7 @@ public class ProductViewModelServiceTests
         var product = StoredProduct();
         product.CreatorKind = CreatorKind.Content;
         var model = PostedModel();
-        model.CreatorKind = (int)CreatorKind.File;
+        model.CreatorKind = CreatorKind.File;
         model.IsDownload = true;
         model.IsShipEnabled = true;
 
@@ -1087,7 +1087,7 @@ public class ProductViewModelServiceTests
     {
         _scopeMock.Setup(s => s.DefaultVendorId).Returns("vendor1");
         var model = new ProductModel {
-            Name = "Test product", CreatorKind = (int)kind, IsDownload = !download, IsShipEnabled = true
+            Name = "Test product", CreatorKind = kind, IsDownload = !download, IsShipEnabled = true
         };
 
         var product = await _productViewModelService.InsertProductModel(model);
@@ -1101,7 +1101,7 @@ public class ProductViewModelServiceTests
     public async Task InsertProductModel_VendorScope_AKindNotOpenYetBecomesAFile()
     {
         _scopeMock.Setup(s => s.DefaultVendorId).Returns("vendor1");
-        var model = new ProductModel { Name = "Test product", CreatorKind = (int)CreatorKind.Membership };
+        var model = new ProductModel { Name = "Test product", CreatorKind = CreatorKind.Membership };
 
         var product = await _productViewModelService.InsertProductModel(model);
 
@@ -1270,7 +1270,7 @@ public class ProductViewModelServiceTests
     public async Task PrepareProductModel_NewCreatorProduct_StartsAsItsKind(CreatorKind kind, bool download, bool shipped)
     {
         _scopeMock.Setup(s => s.DefaultVendorId).Returns("vendor1");
-        var model = new ProductModel { CreatorKind = (int)kind };
+        var model = new ProductModel { CreatorKind = kind };
 
         await _productViewModelService.PrepareProductModel(model, null, true, true);
 
