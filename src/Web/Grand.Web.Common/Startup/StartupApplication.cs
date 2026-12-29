@@ -1,3 +1,4 @@
+using Grand.Web.Common.Countries;
 using Grand.Business.Core.Interfaces.Messages;
 using Grand.Business.Core.Interfaces.Storage;
 using Grand.Business.Core.Interfaces.System.Admin;
@@ -104,6 +105,7 @@ public class StartupApplication : IStartupApplication
         //work context
         serviceCollection.AddSingleton<IContextAccessor, ContextAccessor>();
         serviceCollection.AddScoped<IWorkContextSetter, WorkContextSetter>();
+        serviceCollection.AddScoped<IBuyerCountryService, BuyerCountryService>();
         serviceCollection.AddRequestCustomerResolvers();
         serviceCollection.AddScoped<IStoreContextSetter, StoreContextSetter>();
         serviceCollection.AddScoped<IAdminStoreService, AdminStoreService>();

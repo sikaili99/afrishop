@@ -1,5 +1,5 @@
 ﻿using Grand.Domain.Directory;
-using Afrishop.Payments.Countries;
+using Grand.Web.Common.Countries;
 using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Catalog.Brands;
 using Grand.Business.Core.Interfaces.Catalog.Prices;
@@ -42,9 +42,9 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
     private readonly IProductPriceHistoryService _productPriceHistoryService;
     private readonly IProductService _productService;
     private readonly ITaxService _taxService;
-    private readonly IVendorService? _vendorService;
-    private readonly IProductCurrencyService? _productCurrencyService;
-    private readonly IBuyerCountryService? _buyerCountryService;
+    private readonly IVendorService _vendorService;
+    private readonly IProductCurrencyService _productCurrencyService;
+    private readonly IBuyerCountryService _buyerCountryService;
     private readonly IContextAccessor _contextAccessor;
 
     public GetProductOverviewHandler(
@@ -64,9 +64,9 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
         IHttpContextAccessor httpContextAccessor,
         MediaSettings mediaSettings,
         CatalogSettings catalogSettings,
-        IVendorService? vendorService = null,
-        IProductCurrencyService? productCurrencyService = null,
-        IBuyerCountryService? buyerCountryService = null)
+        IVendorService vendorService,
+        IProductCurrencyService productCurrencyService,
+        IBuyerCountryService buyerCountryService)
     {
         _vendorService = vendorService;
         _productCurrencyService = productCurrencyService;
@@ -228,7 +228,7 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
                         (!product.MarkAsNewEndDateTimeUtc.HasValue ||
                          product.MarkAsNewEndDateTimeUtc.Value > DateTime.UtcNow)
         };
-        if (_vendorService != null && !string.IsNullOrEmpty(product.VendorId) &&
+        if (!string.IsNullOrEmpty(product.VendorId) &&
             await _vendorService.GetVendorById(product.VendorId) is { Active: true, Deleted: false } vendor)
         {
             model.VendorName = vendor.GetTranslation(x => x.Name, _contextAccessor.WorkContext.WorkingLanguage.Id);
@@ -245,9 +245,7 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
         #region Prepare product price
 
         //the seller's currency, whatever the visitor's
-        var currency = _productCurrencyService != null
-            ? await _productCurrencyService.GetProductCurrency(product)
-            : _contextAccessor.WorkContext.WorkingCurrency;
+        var currency = await _productCurrencyService.GetProductCurrency(product);
 
         var priceModel = new ProductOverviewModel.ProductPriceModel {
             ForceRedirectionAfterAddingToCart = forceRedirectionAfterAddingToCart,
@@ -522,7 +520,7 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
     /// </summary>
     private async Task<string?> ApproxLocalPrice(string? shownPrice, double price, Currency sellerCurrency)
     {
-        if (_buyerCountryService == null || string.IsNullOrEmpty(shownPrice) || price <= 0) return null;
+        if (string.IsNullOrEmpty(shownPrice) || price <= 0) return null;
         var local = await _buyerCountryService.GetLocalCurrency(_contextAccessor.WorkContext.CurrentCustomer);
         if (local == null || local.Id == sellerCurrency.Id) return null;
         return _priceFormatter.FormatPrice(await _currencyService.ConvertCurrency(price, sellerCurrency, local), local);

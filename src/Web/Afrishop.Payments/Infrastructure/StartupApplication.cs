@@ -1,4 +1,3 @@
-using Afrishop.Payments.Countries;
 using Grand.Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -14,8 +13,6 @@ public class StartupApplication : IStartupApplication
 {
     public void ConfigureServices(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddHttpContextAccessor();
-        services.AddScoped<IBuyerCountryService, BuyerCountryService>();
         services.AddHostedService<PaymentAttemptIndexes>();
     }
 

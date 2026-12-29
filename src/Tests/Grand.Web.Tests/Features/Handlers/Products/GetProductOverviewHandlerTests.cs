@@ -4,6 +4,7 @@ using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Catalog.Tax;
 using Grand.Business.Core.Interfaces.Common.Directory;
 using Grand.Business.Core.Interfaces.Common.Security;
+using Grand.Business.Core.Interfaces.Customers;
 using Grand.Business.Core.Interfaces.Storage;
 using Grand.Business.Core.Utilities.Catalog;
 using Grand.Domain.Catalog;
@@ -15,6 +16,7 @@ using Grand.Domain.Permissions;
 using Grand.Domain.Tax;
 using Grand.Infrastructure;
 using Grand.Mediator;
+using Grand.Web.Common.Countries;
 using Grand.Web.Features.Handlers.Products;
 using Grand.Web.Features.Models.Products;
 using Microsoft.AspNetCore.Http;
@@ -63,6 +65,8 @@ public class GetProductOverviewHandlerTests
         currencyServiceMock.Setup(x => x.ConvertFromPrimaryStoreCurrency(It.IsAny<double>(), It.IsAny<Currency>()))
             .ReturnsAsync((double amount, Currency _) => amount * 2);
         var priceFormatterMock = new Mock<IPriceFormatter>();
+        var productCurrencyServiceMock = new Mock<IProductCurrencyService>();
+        productCurrencyServiceMock.Setup(x => x.GetProductCurrency(It.IsAny<Product>())).ReturnsAsync(_currency);
         priceFormatterMock.Setup(x => x.FormatPrice(It.IsAny<double>(), It.IsAny<Currency>()))
             .Returns((double price, Currency currency) => $"{price:0.00} {currency.CurrencyCode}");
 
@@ -71,7 +75,8 @@ public class GetProductOverviewHandlerTests
             new Mock<IBrandService>().Object, pricingServiceMock.Object, taxServiceMock.Object,
             currencyServiceMock.Object, priceFormatterMock.Object, new Mock<IPictureService>().Object,
             new Mock<IDateTimeService>().Object, new Mock<IMediator>().Object, new Mock<LinkGenerator>().Object,
-            new Mock<IHttpContextAccessor>().Object, new MediaSettings(), new CatalogSettings());
+            new Mock<IHttpContextAccessor>().Object, new MediaSettings(), new CatalogSettings(),
+            new Mock<IVendorService>().Object, productCurrencyServiceMock.Object, new Mock<IBuyerCountryService>().Object);
     }
 
     private async Task<Web.Models.Catalog.ProductOverviewModel.ProductPriceModel> PriceOf(Product product)

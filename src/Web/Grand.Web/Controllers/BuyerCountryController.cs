@@ -1,9 +1,10 @@
 using Grand.Infrastructure;
+using Grand.Web.Common.Countries;
 using Grand.Web.Common.Controllers;
 using Grand.Web.Common.Filters;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Afrishop.Payments.Countries;
+namespace Grand.Web.Controllers;
 
 /// <summary>
 ///     The country selector in the header and at checkout. Works like GrandNode's currency selector.

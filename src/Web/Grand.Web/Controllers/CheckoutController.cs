@@ -1,6 +1,3 @@
-using Afrishop.Payments.Countries;
-using Grand.Web.Features.Handlers.Checkout;
-using Microsoft.Extensions.DependencyInjection;
 ﻿using Grand.Business.Core.Commands.Checkout.Orders;
 using Grand.Business.Core.Enums.Checkout;
 using Grand.Business.Core.Extensions;
@@ -17,21 +14,24 @@ using Grand.Domain.Orders;
 using Grand.Domain.Payments;
 using Grand.Domain.Shipping;
 using Grand.Domain.Stores;
-using Grand.Infrastructure.Configuration;
 using Grand.Infrastructure;
+using Grand.Infrastructure.Configuration;
 using Grand.Infrastructure.Extensions;
+using Grand.Mediator;
 using Grand.SharedKernel.Attributes;
+using Grand.Web.Commands.Models.ShoppingCart;
 using Grand.Web.Common.Controllers;
+using Grand.Web.Common.Countries;
 using Grand.Web.Common.Extensions;
 using Grand.Web.Common.Filters;
+using Grand.Web.Common.Localization;
 using Grand.Web.Extensions;
+using Grand.Web.Features.Handlers.Checkout;
 using Grand.Web.Features.Models.Checkout;
 using Grand.Web.Features.Models.Common;
 using Grand.Web.Models.Checkout;
-using Grand.Mediator;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Grand.Web.Common.Localization;
 
 namespace Grand.Web.Controllers;
 
@@ -59,6 +59,7 @@ public class CheckoutController : BasePublicController
         IOrderApprovalService orderApprovalService,
         IOrderPlacementService orderPlacementService,
         IRecurringPaymentService recurringPaymentService,
+        IBuyerCountryService buyerCountryService,
         OrderSettings orderSettings,
         OidcLoginConfig oidcLoginConfig,
         LoyaltyPointsSettings loyaltyPointsSettings,
@@ -83,6 +84,7 @@ public class CheckoutController : BasePublicController
         _orderApprovalService = orderApprovalService;
         _orderPlacementService = orderPlacementService;
         _recurringPaymentService = recurringPaymentService;
+        _buyerCountryService = buyerCountryService;
         _orderSettings = orderSettings;
         _oidcLoginConfig = oidcLoginConfig;
         _loyaltyPointsSettings = loyaltyPointsSettings;
@@ -107,7 +109,10 @@ public class CheckoutController : BasePublicController
         if (await _groupService.IsGuest(customer) && !await GuestCanCheckOut(cart))
             return Challenge();
 
-        if (HttpContext?.RequestServices is { } services && await services.AlignCartCurrency(_contextAccessor, cart) != null)
+        if (await _mediator.Send(new UseCartCurrencyCommand {
+                Customer = customer, Store = _contextAccessor.StoreContext.CurrentStore,
+                WorkingCurrency = _contextAccessor.WorkContext.WorkingCurrency, Cart = cart
+            }) != null)
             return RedirectToRoute("Checkout");
 
         //reset checkout data
@@ -900,6 +905,7 @@ public class CheckoutController : BasePublicController
     private readonly IOrderApprovalService _orderApprovalService;
     private readonly IOrderPlacementService _orderPlacementService;
     private readonly IRecurringPaymentService _recurringPaymentService;
+    private readonly IBuyerCountryService _buyerCountryService;
     private readonly OrderSettings _orderSettings;
     private readonly OidcLoginConfig _oidcLoginConfig;
     private readonly LoyaltyPointsSettings _loyaltyPointsSettings;
@@ -998,12 +1004,9 @@ public class CheckoutController : BasePublicController
             { Cart = cart, UseLoyaltyPoints = false });
         if (isPaymentWorkflowRequired)
         {
-            //filter by country
-            //by the buyer's country, not the billing address
-            var buyerCountry = HttpContext.RequestServices?.GetService<IBuyerCountryService>();
-            var filterByCountryId = buyerCountry == null
-                ? ""
-                : (await buyerCountry.GetCountry(_contextAccessor.WorkContext.CurrentCustomer))?.Id ?? "";
+            //filter by the buyer's country, not the billing address
+            var filterByCountryId =
+                (await _buyerCountryService.GetCountry(_contextAccessor.WorkContext.CurrentCustomer))?.Id ?? "";
 
             //payment is required
             var paymentMethodModel = await _mediator.Send(new GetPaymentMethod {

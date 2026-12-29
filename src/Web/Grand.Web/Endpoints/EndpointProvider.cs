@@ -349,6 +349,10 @@ public class EndpointProvider : IEndpointProvider
             pattern + "changecurrency/{currencycode}",
             new { controller = "Common", action = "SetCurrency" });
 
+        endpointRouteBuilder.MapControllerRoute("ChangeCountry",
+            pattern + "changecountry/{isoCode}",
+            new { controller = "BuyerCountry", action = "SetCountry" });
+
         //change language 
         endpointRouteBuilder.MapControllerRoute("ChangeLanguage",
             pattern + "changelanguage/{langcode}",

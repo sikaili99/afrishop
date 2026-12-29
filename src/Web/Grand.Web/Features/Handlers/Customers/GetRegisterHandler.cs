@@ -1,4 +1,4 @@
-﻿using Afrishop.Payments.Countries;
+﻿using Grand.Web.Common.Countries;
 using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Common.Directory;
 using Grand.Business.Core.Interfaces.Marketing.Newsletters;
@@ -16,7 +16,7 @@ namespace Grand.Web.Features.Handlers.Customers;
 
 public class GetRegisterHandler : IRequestHandler<GetRegister, RegisterModel>
 {
-    private readonly IBuyerCountryService? _buyerCountry;
+    private readonly IBuyerCountryService _buyerCountry;
     private readonly CaptchaSettings _captchaSettings;
     private readonly ICountryService _countryService;
 
@@ -35,7 +35,7 @@ public class GetRegisterHandler : IRequestHandler<GetRegister, RegisterModel>
         CustomerSettings customerSettings,
         TaxSettings taxSettings,
         CaptchaSettings captchaSettings,
-        IBuyerCountryService? buyerCountry = null)
+        IBuyerCountryService buyerCountry)
     {
         _buyerCountry = buyerCountry;
         _newsletterCategoryService = newsletterCategoryService;
@@ -91,7 +91,7 @@ public class GetRegisterHandler : IRequestHandler<GetRegister, RegisterModel>
         {
             var countries = await _countryService.GetAllCountries(request.Language.Id, request.Store.Id);
 
-            if (string.IsNullOrEmpty(model.CountryId) && _buyerCountry != null &&
+            if (string.IsNullOrEmpty(model.CountryId) &&
                 await _buyerCountry.GetCountry(request.Customer) is { } buyerCountry &&
                 countries.Any(c => c.Id == buyerCountry.Id))
                 model.CountryId = buyerCountry.Id;

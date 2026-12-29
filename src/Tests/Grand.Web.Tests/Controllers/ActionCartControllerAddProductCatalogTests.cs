@@ -1,3 +1,4 @@
+using Grand.Business.Core.Interfaces.Catalog.Prices;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Checkout.Orders;
 using Grand.Business.Core.Interfaces.Common.Directory;
@@ -80,7 +81,8 @@ public class ActionCartControllerAddProductCatalogTests
             shoppingCartValidatorMock.Object,
             new Mock<IMediator>().Object,
             new ShoppingCartSettings(),
-            new Mock<IProductReservationService>().Object) {
+            new Mock<IProductReservationService>().Object,
+            new Mock<IProductCurrencyService>().Object) {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
             Url = url.Object
         };

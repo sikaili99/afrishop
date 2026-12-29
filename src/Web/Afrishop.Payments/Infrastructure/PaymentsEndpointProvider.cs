@@ -15,7 +15,6 @@ public static class PaymentRoutes
     public const string Otp = "Afrishop.Payments.Otp";
     public const string Return = "Afrishop.Payments.Return";
     public const string Webhook = "Afrishop.Payments.Webhook";
-    public const string ChangeCountry = "Afrishop.ChangeCountry";
 }
 
 /// <summary>
@@ -42,9 +41,6 @@ public class PaymentsEndpointProvider : IEndpointProvider
         Map(endpointRouteBuilder, PaymentRoutes.Otp, "payments/{gateway}/otp/{attemptId}", "Otp");
         Map(endpointRouteBuilder, PaymentRoutes.Return, "payments/{gateway}/return/{attemptId}", "Return");
         Map(endpointRouteBuilder, PaymentRoutes.Webhook, "payments/{gateway}/webhook", "Webhook");
-
-        endpointRouteBuilder.MapControllerRoute(PaymentRoutes.ChangeCountry, "changecountry/{isoCode}",
-            new { controller = "BuyerCountry", action = "SetCountry", area = "" });
     }
 
     public int Priority => 0;

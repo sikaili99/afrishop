@@ -13,6 +13,7 @@ using Grand.Domain.Shipping;
 using Grand.Infrastructure;
 using Grand.Infrastructure.Configuration;
 using Grand.Mediator;
+using Grand.Web.Common.Countries;
 using Grand.Web.Common.Localization;
 using Grand.Web.Controllers;
 using Microsoft.AspNetCore.Http;
@@ -66,7 +67,7 @@ public class CheckoutControllerCompleteRedirectionPaymentTests
             new Mock<ILogger<CheckoutController>>().Object, orderService.Object, new Mock<IMediator>().Object,
             new Mock<IProductService>().Object, new Mock<IShoppingCartValidator>().Object,
             new Mock<IOrderApprovalService>().Object, new Mock<IOrderPlacementService>().Object,
-            new Mock<IRecurringPaymentService>().Object, new OrderSettings { AnonymousCheckoutAllowed = true },
+            new Mock<IRecurringPaymentService>().Object, new Mock<IBuyerCountryService>().Object, new OrderSettings { AnonymousCheckoutAllowed = true },
             new OidcLoginConfig(), new LoyaltyPointsSettings(), new PaymentSettings(), new ShippingSettings(),
             new AddressSettings()) {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }

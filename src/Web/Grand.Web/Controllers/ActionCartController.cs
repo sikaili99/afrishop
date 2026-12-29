@@ -1,18 +1,16 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Grand.Domain.Directory;
-using Grand.Domain.Customers;
-using Grand.Business.Core.Interfaces.Customers;
+﻿using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Catalog.Prices;
-using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Checkout.Orders;
 using Grand.Business.Core.Interfaces.Common.Directory;
 using Grand.Business.Core.Utilities.Checkout;
 using Grand.Domain.Catalog;
 using Grand.Domain.Common;
+using Grand.Domain.Directory;
 using Grand.Domain.Orders;
 using Grand.Infrastructure;
 using Grand.SharedKernel.Attributes;
+using Grand.Web.Commands.Models.ShoppingCart;
 using Grand.Web.Common.Controllers;
 using Grand.Web.Common.Filters;
 using Grand.Web.Extensions;
@@ -42,7 +40,8 @@ public class ActionCartController : BasePublicController
         IShoppingCartValidator shoppingCartValidator,
         IMediator mediator,
         ShoppingCartSettings shoppingCartSettings,
-        IProductReservationService productReservationService)
+        IProductReservationService productReservationService,
+        IProductCurrencyService productCurrencyService)
     {
         _productService = productService;
         _shoppingCartService = shoppingCartService;
@@ -54,6 +53,7 @@ public class ActionCartController : BasePublicController
         _mediator = mediator;
         _shoppingCartSettings = shoppingCartSettings;
         _productReservationService = productReservationService;
+        _productCurrencyService = productCurrencyService;
     }
 
     #endregion
@@ -61,6 +61,7 @@ public class ActionCartController : BasePublicController
     #region Fields
 
     private readonly IProductService _productService;
+    private readonly IProductCurrencyService _productCurrencyService;
     private readonly IShoppingCartService _shoppingCartService;
     private readonly IContextAccessor _contextAccessor;
     private readonly IGroupService _groupService;
@@ -188,27 +189,20 @@ public class ActionCartController : BasePublicController
     /// <summary>
     ///     The currency the product is sold in: the product page shows and takes prices in it
     /// </summary>
-    private async Task<Currency> SellerCurrency(Product product)
-    {
-        var productCurrency = HttpContext?.RequestServices?.GetService<IProductCurrencyService>();
-        return productCurrency != null
-            ? await productCurrency.GetProductCurrency(product)
-            : _contextAccessor.WorkContext.WorkingCurrency;
-    }
+    private Task<Currency> SellerCurrency(Product product) => _productCurrencyService.GetProductCurrency(product);
 
     /// <summary>
     ///     The cart is paid in its products' currency, so the buyer's currency follows what they put in the cart
     /// </summary>
-    private async Task UseCartCurrency(Product product, ShoppingCartType cartType)
+    private async Task UseCartCurrency(ShoppingCartType cartType)
     {
         if (cartType == ShoppingCartType.Wishlist) return;
-        var currency = await SellerCurrency(product);
-        if (currency.Id == _contextAccessor.WorkContext.WorkingCurrency.Id) return;
-
-        var customerService = HttpContext?.RequestServices?.GetService<ICustomerService>();
-        if (customerService != null)
-            await customerService.UpdateUserField(_contextAccessor.WorkContext.CurrentCustomer,
-                SystemCustomerFieldNames.CurrencyId, currency.Id, _contextAccessor.StoreContext.CurrentStore.Id);
+        var cart = await _shoppingCartService.GetCurrentCart(_contextAccessor, ShoppingCartType.ShoppingCart,
+            ShoppingCartType.Auctions);
+        await _mediator.Send(new UseCartCurrencyCommand {
+            Customer = _contextAccessor.WorkContext.CurrentCustomer, Store = _contextAccessor.StoreContext.CurrentStore,
+            WorkingCurrency = _contextAccessor.WorkContext.WorkingCurrency, Cart = cart
+        });
     }
 
     /// <summary>
@@ -324,7 +318,7 @@ public class ActionCartController : BasePublicController
                 redirect = Url.RouteUrl("Product", new { SeName = product.GetSeName(_contextAccessor.WorkContext.WorkingLanguage.Id) })
             });
 
-        await UseCartCurrency(product, model.ShoppingCartTypeId);
+        await UseCartCurrency(model.ShoppingCartTypeId);
 
         var addtoCartModel = await _mediator.Send(new GetAddToCart {
             Product = product,
@@ -487,7 +481,7 @@ public class ActionCartController : BasePublicController
                 message = addToCartWarnings.ToArray()
             });
 
-        await UseCartCurrency(product, model.ShoppingCartTypeId);
+        await UseCartCurrency(model.ShoppingCartTypeId);
 
         var addtoCartModel = await _mediator.Send(new GetAddToCart {
             Product = product,

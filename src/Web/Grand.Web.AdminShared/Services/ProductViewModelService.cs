@@ -70,7 +70,7 @@ public class ProductViewModelService(
     IProductUnitService productUnitService,
     IWarehouseLocationService locationService,
     IProductReservationService productReservationService,
-    IProductCurrencyService? productCurrencyService = null)
+    IProductCurrencyService productCurrencyService)
     : IProductViewModelService
 {
     private StockSource ManualEditSource(Product product)
@@ -755,12 +755,6 @@ public class ProductViewModelService(
                 Selected = currency.CurrencyCode == model.CurrencyCode
             });
 
-        if (productCurrencyService == null)
-        {
-            model.SellerCurrencyCode = model.PrimaryStoreCurrencyCode;
-            return;
-        }
-
         //a new product is priced in its vendor's default currency until one is picked
         model.SellerCurrencyCode = (await productCurrencyService.GetProductCurrency(
             product ?? new Product { VendorId = scope.DefaultVendorId })).CurrencyCode;
@@ -826,8 +820,7 @@ public class ProductViewModelService(
 
         await productService.UpdateProduct(product);
 
-        if (productCurrencyService != null)
-            await productCurrencyService.SetSellerPrice(product, model.Price);
+        await productCurrencyService.SetSellerPrice(product, model.Price);
 
         return product;
     }
@@ -921,8 +914,7 @@ public class ProductViewModelService(
         //UpdateProduct leaves the interval out, so only the panels, whose Save checks the unit, change it
         await productService.UpdateProductField(product, x => x.Interval, product.Interval);
         await productService.UpdateProductField(product, x => x.IntervalUnitId, product.IntervalUnitId);
-        if (productCurrencyService != null)
-            await productCurrencyService.SetSellerPrice(product, model.Price);
+        await productCurrencyService.SetSellerPrice(product, model.Price);
 
         //stock, kept in one place: a product kept per warehouse has its stock in the rows below
         if (product.ManageInventoryMethodId == ManageInventoryMethod.ManageStock && !product.UseMultipleWarehouses &&

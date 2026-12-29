@@ -17,6 +17,7 @@ using Grand.Domain.Tax;
 using Grand.Infrastructure;
 using Grand.Infrastructure.Configuration;
 using Grand.Mediator;
+using Grand.Web.Common.Countries;
 using Grand.Web.Common.Localization;
 using Grand.Web.Controllers;
 using Grand.Web.Features.Models.Checkout;
@@ -69,7 +70,7 @@ public class CheckoutControllerConfirmOrderTests
             new Mock<ILogger<CheckoutController>>().Object, new Mock<IOrderService>().Object, _mediator.Object,
             new Mock<IProductService>().Object, new Mock<IShoppingCartValidator>().Object,
             new Mock<IOrderApprovalService>().Object, new Mock<IOrderPlacementService>().Object,
-            new Mock<IRecurringPaymentService>().Object, new OrderSettings(),
+            new Mock<IRecurringPaymentService>().Object, new Mock<IBuyerCountryService>().Object, new OrderSettings(),
             new OidcLoginConfig(),
             new LoyaltyPointsSettings(), new PaymentSettings(), new ShippingSettings(), new AddressSettings()) {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }

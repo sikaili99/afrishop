@@ -1,5 +1,5 @@
 ﻿using Grand.Domain.Directory;
-using Afrishop.Payments.Countries;
+using Grand.Web.Common.Countries;
 using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Catalog.Brands;
 using Grand.Business.Core.Interfaces.Catalog.Categories;
@@ -72,8 +72,8 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
     private readonly ITaxService _taxService;
     private readonly IRequestTranslationService _translationService;
     private readonly IVendorService _vendorService;
-    private readonly IProductCurrencyService? _productCurrencyService;
-    private readonly IBuyerCountryService? _buyerCountryService;
+    private readonly IProductCurrencyService _productCurrencyService;
+    private readonly IBuyerCountryService _buyerCountryService;
 
     //the product's own currency for the page being prepared: the price is shown as the seller set it
     private Currency? _sellerCurrency;
@@ -117,8 +117,8 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
         CaptchaSettings captchaSettings,
         ShoppingCartSettings shoppingCartSettings,
         AccessControlConfig accessControlConfig,
-        IProductCurrencyService? productCurrencyService = null,
-        IBuyerCountryService? buyerCountryService = null)
+        IProductCurrencyService productCurrencyService,
+        IBuyerCountryService buyerCountryService)
     {
         _productCurrencyService = productCurrencyService;
         _buyerCountryService = buyerCountryService;
@@ -160,13 +160,12 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
     public async Task<ProductDetailsModel> Handle(GetProductDetailsPage request,
         CancellationToken cancellationToken)
     {
-        if (_productCurrencyService != null)
-            _sellerCurrency = await _productCurrencyService.GetProductCurrency(request.Product);
+        _sellerCurrency = await _productCurrencyService.GetProductCurrency(request.Product);
 
         var model = await PrepareProductDetailsModel(request.Store, request.Product, request.UpdateCartItem,
             request.IsAssociatedProduct);
 
-        if (_buyerCountryService != null && model.ProductPrice is { PriceValue: > 0 } price && !string.IsNullOrEmpty(price.Price) &&
+        if (model.ProductPrice is { PriceValue: > 0 } price && !string.IsNullOrEmpty(price.Price) &&
             await _buyerCountryService.GetLocalCurrency(_contextAccessor.WorkContext.CurrentCustomer) is { } local &&
             local.Id != SellerCurrency.Id)
             price.ApproxPrice = _priceFormatter.FormatPrice(

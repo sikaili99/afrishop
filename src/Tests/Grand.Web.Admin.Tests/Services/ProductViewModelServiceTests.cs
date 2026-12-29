@@ -4,6 +4,7 @@ using Grand.Business.Core.Interfaces.Catalog.Brands;
 using Grand.Business.Core.Interfaces.Catalog.Categories;
 using Grand.Business.Core.Interfaces.Catalog.Directory;
 using Grand.Business.Core.Interfaces.Catalog.Discounts;
+using Grand.Business.Core.Interfaces.Catalog.Prices;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Catalog.Tax;
 using Grand.Business.Core.Interfaces.Checkout.Shipping;
@@ -163,9 +164,12 @@ public class ProductViewModelServiceTests
             _settingServiceMock.Object,
             _productUnitServiceMock.Object,
             _locationServiceMock.Object,
-            _productReservationServiceMock.Object);
+            _productReservationServiceMock.Object,
+            _productCurrencyServiceMock.Object);
         _locationServiceMock.Setup(x => x.GetLocationsByIds(It.IsAny<IList<string>>()))
             .ReturnsAsync(new List<WarehouseLocation>());
+        _productCurrencyServiceMock.Setup(x => x.GetProductCurrency(It.IsAny<Product>()))
+            .ReturnsAsync(new Currency { CurrencyCode = "USD" });
     }
 
     private readonly Mock<IProductUnitService> _productUnitServiceMock = new();
@@ -173,6 +177,7 @@ public class ProductViewModelServiceTests
     private readonly Mock<IProductTagService> _productTagServiceMock = new();
     private readonly Mock<IWarehouseLocationService> _locationServiceMock = new();
     private readonly Mock<IProductReservationService> _productReservationServiceMock = new();
+    private readonly Mock<IProductCurrencyService> _productCurrencyServiceMock = new();
 
     [TestMethod]
     public async Task PrepareProductModel_StoreScope_UnitsOfOwnWarehousesOnly()

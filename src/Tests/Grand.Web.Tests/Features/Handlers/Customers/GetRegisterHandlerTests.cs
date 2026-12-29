@@ -7,6 +7,7 @@ using Grand.Domain.Localization;
 using Grand.Domain.Messages;
 using Grand.Domain.Tax;
 using Grand.Mediator;
+using Grand.Web.Common.Countries;
 using Grand.Web.Features.Handlers.Customers;
 using Grand.Web.Features.Models.Customers;
 using Grand.Web.Models.Customer;
@@ -38,7 +39,7 @@ public class GetRegisterHandlerTests
         _handler = new GetRegisterHandler(newsletterCategoryServiceMock.Object, new Mock<IRequestTranslationService>().Object,
             countryServiceMock.Object, mediatorMock.Object,
             new CustomerSettings { CountryEnabled = true, StateProvinceEnabled = true },
-            new TaxSettings(), new CaptchaSettings());
+            new TaxSettings(), new CaptchaSettings(), new Mock<IBuyerCountryService>().Object);
     }
 
     private Task<RegisterModel> Handle(string defaultCountryId, RegisterModel? model = null)

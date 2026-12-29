@@ -6,7 +6,7 @@ using Afrishop.Payments.Services;
 using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Checkout.Orders;
 using Grand.Business.Core.Interfaces.Checkout.Payments;
-using Afrishop.Payments.Countries;
+using Grand.Web.Common.Countries;
 using Grand.Domain.Orders;
 using Grand.Domain.Payments;
 using Grand.Infrastructure;

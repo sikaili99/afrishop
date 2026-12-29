@@ -1,7 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Grand.Business.Core.Interfaces.Catalog.Prices;
-using Grand.Business.Core.Events.Catalog;
+﻿using Grand.Business.Core.Events.Catalog;
 using Grand.Business.Core.Extensions;
+using Grand.Business.Core.Interfaces.Catalog.Prices;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Checkout.Orders;
 using Grand.Business.Core.Interfaces.Common.Directory;
@@ -363,17 +362,15 @@ public class ProductController : BasePublicController
     //handle product attribute selection event. this way we return new price, overridden gtin/sku/mpn
     //currently we use this method on the product details pages
     [HttpPost]
-    public virtual async Task<ActionResult<ProductDetailsModel>> ProductDetails_AttributeChange(ProductModel model)
+    public virtual async Task<ActionResult<ProductDetailsModel>> ProductDetails_AttributeChange(ProductModel model,
+        [FromServices] IProductCurrencyService productCurrencyService)
     {
         var product = await _mediator.Send(new GetStorefrontProduct { ProductId = model.ProductId });
         if (product == null)
             return new JsonResult("");
 
-        var productCurrencyService = HttpContext?.RequestServices?.GetService<IProductCurrencyService>();
         var modelProduct = await _mediator.Send(new GetProductDetailsAttributeChange {
-            Currency = productCurrencyService != null
-                ? await productCurrencyService.GetProductCurrency(product)
-                : _contextAccessor.WorkContext.WorkingCurrency,
+            Currency = await productCurrencyService.GetProductCurrency(product),
             Customer = _contextAccessor.WorkContext.CurrentCustomer,
             Store = _contextAccessor.StoreContext.CurrentStore,
             Model = model,

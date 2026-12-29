@@ -1,6 +1,6 @@
 using Afrishop.Payments.Domain;
 using Afrishop.Payments.Providers;
-using Afrishop.Payments.Countries;
+using Grand.Web.Common.Countries;
 using Grand.Data;
 using Grand.Infrastructure;
 using Grand.Web.Common.Localization;

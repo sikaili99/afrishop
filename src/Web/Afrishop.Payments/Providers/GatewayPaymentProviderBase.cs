@@ -2,7 +2,7 @@ using Afrishop.Payments.Domain;
 using Afrishop.Payments.Gateways;
 using Grand.Business.Core.Enums.Checkout;
 using Grand.Business.Core.Interfaces.Checkout.Payments;
-using Afrishop.Payments.Countries;
+using Grand.Web.Common.Countries;
 using Grand.Business.Core.Utilities.Checkout;
 using Grand.Data;
 using Grand.Domain.Orders;

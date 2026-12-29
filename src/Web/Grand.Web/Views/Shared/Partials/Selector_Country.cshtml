@@ -1,5 +1,4 @@
-@using Afrishop.Payments.Countries
-@using Afrishop.Payments.Infrastructure
+@using Grand.Web.Common.Countries
 @using Grand.Business.Core.Extensions
 @using Grand.Business.Core.Interfaces.Common.Directory
 @inject IBuyerCountryService buyerCountryService
@@ -22,7 +21,7 @@
                 onchange="if (this.value) window.location.href = this.value;">
             @foreach (var country in countries)
             {
-                var url = Url.RouteUrl(PaymentRoutes.ChangeCountry, new { isoCode = country.TwoLetterIsoCode, returnUrl });
+                var url = Url.RouteUrl("ChangeCountry", new { isoCode = country.TwoLetterIsoCode, returnUrl });
                 <option value="@url" selected="@(current?.Id == country.Id)">@country.GetTranslation(x => x.Name, languageId)</option>
             }
         </select>

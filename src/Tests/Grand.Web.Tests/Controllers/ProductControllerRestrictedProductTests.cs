@@ -1,3 +1,4 @@
+using Grand.Business.Core.Interfaces.Catalog.Prices;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Checkout.Orders;
 using Grand.Business.Core.Interfaces.Common.Directory;
@@ -105,7 +106,8 @@ public class ProductControllerRestrictedProductTests
     {
         GivenRestriction(restriction);
 
-        var result = await _controller.ProductDetails_AttributeChange(new ProductModel { ProductId = "p1" });
+        var result = await _controller.ProductDetails_AttributeChange(new ProductModel { ProductId = "p1" },
+            new Mock<IProductCurrencyService>().Object);
 
         var json = result.Result as JsonResult;
         Assert.IsNotNull(json);
@@ -276,7 +278,8 @@ public class ProductControllerRestrictedProductTests
         _mediatorMock.Setup(x => x.Send(It.IsAny<GetProductDetailsAttributeChange>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ProductDetailsAttributeChangeModel());
 
-        var result = await _controller.ProductDetails_AttributeChange(new ProductModel { ProductId = "p1" });
+        var result = await _controller.ProductDetails_AttributeChange(new ProductModel { ProductId = "p1" },
+            new Mock<IProductCurrencyService>().Object);
 
         Assert.AreNotEqual("", (result.Result as JsonResult)?.Value);
     }
