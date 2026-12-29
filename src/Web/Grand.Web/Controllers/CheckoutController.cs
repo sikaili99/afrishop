@@ -732,6 +732,20 @@ public class CheckoutController : BasePublicController
             OrderNumber = order.OrderNumber,
             OrderCode = order.Code
         };
+        var languageId = _contextAccessor.WorkContext.WorkingLanguage.Id;
+        foreach (var orderItem in order.OrderItems)
+        {
+            var product = await _productService.GetProductById(orderItem.ProductId);
+            if (product is not { IsDownload: true })
+                continue;
+            model.Downloads.Add(new CheckoutCompletedModel.DownloadItem {
+                ProductName = product.GetTranslation(x => x.Name, languageId),
+                HasFile = !string.IsNullOrEmpty(product.DownloadId),
+                DownloadUrl = !string.IsNullOrEmpty(product.DownloadId) && order.IsDownloadAllowed(orderItem, product)
+                    ? Url.RouteUrl("GetDownload", new { orderItemId = orderItem.OrderItemGuid })
+                    : null
+            });
+        }
 
         return View(model);
     }

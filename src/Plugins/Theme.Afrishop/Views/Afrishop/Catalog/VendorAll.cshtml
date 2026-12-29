@@ -22,7 +22,7 @@
                     }
                     else
                     {
-                        <span class="afs-avatar afs-avatar--initial afs-avatar--lg" aria-hidden="true">@((item.Name ?? "?").Substring(0, 1).ToUpperInvariant())</span>
+                        <span class="afs-avatar afs-avatar--initial afs-avatar--lg" aria-hidden="true">@((string.IsNullOrEmpty(item.Name) ? "?" : item.Name).Substring(0, 1).ToUpperInvariant())</span>
                     }
                     <span class="afs-creator__name" v-pre>@item.Name</span>
                 </a>

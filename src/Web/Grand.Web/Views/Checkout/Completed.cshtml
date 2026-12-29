@@ -17,6 +17,30 @@
                 @* a guest asks for the order's link with it *@
                 <div class="h6 mt-2 mb-0">@Loc["Order.OrderCode"]: <span class="text-info order-code">@Model.OrderCode</span></div>
             }
+            @if (Model.Downloads.Any())
+            {
+                <div class="order-completed-downloads mt-4">
+                    <h6 class="mb-3">@Loc["Checkout.Downloads"]</h6>
+                    @foreach (var item in Model.Downloads)
+                    {
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="fw-semibold">@item.ProductName</span>
+                            @if (item.DownloadUrl != null)
+                            {
+                                <a class="btn btn-primary btn-sm" href="@item.DownloadUrl">@Loc["Checkout.Downloads.Download"]</a>
+                            }
+                            else if (!item.HasFile)
+                            {
+                                <span class="text-muted small">@Loc["Checkout.Downloads.NoFile"]</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">@Loc["Checkout.Downloads.Pending"]</span>
+                            }
+                        </div>
+                    }
+                </div>
+            }
             <hr class="my-4">
             <div class="buttons">
                 <a class="btn btn-secondary mb-1 me-2" href="@Url.RouteUrl("OrderDetails", new { orderId = Model.OrderId })">@Loc["Checkout.PlacedOrderDetails"]</a>

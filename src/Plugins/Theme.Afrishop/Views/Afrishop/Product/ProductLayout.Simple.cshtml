@@ -78,7 +78,7 @@
                             @if (Model.ShowVendor && !string.IsNullOrEmpty(Model.VendorModel?.Name))
                             {
                                 <a class="afs-pd__creator" href="@Url.RouteUrl("Vendor", new { Model.VendorModel.SeName })" v-pre>
-                                    <span class="afs-avatar afs-avatar--initial afs-avatar--sm" aria-hidden="true">@Model.VendorModel.Name.Substring(0, 1).ToUpperInvariant()</span>
+                                    <span class="afs-avatar afs-avatar--initial afs-avatar--sm" aria-hidden="true">@((string.IsNullOrEmpty(Model.VendorModel.Name) ? "?" : Model.VendorModel.Name).Substring(0, 1).ToUpperInvariant())</span>
                                     <span>@Model.VendorModel.Name</span>
                                 </a>
                             }

@@ -44,7 +44,6 @@
     @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_top" })
     <section class="afs-hero">
         <div class="afs-hero__copy">
-            <p class="afs-eyebrow">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Eyebrow")</p>
             <h1 class="afs-hero__title">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Title")</h1>
             <p class="afs-hero__lead">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Lead")</p>
             <div class="afs-hero__actions">
@@ -91,7 +90,7 @@
                         }
                         else
                         {
-                            <span class="afs-avatar afs-avatar--initial" aria-hidden="true">@creator.Name?.Substring(0, 1).ToUpperInvariant()</span>
+                            <span class="afs-avatar afs-avatar--initial" aria-hidden="true">@((string.IsNullOrEmpty(creator.Name) ? "?" : creator.Name).Substring(0, 1).ToUpperInvariant())</span>
                         }
                         <span class="afs-creator__name">@creator.Name</span>
                     </a>

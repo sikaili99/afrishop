@@ -24,8 +24,7 @@ public class AfrishopThemePlugin(IPluginTranslateResource pluginTranslateResourc
         ["Theme.Afrishop.Discover"] = "Discover",
         ["Theme.Afrishop.Footer.Creators"] = "For creators",
         ["Theme.Afrishop.Hero.Browse"] = "Discover products",
-        ["Theme.Afrishop.Hero.Eyebrow"] = "For African creators",
-        ["Theme.Afrishop.Hero.Lead"] = "Sell e-books, courses, templates and more. Get paid by Airtel Money, MTN MoMo or card, and your buyers download instantly.",
+        ["Theme.Afrishop.Hero.Lead"] = "Sell e-books, courses, templates and more. Get paid by mobile money or card, and your buyers download instantly.",
         ["Theme.Afrishop.Hero.Title"] = "Turn what you know into income",
         ["Theme.Afrishop.Product.BuyNow"] = "Buy now",
         ["Theme.Afrishop.Product.InstantDownload"] = "Instant download after payment",
@@ -38,7 +37,7 @@ public class AfrishopThemePlugin(IPluginTranslateResource pluginTranslateResourc
         ["Theme.Afrishop.Step.Share"] = "Share your link",
         ["Theme.Afrishop.Step.Share.Text"] = "Your own creator page and product links.",
         ["Theme.Afrishop.Step.Paid"] = "Get paid",
-        ["Theme.Afrishop.Step.Paid.Text"] = "Airtel Money, MTN MoMo or card."
+        ["Theme.Afrishop.Step.Paid.Text"] = "Mobile money or card."
     };
 
     public override async Task Install()
