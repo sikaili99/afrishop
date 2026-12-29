@@ -82,17 +82,15 @@
                         additional-data="additionalData"
                         selectable="Checkbox"
                         on-change="onOrdersSelectionChange">
-                <grid-column field="OrderNumber" title="@Loc["Vendor.Orders.Fields.Id"]" width="50">
+                <grid-column field="Code" title="@Loc["Vendor.Creator.Order"]" width="110">
                     <cell-template>
-                        <a class="text-decoration-none" href="Edit/{{ Id }}">{{ OrderNumber }}</a>
+                        <a class="text-decoration-none" href="Edit/{{ Id }}">{{ Code }}</a>
                     </cell-template>
                 </grid-column>
-                <grid-column field="PaymentStatus" title="@Loc["Vendor.Orders.Fields.PaymentStatus"]" width="120">
-                    <cell-template>
-                        <a class="text-decoration-none" href="Edit/{{ Id }}">{{ PaymentStatus }}</a>
-                    </cell-template>
-                </grid-column>
-                <grid-column field="CustomerEmail" title="@Loc["Vendor.Orders.Fields.Customer"]" width="220"/>
+                <grid-column field="VendorProducts" title="@Loc["Vendor.Creator.Products"]" width="240"/>
+                <grid-column field="OrderTotal" title="@Loc["Vendor.Creator.Amount"]" width="110"/>
+                <grid-column field="PaymentStatus" title="@Loc["Vendor.Orders.Fields.PaymentStatus"]" width="110"/>
+                <grid-column field="CustomerEmail" title="@Loc["Vendor.Orders.Fields.Customer"]" width="200"/>
                 <grid-column field="CreatedOn" title="@Loc["Vendor.Orders.Fields.CreatedOn"]" width="180" format="{0:G}"/>
             </admin-grid>
         </admin-card>

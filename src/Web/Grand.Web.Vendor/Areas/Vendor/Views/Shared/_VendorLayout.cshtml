@@ -11,7 +11,6 @@
     var currentCustomer = contextAccessor.WorkContext.CurrentCustomer;
     var profileName = currentCustomer.Email ?? "";
     var profileInitial = string.IsNullOrEmpty(profileName) ? "?" : profileName.Substring(0, 1).ToUpperInvariant();
-    var currentVersion = GrandVersion.FullVersion;
     var supportRtl = contextAccessor.WorkContext.WorkingLanguage.Rtl &&
                      !languageSettings.IgnoreRtlPropertyForAdminArea;
 
@@ -82,7 +81,7 @@
                         <div class="grand-topbar-context">
                             <span class="grand-topbar-context__pill" title="@contextAccessor.WorkContext.CurrentVendor?.Name">
                                 <i class="bi bi-person-badge" aria-hidden="true"></i>
-                                <span class="grand-topbar-context__label">@Loc["Admin.Orders.List.Vendor"]</span>
+                                <span class="grand-topbar-context__label">@Loc["Vendor.Creator.Label"]</span>
                                 <span class="grand-topbar-context__name">@contextAccessor.WorkContext.CurrentVendor?.Name</span>
                             </span>
                         </div>
@@ -93,25 +92,6 @@
                                 <a href="@Url.Action("Index", "Home", new { area = "" })" class="dropdown-toggle">
                                     <i class="bi bi-house"></i>
                                 </a>
-                            </li>
-                            <li role="presentation" class="dropdown">
-                                <a href="javascript:;" class="dropdown-toggle info-number" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-info-circle"></i>
-                                </a>
-                                <ul id="menu1" class="dropdown-menu dropdown-menu-end list-unstyled msg_list overflow-h" role="menu">
-                                    <li>
-                                        <a href="https://grandnode.com/knowledgebase" target="_blank">
-                                            <i class="bi bi-book"></i>
-                                            @Loc["Vendor.Header.Documentation"]
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="https://grandnode.com/release-notes" target="_blank">
-                                            <i class="bi bi-record-circle"></i>
-                                            grandnode @currentVersion
-                                        </a>
-                                    </li>
-                                </ul>
                             </li>
 
                             <li>

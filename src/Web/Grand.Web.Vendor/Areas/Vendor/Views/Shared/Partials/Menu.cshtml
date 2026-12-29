@@ -1,16 +1,28 @@
 ﻿@using Grand.Web.Common.Security.Authorization
-@using Grand.Business.Core.Interfaces.System.Admin
-@using Grand.Domain.Permissions
 @using Grand.Web.Common.Menu
-@using Constants = Grand.SharedUIResources.Constants
+@using Grand.Domain.Permissions
+@using Grand.Domain.Vendors
+@using Grand.Web.AdminShared.Extensions
 @inject IRequestPermissionService permissionService
-@inject IAdminSiteMapService adminSiteMapService
-@inject IEnumerable<IAdminMenuProvider> _adminMenuProviders
+@inject IContextAccessor contextAccessor
+@inject VendorSettings vendorSettings
 @{
-    //load sitemap
-    var siteMap = new SiteMap(adminSiteMapService, permissionService);
-    //standard (default) items
-    var rootNode = await siteMap.Load();
+    //a creator's portal: what they sell and what sold, not the store's back office
+    var vendor = contextAccessor.WorkContext.PanelVendor();
+    var items = new List<SiteMapNode> {
+        new() { ResourceName = "Vendor.Creator.Overview", IconClass = "bi bi-speedometer2", ControllerName = "Home", ActionName = "Index" }
+    };
+    if (await permissionService.Authorize(StandardPermission.ManageProducts))
+        items.Add(new() { ResourceName = "Vendor.Creator.Products", IconClass = "bi bi-box-seam", ControllerName = "Product", ActionName = "List" });
+    if (await permissionService.Authorize(StandardPermission.ManageOrders))
+        items.Add(new() { ResourceName = "Vendor.Creator.Sales", IconClass = "bi bi-receipt", ControllerName = "Order", ActionName = "List" });
+    if (await permissionService.Authorize(StandardPermission.ManageVendorReviews))
+        items.Add(new() { ResourceName = "Vendor.Creator.Reviews", IconClass = "bi bi-star", ControllerName = "VendorReview", ActionName = "List" });
+    if (vendorSettings.AllowVendorsToEditInfo)
+        items.Add(new() { ResourceName = "Vendor.Creator.MyPage", IconClass = "bi bi-person-badge", ControllerName = "VendorInfo", ActionName = "Edit" });
+    if (!string.IsNullOrEmpty(vendor.SeName))
+        items.Add(new() { ResourceName = "Vendor.Creator.ViewPage", IconClass = "bi bi-box-arrow-up-right", Url = $"~/{vendor.SeName}", OpenUrlInNewTab = true });
+    foreach (var item in items) item.Visible = true;
 }
 <button type="button" id="sidebar-button" class="sidebar_button" onclick="sidebarToggle()" aria-controls="sidebar-menu" aria-expanded="true" aria-label="@Loc["Admin.AdminSearch.Menu"]">
     <span></span>
@@ -21,30 +33,14 @@
     <div class="left_col scroll-view">
         <div class="navbar nav_title">
             <a href="~/Vendor" class="site_title">
-                <img src="@(Constants.WwwRoot)/administration/build/images/grand-logo.svg" width="35" height="35"/> <span>GrandNode</span>
+                <span class="creator-brand" aria-hidden="true">A</span> <span>Afrishop</span>
             </a>
         </div>
         <div class="clearfix"></div>
         <nav class="main_menu_side hidden-print main_menu" id="sidebar-menu" aria-label="@Loc["Admin.AdminSearch.Menu"]">
             <div class="menu_section">
                 <ul class="nav side-menu page-sidebar-menu">
-                    @{
-
-                        //plugins
-                        foreach (var adminMenuPlugin in _adminMenuProviders.ToList())
-                        {
-                            await adminMenuPlugin.ManageSiteMap(rootNode);
-                        }
-
-                        //"Plugins" menu item should be visible when it has some child nodes
-                        var pluginNode = rootNode.ChildNodes.FirstOrDefault(x => x.SystemName == "Third party plugins");
-                        if (pluginNode is { Visible: true })
-                        {
-                            var hasManagePluginsPermission = await permissionService.Authorize(StandardPermission.ManagePlugins);
-                            pluginNode.Visible = hasManagePluginsPermission && pluginNode.ChildNodes.Any(x => x.Visible);
-                        }
-                    }
-                    @foreach (var item in rootNode.ChildNodes.Where(x => x.Visible))
+                    @foreach (var item in items)
                     {
                         <partial name="Partials/MenuItem" model="item"/>
                     }
@@ -53,3 +49,7 @@
         </nav>
     </div>
 </div>
+<style>
+    .creator-brand { display: inline-grid; place-items: center; width: 35px; height: 35px; border-radius: 10px;
+        background: #0d7a50; color: #fff; font-weight: 700; font-size: 1.1rem; }
+</style>

@@ -157,6 +157,11 @@ public class OrderModel : BaseEntityModel
     [GrandResourceDisplayName("Admin.Orders.Fields.OrderTotal")]
     public string? OrderTotal { get; set; }
 
+    /// <summary>
+    ///     A vendor's view of the order: the names of its own products in it
+    /// </summary>
+    public string? VendorProducts { get; set; }
+
     [GrandResourceDisplayName("Admin.Orders.Fields.RefundedAmount")]
     public string? RefundedAmount { get; set; }
 

@@ -448,7 +448,8 @@ public class ProductViewModelService(
             model.OrderMaximumQuantity = 10000;
             model.TaxCategoryId = taxSettings.DefaultTaxCategoryId;
             model.UnlimitedDownloads = true;
-            model.IsShipEnabled = true;
+            //creators sell digital products: theirs start with nothing to ship
+            model.IsShipEnabled = scope.DefaultVendorId is null;
             model.AllowCustomerReviews = true;
             model.Published = true;
             model.VisibleIndividually = true;

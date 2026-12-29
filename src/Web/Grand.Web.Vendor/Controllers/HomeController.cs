@@ -1,7 +1,10 @@
 using Grand.Business.Core.Interfaces.Common.Directory;
 using Grand.Web.AdminShared.Controllers;
 using Grand.Web.Common.Filters;
+using Grand.Infrastructure;
+using Grand.Web.AdminShared.Extensions;
 using Grand.Web.Vendor.Extensions;
+using Grand.Web.Vendor.Services;
 using Microsoft.AspNetCore.Mvc;
 using Grand.Web.Common.Localization;
 
@@ -18,10 +21,14 @@ public class HomeController : BaseHomeController
     public HomeController(
         ICountryService countryService,
         IRequestTranslationService translationService,
-        ILogger<HomeController> logger)
+        ILogger<HomeController> logger,
+        IContextAccessor contextAccessor,
+        CreatorDashboardService dashboardService)
         : base(countryService, translationService)
     {
         _logger = logger;
+        _contextAccessor = contextAccessor;
+        _dashboardService = dashboardService;
     }
 
     #endregion
@@ -29,6 +36,10 @@ public class HomeController : BaseHomeController
     #region Fields
 
     private readonly ILogger<HomeController> _logger;
+    private readonly IContextAccessor _contextAccessor;
+    private readonly CreatorDashboardService _dashboardService;
+
+    private static readonly int[] Periods = [7, 30, 90];
 
     #endregion
 
@@ -37,9 +48,11 @@ public class HomeController : BaseHomeController
     protected override string SelectStateResourceKey => "Vendor.Address.SelectState";
     protected override string LogoutRouteName => "VendorLogin";
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index(int days = 30)
     {
-        return View();
+        if (!Periods.Contains(days)) days = 30;
+        var model = await _dashboardService.Build(_contextAccessor.WorkContext.PanelVendor(), days);
+        return View(model);
     }
 
     public IActionResult Statistics()

@@ -10,6 +10,7 @@ public class StartupApplication : IStartupApplication
         if (!DataSettingsManager.DatabaseIsInstalled())
             return;
 
+        services.AddScoped<Services.CreatorDashboardService>();
     }
 
     public void Configure(WebApplication application, IWebHostEnvironment webHostEnvironment)

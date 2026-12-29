@@ -296,17 +296,35 @@ public class OrderViewModelService : IOrderViewModelService
 
         var status = await _orderStatusService.GetAll();
         var items = new List<OrderModel>();
+        var vendorProductNames = new Dictionary<string, string>();
+        if (!string.IsNullOrEmpty(model.VendorId))
+        {
+            var ids = orders.SelectMany(o => o.OrderItems.Where(i => i.VendorId == model.VendorId).Select(i => i.ProductId))
+                .Distinct().ToArray();
+            if (ids.Length > 0)
+                foreach (var vendorProduct in await _productService.GetProductsByIds(ids, CatalogAccess.IncludingHidden()))
+                    vendorProductNames[vendorProduct.Id] = vendorProduct.Name ?? "";
+        }
+
         foreach (var x in orders)
         {
             var store = await _storeService.GetStoreById(x.StoreId);
-            var orderTotal = _priceFormatter.FormatPrice(x.OrderTotal,
-                await _currencyService.GetCurrencyByCode(x.CustomerCurrencyCode));
+            var orderCurrency = await _currencyService.GetCurrencyByCode(x.CustomerCurrencyCode);
+            //a vendor sees what its own products earned, not the total of an order shared with others
+            var vendorItems = string.IsNullOrEmpty(model.VendorId)
+                ? null
+                : x.OrderItems.Where(i => i.VendorId == model.VendorId).ToList();
+            var orderTotal = _priceFormatter.FormatPrice(vendorItems?.Sum(i => i.PriceInclTax) ?? x.OrderTotal,
+                orderCurrency);
             items.Add(new OrderModel {
                 Id = x.Id,
                 OrderNumber = x.OrderNumber,
                 Code = x.Code,
                 StoreName = store != null ? store.Shortcut : "Unknown",
                 OrderTotal = orderTotal,
+                VendorProducts = vendorItems == null
+                    ? null
+                    : string.Join(", ", vendorItems.Select(i => vendorProductNames.GetValueOrDefault(i.ProductId) ?? "")),
                 CurrencyCode = x.CustomerCurrencyCode,
                 OrderStatus = status.FirstOrDefault(y => y.StatusId == x.OrderStatusId)?.Name,
                 OrderStatusId = x.OrderStatusId,

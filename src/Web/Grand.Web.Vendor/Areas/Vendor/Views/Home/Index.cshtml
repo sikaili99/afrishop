@@ -1,64 +1,187 @@
-@using Grand.Web.AdminShared.Extensions
-@inject IContextAccessor contextAccessor
+@model Grand.Web.Vendor.Models.Dashboard.CreatorDashboardModel
 @{
-    //page title
-    ViewBag.Title = Loc["Vendor.Dashboard"];
+    ViewBag.Title = Loc["Vendor.Creator.Overview"];
+    var area = Constants.AreaVendor;
+    int[] periods = [7, 30, 90];
+    var steps = new[] {
+        (Done: Model.HasDescription, Text: Loc["Vendor.Creator.Step.Profile"].Value, Url: Url.Action("Edit", "VendorInfo", new { area })),
+        (Done: Model.ProductsCount > 0, Text: Loc["Vendor.Creator.Step.Product"].Value, Url: Url.Action("Create", "Product", new { area })),
+        (Done: Model.PublishedProductsCount > 0, Text: Loc["Vendor.Creator.Step.Publish"].Value, Url: Url.Action("List", "Product", new { area })),
+        (Done: Model.HasEverSold, Text: Loc["Vendor.Creator.Step.Share"].Value, Url: Model.PageUrl)
+    };
+    var gettingStarted = steps.Any(s => !s.Done);
 }
 
-<div class="grand-dashboard">
+<div class="grand-dashboard creator-dashboard">
     <vc:vendor-widget widget-zone="vendor_dashboard_top" additional-data="null"/>
 
     <header class="grand-dashboard__header">
         <div>
-            <h1 class="grand-dashboard__title">@Loc["Vendor.Dashboard"]</h1>
-            <p class="grand-dashboard__subtitle">
-                <i class="bi bi-person-badge" aria-hidden="true"></i>
-                <span>@contextAccessor.WorkContext.PanelVendor().Name</span>
-            </p>
+            <h1 class="grand-dashboard__title">@Loc["Vendor.Creator.Hello", Model.VendorName]</h1>
+            <p class="grand-dashboard__subtitle">@Loc["Vendor.Creator.Subtitle"]</p>
         </div>
-        <button type="button" id="dashboard-report-range" class="btn grand-dashboard__range" title="@Loc["Vendor.Dashboard.Summary"]">
-            <i class="bi bi-calendar3" aria-hidden="true"></i>
-            <span class="grand-dashboard__range-text"></span>
-            <i class="bi bi-chevron-down" aria-hidden="true"></i>
-        </button>
+        <div class="d-flex flex-wrap gap-2">
+            @if (!string.IsNullOrEmpty(Model.PageUrl))
+            {
+                <a class="btn btn-outline-secondary" href="@Model.PageUrl" target="_blank" rel="noopener">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> @Loc["Vendor.Creator.ViewPage"]
+                </a>
+            }
+            <a class="btn btn-primary" href="@Url.Action("Create", "Product", new { area })">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> @Loc["Vendor.Creator.AddProduct"]
+            </a>
+        </div>
     </header>
 
-    <vc:vendor-page system-name="VendorPortalInfo"/>
+    @if (gettingStarted)
+    {
+        <section class="grand-card" aria-labelledby="creator-start">
+            <header class="grand-card__header">
+                <i class="bi bi-rocket-takeoff grand-card__icon" aria-hidden="true"></i>
+                <h2 id="creator-start" class="grand-card__title">@Loc["Vendor.Creator.GettingStarted"]</h2>
+            </header>
+            <div class="grand-card__body">
+                <ol class="creator-steps">
+                    @foreach (var step in steps)
+                    {
+                        <li class="creator-steps__item @(step.Done ? "is-done" : "")">
+                            <i class="bi @(step.Done ? "bi-check-circle-fill" : "bi-circle")" aria-hidden="true"></i>
+                            @if (step.Done || string.IsNullOrEmpty(step.Url))
+                            {
+                                <span>@step.Text</span>
+                            }
+                            else
+                            {
+                                <a href="@step.Url">@step.Text</a>
+                            }
+                        </li>
+                    }
+                </ol>
+            </div>
+        </section>
+    }
 
-    <section class="grand-card" aria-labelledby="dashboard-latest-orders">
-        <header class="grand-card__header">
-            <i class="bi bi-receipt grand-card__icon" aria-hidden="true"></i>
-            <h2 id="dashboard-latest-orders" class="grand-card__title">@Loc["Vendor.Dashboard.ReportLatestOrder"]</h2>
-            <a class="grand-card__action" href="@Url.Action("List", "Order", new { area = Constants.AreaVendor })">
-                @Loc["Admin.Dashboard.ViewMore"]
-                <i class="bi bi-arrow-right grand-card__action-arrow" aria-hidden="true"></i>
+    <nav class="creator-periods" aria-label="@Loc["Vendor.Creator.Period"]">
+        @foreach (var days in periods)
+        {
+            <a class="btn btn-sm @(days == Model.Days ? "btn-dark" : "btn-outline-secondary")"
+               href="@Url.Action("Index", "Home", new { area, days })" aria-current="@(days == Model.Days ? "page" : null)">
+                @Loc["Vendor.Creator.LastDays", days]
             </a>
-        </header>
-        <div class="grand-card__body">
-            @await Component.InvokeAsync("LatestVendorOrder")
-        </div>
-    </section>
+        }
+    </nav>
 
     <div class="row g-3">
-        <div class="col-12 col-xl-6">
-            <section class="grand-card h-100" aria-labelledby="dashboard-bestsellers-quantity">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grand-stat grand-stat--orders">
+                <span class="grand-stat__icon" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
+                <div class="grand-stat__body">
+                    <span class="grand-stat__label">@Loc["Vendor.Creator.Earnings"]</span>
+                    <div class="grand-stat__value">@(Model.Earnings.Count > 0 ? Model.Earnings[0] : "0")</div>
+                    @if (Model.Earnings.Count > 1)
+                    {
+                        <div class="grand-stat__hint">+ @string.Join(" · ", Model.Earnings.Skip(1))</div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grand-stat">
+                <span class="grand-stat__icon" aria-hidden="true"><i class="bi bi-bag-check"></i></span>
+                <div class="grand-stat__body">
+                    <span class="grand-stat__label">@Loc["Vendor.Creator.Sales"]</span>
+                    <div class="grand-stat__value">@Model.SalesCount</div>
+                    <div class="grand-stat__hint">@Loc["Vendor.Creator.Orders", Model.OrdersCount]</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grand-stat">
+                <span class="grand-stat__icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                <div class="grand-stat__body">
+                    <a class="grand-stat__label stretched-link" href="@Url.Action("List", "Product", new { area })">@Loc["Vendor.Creator.LiveProducts"]</a>
+                    <div class="grand-stat__value">@Model.PublishedProductsCount</div>
+                    <div class="grand-stat__hint">@Loc["Vendor.Creator.ProductsLive", Model.ProductsCount]</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="grand-stat">
+                <span class="grand-stat__icon" aria-hidden="true"><i class="bi bi-trophy"></i></span>
+                <div class="grand-stat__body">
+                    <span class="grand-stat__label">@Loc["Vendor.Creator.TopProduct"]</span>
+                    <div class="grand-stat__value creator-dashboard__top-name">@(Model.TopProducts.FirstOrDefault()?.Name ?? "-")</div>
+                    @if (Model.TopProducts.FirstOrDefault() is { } top)
+                    {
+                        <div class="grand-stat__hint">@Loc["Vendor.Creator.SoldTimes", top.Quantity]</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-12 col-xl-7">
+            <section class="grand-card h-100" aria-labelledby="creator-recent">
                 <header class="grand-card__header">
-                    <i class="bi bi-trophy grand-card__icon" aria-hidden="true"></i>
-                    <h2 id="dashboard-bestsellers-quantity" class="grand-card__title">@Loc["Vendor.Reports.BestSellers.ByQuantity"]</h2>
+                    <i class="bi bi-receipt grand-card__icon" aria-hidden="true"></i>
+                    <h2 id="creator-recent" class="grand-card__title">@Loc["Vendor.Creator.RecentSales"]</h2>
+                    <a class="grand-card__action" href="@Url.Action("List", "Order", new { area })">
+                        @Loc["Vendor.Creator.AllSales"]
+                        <i class="bi bi-arrow-right grand-card__action-arrow" aria-hidden="true"></i>
+                    </a>
                 </header>
                 <div class="grand-card__body">
-                    <vc:vendor-bestsellers-brief-report-by-quantity></vc:vendor-bestsellers-brief-report-by-quantity>
+                    @if (Model.RecentSales.Count == 0)
+                    {
+                        <p class="text-muted mb-0">@Loc["Vendor.Creator.NoSales"]</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <tbody>
+                                    @foreach (var sale in Model.RecentSales)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <a href="@Url.Action("Edit", "Order", new { area, id = sale.OrderId })">@sale.Products</a>
+                                                <div class="small text-muted">#@sale.OrderCode · @sale.CreatedOn.ToString("d MMM yyyy, HH:mm")</div>
+                                            </td>
+                                            <td class="text-end fw-semibold">@sale.Amount</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
                 </div>
             </section>
         </div>
-        <div class="col-12 col-xl-6">
-            <section class="grand-card h-100" aria-labelledby="dashboard-bestsellers-amount">
+        <div class="col-12 col-xl-5">
+            <section class="grand-card h-100" aria-labelledby="creator-top">
                 <header class="grand-card__header">
-                    <i class="bi bi-cash-coin grand-card__icon" aria-hidden="true"></i>
-                    <h2 id="dashboard-bestsellers-amount" class="grand-card__title">@Loc["Vendor.Reports.BestSellers.ByAmount"]</h2>
+                    <i class="bi bi-graph-up-arrow grand-card__icon" aria-hidden="true"></i>
+                    <h2 id="creator-top" class="grand-card__title">@Loc["Vendor.Creator.TopProducts"]</h2>
                 </header>
                 <div class="grand-card__body">
-                    <vc:vendor-bestsellers-brief-report-by-amount></vc:vendor-bestsellers-brief-report-by-amount>
+                    @if (Model.TopProducts.Count == 0)
+                    {
+                        <p class="text-muted mb-0">@Loc["Vendor.Creator.NoTopProducts"]</p>
+                    }
+                    else
+                    {
+                        <ol class="creator-top">
+                            @foreach (var product in Model.TopProducts)
+                            {
+                                <li>
+                                    <a href="@Url.Action("Edit", "Product", new { area, id = product.ProductId })">@product.Name</a>
+                                    <span class="text-muted small">@Loc["Vendor.Creator.SoldTimes", product.Quantity]</span>
+                                    <span class="fw-semibold">@product.Earnings</span>
+                                </li>
+                            }
+                        </ol>
+                    }
                 </div>
             </section>
         </div>
@@ -66,4 +189,17 @@
 
     <vc:vendor-widget widget-zone="vendor_dashboard_bottom" additional-data="null"/>
 </div>
-<partial name="Partials/DashboardRange"/>
+<style>
+    .creator-dashboard { display: grid; gap: 1rem; }
+    .creator-periods { display: flex; gap: .5rem; }
+    .creator-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+    .creator-steps__item { display: flex; gap: .6rem; align-items: center; }
+    .creator-steps__item .bi { color: var(--bs-secondary-color); }
+    .creator-steps__item.is-done { color: var(--bs-secondary-color); text-decoration: line-through; }
+    .creator-steps__item.is-done .bi { color: var(--bs-success); }
+    .creator-dashboard__top-name { font-size: 1rem; line-height: 1.3; }
+    .creator-top { padding-left: 1.2rem; margin: 0; display: grid; gap: .6rem; }
+    .creator-top li { display: grid; grid-template-columns: 1fr auto; column-gap: .75rem; }
+    .creator-top li .small { grid-column: 1; }
+    .creator-top li .fw-semibold { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+</style>
