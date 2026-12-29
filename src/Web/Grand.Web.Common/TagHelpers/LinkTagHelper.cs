@@ -37,8 +37,7 @@ public class LinkTagHelper : TagHelper
     ///     but only stamps a plain href, and these links carry asp-src instead, so nothing
     ///     was ever versioned. Nullable for the same reason as in ScriptTagHelper: the
     ///     built-in helper binds the same attribute and a plain bool breaks Razor.
-    ///     Paths the web root file provider cannot resolve (plugin content is served from
-    ///     its own provider) are returned unchanged rather than failing.
+    ///     Plugin content (/Plugins/...) is versioned by <see cref="PluginFileVersionProvider" />.
     /// </remarks>
     [HtmlAttributeName(AppendVersionAttributeName)]
     public bool? AppendVersion { get; set; }

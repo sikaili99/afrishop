@@ -3,24 +3,30 @@ using FluentValidation;
 using Grand.Business.Core.Interfaces.Common.Configuration;
 using Grand.Data;
 using Grand.Domain.Configuration;
-using Grand.Infrastructure.Security;
-using Grand.Infrastructure;
 using Grand.Infrastructure.Configuration;
 using Grand.Infrastructure.Plugins;
+using Grand.Infrastructure.Security;
 using Grand.Infrastructure.TypeSearch;
+using Grand.Infrastructure;
+using Grand.SharedKernel.Extensions;
 using Grand.Web.Common.Filters;
+using Grand.Web.Common.Infrastructure.HealthChecks;
 using Grand.Web.Common.Security.Authentication;
 using Grand.Web.Common.Security.Oidc;
+using Grand.Web.Common.TagHelpers;
 using Grand.Web.Common.View;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Razor;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.WebEncoders;
-using Grand.Web.Common.Infrastructure.HealthChecks;
 using StackExchange.Redis;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
@@ -230,6 +236,8 @@ public static class ServiceCollectionExtensions
         //add view localization
         mvcBuilder.AddViewLocalization();
 
+        services.AddPluginFileVersions();
+
         if (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == "Development")
             mvcBuilder.AddRazorRuntimeCompilation();
 
@@ -265,6 +273,22 @@ public static class ServiceCollectionExtensions
         mvcBuilder.AddControllersAsServices();
 
         return mvcBuilder;
+    }
+
+    private static void AddPluginFileVersions(this IServiceCollection services)
+    {
+        var framework = services.Last(x => x.ServiceType == typeof(IFileVersionProvider));
+        services.Replace(ServiceDescriptor.Singleton<IFileVersionProvider>(sp =>
+        {
+            var inner = framework switch {
+                { ImplementationInstance: IFileVersionProvider instance } => instance,
+                { ImplementationFactory: not null } => (IFileVersionProvider)framework.ImplementationFactory(sp),
+                _ => (IFileVersionProvider)ActivatorUtilities.CreateInstance(sp, framework.ImplementationType!)
+            };
+            var pluginsPath = Path.Combine(sp.GetRequiredService<IWebHostEnvironment>().ContentRootPath, CommonPath.Plugins);
+            return new PluginFileVersionProvider(inner,
+                Directory.Exists(pluginsPath) ? new PhysicalFileProvider(pluginsPath) : null);
+        }));
     }
 
     public static void AddSettings(this IServiceCollection services)
