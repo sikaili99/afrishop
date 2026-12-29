@@ -1,0 +1,166 @@
+@using Afrishop.Payments.Gateways
+@inject IPageHeadBuilder pagebuilder
+@model OnePageCheckoutModel
+@{
+    Layout = "_SingleColumn";
+    pagebuilder.AddTitleParts(Loc["Checkout.OnePage.Title"]);
+    var form = Model.Form;
+    var noOptions = Model.PaymentRequired && Model.PaymentOptions.Count == 0;
+    var firstOption = Model.PaymentOptions.FirstOrDefault();
+}
+<script defer asp-location="Footer" asp-src="/theme/script/public.onepage.js" asp-order="300" asp-append-version="true"></script>
+
+<div class="afs-checkout" v-pre>
+    <h1 class="afs-checkout__title">@Loc["Checkout.OnePage.Title"]</h1>
+    <div class="afs-checkout__grid">
+        <form id="afs-checkout-form" class="afs-checkout__form" method="post" action="@Url.Action("PlaceOrder", "Checkout")" novalidate>
+            @Html.AntiForgeryToken()
+            <div class="afs-checkout__alert" data-error hidden role="alert"></div>
+
+            <section class="afs-checkout__card">
+                <h2 class="afs-checkout__heading">@Loc["Checkout.OnePage.YourDetails"]</h2>
+                <div class="afs-field">
+                    <label for="FullName">@Loc["Checkout.OnePage.FullName"]</label>
+                    <input id="FullName" name="FullName" value="@form.FullName" autocomplete="name" required/>
+                    <span class="afs-field__error" data-for="FullName"></span>
+                </div>
+                <div class="afs-field">
+                    <label for="Email">@Loc["Checkout.OnePage.Email"]</label>
+                    <input id="Email" name="Email" type="email" value="@form.Email" autocomplete="email" required/>
+                    <span class="afs-field__hint">@Loc["Checkout.OnePage.EmailHint"]</span>
+                    <span class="afs-field__error" data-for="Email"></span>
+                </div>
+                <div class="afs-field">
+                    <label for="Phone">@Loc["Checkout.OnePage.Phone"]</label>
+                    <input id="Phone" name="Phone" type="tel" value="@form.Phone" autocomplete="tel" required/>
+                    <span class="afs-field__error" data-for="Phone"></span>
+                </div>
+            </section>
+
+            @if (Model.ShippingRequired)
+            {
+                <section class="afs-checkout__card">
+                    <h2 class="afs-checkout__heading">@Loc["Checkout.OnePage.Delivery"]</h2>
+                    <div class="afs-field">
+                        <label for="Address1">@Loc["Checkout.OnePage.Address"]</label>
+                        <input id="Address1" name="Address1" value="@form.Address1" autocomplete="street-address" required/>
+                        <span class="afs-field__error" data-for="Address1"></span>
+                    </div>
+                    <div class="afs-checkout__row">
+                        <div class="afs-field">
+                            <label for="City">@Loc["Checkout.OnePage.City"]</label>
+                            <input id="City" name="City" value="@form.City" autocomplete="address-level2" required/>
+                        </div>
+                        <div class="afs-field">
+                            <label for="CountryId">@Loc["Checkout.OnePage.Country"]</label>
+                            <select id="CountryId" name="CountryId" autocomplete="country">
+                                @foreach (var country in Model.Countries.Where(c => !string.IsNullOrEmpty(c.Value) && c.Value != "0"))
+                                {
+                                    <option value="@country.Value" selected="@(country.Value == form.CountryId)">@country.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </section>
+            }
+
+            @if (Model.PaymentRequired)
+            {
+                <section class="afs-checkout__card">
+                    <h2 class="afs-checkout__heading">@Loc["Checkout.OnePage.HowToPay"]</h2>
+                    @if (noOptions)
+                    {
+                        <p class="afs-checkout__note">@string.Format(Loc["Checkout.OnePage.NoPaymentMethod"], Model.CurrencyCode)</p>
+                    }
+                    <div class="afs-pay-options" role="radiogroup">
+                        @foreach (var option in Model.PaymentOptions)
+                        {
+                            <label class="afs-pay-option">
+                                <input type="radio" name="Option" value="@option.Key" checked="@(option == firstOption)"/>
+                                <span class="afs-pay-option__label">@option.Label</span>
+                            </label>
+                            @if (option.Operators is { Count: > 0 } operators)
+                            {
+                                <div class="afs-networks" data-networks-for="@option.Key" hidden>
+                                    <span class="afs-networks__title">@Loc["Checkout.OnePage.Network"]</span>
+                                    <div class="afs-networks__list">
+                                        @foreach (var op in operators)
+                                        {
+                                            <label class="afs-network">
+                                                <input type="radio" name="Operator" value="@op.Code" checked="@(op == operators[0])"/>
+                                                <span>@op.Name</span>
+                                            </label>
+                                        }
+                                    </div>
+                                    <span class="afs-field__hint">@Loc["Checkout.OnePage.NetworkHint"]</span>
+                                </div>
+                            }
+                        }
+                    </div>
+                    <span class="afs-field__error" data-for="Option"></span>
+                    <span class="afs-field__error" data-for="Operator"></span>
+                    @if (Model.MobileMoneyCurrencyCode is { } local)
+                    {
+                        <p class="afs-checkout__note">
+                            @string.Format(Loc["Checkout.OnePage.MobileMoneyIn"], local)
+                            <a href="@Model.MobileMoneyCurrencyUrl">@string.Format(Loc["Checkout.OnePage.SwitchTo"], local)</a>
+                        </p>
+                    }
+                </section>
+            }
+
+            <button type="submit" class="afs-btn afs-btn--brand afs-checkout__pay" disabled="@noOptions"
+                    data-busy="@Loc["Checkout.OnePage.Processing"]" data-failed="@Loc["Checkout.OnePage.Failed"]">
+                @(Model.PaymentRequired ? string.Format(Loc["Checkout.OnePage.Pay"], Model.Totals.OrderTotal) : Loc["Checkout.OnePage.GetItNow"])
+            </button>
+        </form>
+
+        <aside class="afs-checkout__summary afs-checkout__card" aria-labelledby="afs-summary-title">
+            <h2 id="afs-summary-title" class="afs-checkout__heading">@Loc["Checkout.OnePage.Summary"]</h2>
+            <ul class="afs-summary__items">
+                @foreach (var item in Model.Items)
+                {
+                    <li class="afs-summary__item">
+                        @if (!string.IsNullOrEmpty(item.Picture.ImageUrl))
+                        {
+                            <img class="afs-summary__thumb" src="@item.Picture.ImageUrl" alt="" width="56" height="56"/>
+                        }
+                        <span class="afs-summary__name">
+                            @item.ProductName
+                            @if (item.Quantity > 1)
+                            {
+                                <span class="afs-summary__qty">× @item.Quantity</span>
+                            }
+                            @if (!string.IsNullOrEmpty(item.VendorName))
+                            {
+                                <span class="afs-summary__seller">@item.VendorName</span>
+                            }
+                        </span>
+                        <span class="afs-summary__price">@item.SubTotal</span>
+                    </li>
+                }
+            </ul>
+            <dl class="afs-summary__totals">
+                <dt>@Loc["Checkout.OnePage.Subtotal"]</dt>
+                <dd>@Model.Totals.SubTotal</dd>
+                @if (!string.IsNullOrEmpty(Model.Totals.SubTotalDiscount))
+                {
+                    <dt>@Loc["Checkout.OnePage.Discount"]</dt>
+                    <dd>-@Model.Totals.SubTotalDiscount</dd>
+                }
+                @if (Model.ShippingRequired)
+                {
+                    <dt>@Loc["Checkout.OnePage.DeliveryFee"]</dt>
+                    <dd>@Model.Totals.Shipping</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.Totals.OrderTotalDiscount))
+                {
+                    <dt>@Loc["Checkout.OnePage.Discount"]</dt>
+                    <dd>-@Model.Totals.OrderTotalDiscount</dd>
+                }
+                <dt class="afs-summary__total">@Loc["Checkout.OnePage.Total"]</dt>
+                <dd class="afs-summary__total">@Model.Totals.OrderTotal</dd>
+            </dl>
+        </aside>
+    </div>
+</div>

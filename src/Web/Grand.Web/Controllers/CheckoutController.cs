@@ -36,7 +36,7 @@ namespace Grand.Web.Controllers;
 
 [DenySystemAccount]
 [ApiGroup(SharedKernel.Extensions.ApiConstants.ApiGroupNameV2)]
-public class CheckoutController : BasePublicController
+public partial class CheckoutController : BasePublicController
 {
     #region Constructors
 
@@ -175,29 +175,7 @@ public class CheckoutController : BasePublicController
                 return RedirectToRoute("ShoppingCart", new { checkoutAttributes = true });
         }
 
-        var requiresShipping = cart.RequiresShipping();
-        var model = new CheckoutModel {
-            ShippingRequired = requiresShipping,
-            BillingAddress = await _mediator.Send(new GetBillingAddress {
-                Cart = cart,
-                Currency = _contextAccessor.WorkContext.WorkingCurrency,
-                Customer = _contextAccessor.WorkContext.CurrentCustomer,
-                Language = _contextAccessor.WorkContext.WorkingLanguage,
-                Store = _contextAccessor.StoreContext.CurrentStore,
-                PrePopulateNewAddressWithCustomerFields = true
-            }),
-            ShippingAddress = await _mediator.Send(new GetShippingAddress {
-                Currency = _contextAccessor.WorkContext.WorkingCurrency,
-                Customer = _contextAccessor.WorkContext.CurrentCustomer,
-                Language = _contextAccessor.WorkContext.WorkingLanguage,
-                Store = _contextAccessor.StoreContext.CurrentStore,
-                PrePopulateNewAddressWithCustomerFields = true
-            })
-        };
-        if (!requiresShipping && !model.BillingAddress.ExistingAddresses.Any())
-            model.BillingAddress.NewAddressPreselected = true;
-
-        return View(model);
+        return View("OnePage", await PrepareOnePage(cart));
     }
 
     [HttpPost]
