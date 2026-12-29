@@ -29,7 +29,12 @@
 
         @if (!Model.DisableBuyButton)
         {
-            @if (Model.AllowedQuantities.Any())
+            @* a reservation is one slot: the picker chooses it, there is no number to pick *@
+            @if (Model.IsReservation)
+            {
+                <input type="hidden" id=@($"EnteredQuantity_{Model.ProductId}") name="EnteredQuantity" value="1">
+            }
+            else if (Model.AllowedQuantities.Any())
             {
                 <select name="EnteredQuantity" id=@($"EnteredQuantity_{Model.ProductId}") asp-items="Model.AllowedQuantities" class="form-select form-control qty-dropdown me-2"></select>
                 if (!string.IsNullOrEmpty(Model.MeasureUnit))

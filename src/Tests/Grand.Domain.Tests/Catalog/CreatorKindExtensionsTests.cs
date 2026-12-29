@@ -67,6 +67,29 @@ public class CreatorKindExtensionsTests
     }
 
     [TestMethod]
+    public void ApplyCreatorKind_Booking_IsSoldBySlots()
+    {
+        var product = new Product { CreatorKind = CreatorKind.Booking, Interval = 30, IntervalUnitId = IntervalUnit.Minute };
+
+        product.ApplyCreatorKind();
+
+        Assert.AreEqual(ProductType.Reservation, product.ProductTypeId);
+        Assert.AreEqual(30, product.Interval);
+        Assert.IsFalse(product.IsShipEnabled);
+        Assert.IsFalse(product.IsDownload);
+    }
+
+    [TestMethod]
+    public void ApplyCreatorKind_BookingWithoutALength_LastsOneUnit()
+    {
+        var product = new Product { CreatorKind = CreatorKind.Booking, Interval = 0 };
+
+        product.ApplyCreatorKind();
+
+        Assert.AreEqual(1, product.Interval);
+    }
+
+    [TestMethod]
     public void EveryKindHasAProfile()
     {
         foreach (var kind in Enum.GetValues<CreatorKind>())
@@ -76,7 +99,7 @@ public class CreatorKindExtensionsTests
     [TestMethod]
     public void OnlyKindsWithWhatTheyDeliverBuiltCanBePicked()
     {
-        CollectionAssert.AreEqual(new[] { CreatorKind.File, CreatorKind.Content, CreatorKind.Physical, CreatorKind.Ticket },
+        CollectionAssert.AreEqual(new[] { CreatorKind.File, CreatorKind.Content, CreatorKind.Physical, CreatorKind.Ticket, CreatorKind.Booking },
             CreatorKindExtensions.Available.ToArray());
         Assert.IsFalse(CreatorKind.Course.IsAvailable());
         Assert.IsFalse(((CreatorKind)999).IsAvailable());

@@ -411,7 +411,10 @@
     </div>
 </admin-card>
 
-<partial name="Partials/Info.Reservation" model="Model"/>
+@if (!Grand.Domain.Catalog.CreatorKindExtensions.Profile(Model.CreatorKind).IsBooking)
+{
+    <partial name="Partials/Info.Reservation" model="Model"/>
+}
 </div>
 
 @{

@@ -1,0 +1,55 @@
+@model ProductModel
+@{
+    var units = new[] { IntervalUnit.Minute, IntervalUnit.Hour, IntervalUnit.Day };
+    var saved = !string.IsNullOrEmpty(Model.Id);
+}
+<admin-card id="group-creator-booking" title="@Loc["Vendor.Creator.Product.Booking"]">
+    <p class="text-muted mb-3">@Loc["Vendor.Creator.Product.BookingHint"]</p>
+    <div class="grand-fields grand-fields--2col">
+        <div class="form-group">
+            <label class="form-label" for="Interval">@Loc["Vendor.Creator.Product.SessionLength"]</label>
+            <div class="input-group">
+                <input asp-for="Interval" class="form-control" min="1"/>
+                <select asp-for="IntervalUnitId" class="form-select">
+                    @foreach (var unit in units)
+                    {
+                        <option value="@((int)unit)" selected="@(Model.IntervalUnitId == (int)unit)">@Loc[$"Vendor.Creator.Product.SessionUnit.{unit}"]</option>
+                    }
+                </select>
+            </div>
+            <small class="form-text text-muted">@Loc["Vendor.Creator.Product.SessionLengthHint"]</small>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="ReservationLeadTimeHours">@Loc["Vendor.Creator.Product.LeadTime"]</label>
+            <div class="input-group">
+                <input asp-for="ReservationLeadTimeHours" class="form-control" min="0"/>
+                <span class="input-group-text">@Loc["Vendor.Creator.Product.Hours"]</span>
+            </div>
+            <small class="form-text text-muted">@Loc["Vendor.Creator.Product.LeadTimeHint"]</small>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="ReservationHorizonDays">@Loc["Vendor.Creator.Product.Horizon"]</label>
+            <div class="input-group">
+                <input asp-for="ReservationHorizonDays" class="form-control" min="0"/>
+                <span class="input-group-text">@Loc["Vendor.Creator.Product.Days"]</span>
+            </div>
+            <small class="form-text text-muted">@Loc["Vendor.Creator.Product.HorizonHint"]</small>
+        </div>
+    </div>
+    <input asp-for="IncBothDate" type="hidden"/>
+    <input asp-for="ReservationMinimumDays" type="hidden"/>
+    <input asp-for="ReservationMaximumDays" type="hidden"/>
+</admin-card>
+@if (saved)
+{
+    <h5 class="mt-4 mb-2">@Loc["Vendor.Creator.Product.Availability"]</h5>
+    <p class="text-muted">@Loc["Vendor.Creator.Product.AvailabilityHint"]</p>
+    <partial name="Partials/CreateOrUpdate.Calendar" model="Model"/>
+}
+else
+{
+    <div class="alert alert-info d-flex align-items-center gap-2">
+        <i class="bi bi-info-circle"></i>
+        <span>@Loc["Vendor.Creator.Product.SaveToAddTimes"]</span>
+    </div>
+}

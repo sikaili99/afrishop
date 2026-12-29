@@ -131,6 +131,14 @@
                             {
                                 <span class="afs-summary__qty">× @item.Quantity</span>
                             }
+                            @if (!string.IsNullOrEmpty(item.ReservationInfo))
+                            {
+                                <span class="afs-summary__detail">@Html.Raw(item.ReservationInfo)</span>
+                            }
+                            @if (!string.IsNullOrEmpty(item.AttributeInfo))
+                            {
+                                <span class="afs-summary__detail">@Html.Raw(item.AttributeInfo)</span>
+                            }
                             @if (!string.IsNullOrEmpty(item.VendorName))
                             {
                                 <span class="afs-summary__seller">@item.VendorName</span>

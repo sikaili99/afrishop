@@ -228,6 +228,10 @@
                                             : AfrishopText.Get(Loc, "Theme.Afrishop.Product.SentToYou");
                                         <li v-pre><i class="bi bi-truck" aria-hidden="true"></i>@delivery</li>
                                     }
+                                    else if (Model.ProductType == ProductType.Reservation)
+                                    {
+                                        <li><i class="bi bi-calendar-check" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Product.BookingInstant")</li>
+                                    }
                                     else if (Model.Event != null)
                                     {
                                         <li><i class="bi bi-ticket-perforated" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Product.TicketInstant")</li>
