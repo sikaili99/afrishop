@@ -174,7 +174,7 @@ public class GetSearchProductsQueryHandler : IRequestHandler<GetSearchProductsQu
         //JSON keeps the fields apart - a separator inside a tag or an id is escaped - and formats numbers invariantly
         var filters = JsonSerializer.Serialize(new object?[] {
             Set(request.CategoryIds), request.FeaturedProducts, request.BrandId, request.CollectionId,
-            request.StoreId, request.VendorId, request.WarehouseId, request.ProductType,
+            request.StoreId, request.VendorId, request.WarehouseId, request.ProductType, request.CreatorKind,
             request.VisibleIndividuallyOnly, request.MarkedAsNewOnly, request.ShowOnHomePage,
             request.OverridePublished, request.PriceMin, request.PriceMax, request.Rating, request.ProductTag,
             Set(allowedCustomerGroupsIds), Set(request.FilteredSpecs), Set(request.SpecificationOptions),
@@ -413,6 +413,16 @@ public class GetSearchProductsQueryHandler : IRequestHandler<GetSearchProductsQu
     {
         if (request.ProductType.HasValue)
             query = query.Where(p => p.ProductTypeId == request.ProductType);
+        if (request.CreatorKind == CreatorKind.File)
+        {
+            //a product saved before the kind existed has no such field and loads as a file
+            var otherKinds = Enum.GetValues<CreatorKind>().Where(x => x != CreatorKind.File).ToList();
+            query = query.Where(p => !otherKinds.Contains(p.CreatorKind));
+        }
+        else if (request.CreatorKind.HasValue)
+        {
+            query = query.Where(p => p.CreatorKind == request.CreatorKind);
+        }
         return query;
     }
 

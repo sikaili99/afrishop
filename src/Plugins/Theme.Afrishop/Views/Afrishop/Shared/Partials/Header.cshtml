@@ -4,6 +4,7 @@
 @inject CommonSettings CommonSettings
 @{
     var supportRtl = contextAccessor.WorkContext.WorkingLanguage.Rtl;
+    var store = ViewData["AfsStore"] as AfsStore;
 
     @* the promotional line is store content from the HeaderPromoText page; the bar
        is left out entirely when that page is missing or unpublished (PageBlock renders "") *@
@@ -15,15 +16,31 @@
         promoHtml = promoWriter.ToString();
     }
 }
-@if (!string.IsNullOrWhiteSpace(promoHtml))
+@if (store == null && !string.IsNullOrWhiteSpace(promoHtml))
 {
     <div class="afs-topbar">
         @Html.Raw(promoHtml)
     </div>
 }
-<header class="header-nav afs-header" vue-island>
+<header class="header-nav afs-header @(store != null ? "afs-header--store" : "")" vue-island>
     <nav class="navbar navbar-light navbar-expand">
         <div class="container" id="header-container">
+            @if (store != null)
+            {
+                <a class="afs-store-brand" href="@store.Url">
+                    @if (store.PictureUrl != null)
+                    {
+                        <img class="afs-avatar afs-avatar--sm" src="@store.PictureUrl" alt="">
+                    }
+                    else
+                    {
+                        <span class="afs-avatar afs-avatar--initial afs-avatar--sm" aria-hidden="true">@((string.IsNullOrEmpty(store.Name) ? "?" : store.Name).Substring(0, 1).ToUpperInvariant())</span>
+                    }
+                    <span v-pre>@store.Name</span>
+                </a>
+            }
+            else
+            {
             <div class="menu-container">
                 <button type="button" aria-label="@Loc["Menu"]" class="btn menu-toggler" data-bs-toggle="offcanvas" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu">
                     <span></span><span></span><span></span>
@@ -38,8 +55,9 @@
                 <i class="b-icon bi bi-search" aria-hidden="true"></i>
                 <span>@AfrishopText.Get(Loc, "Theme.Afrishop.SearchPlaceholder")</span>
             </button>
+            }
             <ul class="navbar-nav top-header-items order-3">
-                <li class="nav-item">
+                <li class="nav-item afs-header__contrast">
                     <span class="nav-link">
                         <div class="form-check form-switch form-check-lg contrast-switch">
                             <input class="form-check-input" type="checkbox" id="contrast-button" name="contrast-button" v-model="darkMode">
@@ -65,7 +83,10 @@
                 </li>
                 <partial name="Partials/ShoppingCartLinks"/>
             </ul>
-            <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--brand afs-header-cta")"/>
+            @if (store == null)
+            {
+                <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--brand afs-header-cta")"/>
+            }
         </div>
     </nav>
 </header>

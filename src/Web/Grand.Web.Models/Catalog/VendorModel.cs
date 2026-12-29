@@ -1,4 +1,5 @@
-﻿using Grand.Infrastructure.Models;
+﻿using Grand.Domain.Catalog;
+using Grand.Infrastructure.Models;
 using Grand.Web.Models.Media;
 using Grand.Web.Models.Vendors;
 
@@ -19,4 +20,11 @@ public class VendorModel : BaseEntityModel
     public CatalogPagingFilteringModel PagingFilteringContext { get; set; } = new();
     public VendorReviewOverviewModel VendorReviewOverview { get; set; } = new();
     public IList<ProductOverviewModel> Products { get; set; } = new List<ProductOverviewModel>();
+
+    /// <summary>
+    ///     The kinds of product the creator sells, for the filter above their products
+    /// </summary>
+    public IList<CreatorKindCountModel> Kinds { get; set; } = new List<CreatorKindCountModel>();
 }
+
+public record CreatorKindCountModel(CreatorKind Kind, int Count);

@@ -26,6 +26,11 @@ public class GetSearchProductsQuery : IRequest<(IPagedList<Product> products, IL
     public string VendorId { get; set; } = "";
     public string WarehouseId { get; set; } = "";
     public ProductType? ProductType { get; set; }
+
+    /// <summary>
+    ///     Only products of this creator kind, e.g. downloads on a creator page
+    /// </summary>
+    public CreatorKind? CreatorKind { get; set; }
     public bool VisibleIndividuallyOnly { get; set; }
     public bool MarkedAsNewOnly { get; set; }
     public bool? ShowOnHomePage { get; set; }

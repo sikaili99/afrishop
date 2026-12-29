@@ -51,6 +51,16 @@ public class CatalogPagingFilteringModel : BasePageableModel
     /// </summary>
     public string? ViewMode { get; set; }
 
+    /// <summary>
+    ///     Words a creator page searches its products for
+    /// </summary>
+    public string? Q { get; set; }
+
+    /// <summary>
+    ///     The only kind of product a creator page shows
+    /// </summary>
+    public CreatorKind? Kind { get; set; }
+
     #endregion
 
     #region Nested classes

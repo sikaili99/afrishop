@@ -108,6 +108,8 @@ public class GetVendorHandler : IRequestHandler<GetVendor, VendorModel>
             StoreId = request.Store.Id,
             FilteredSpecs = alreadyFilteredSpecOptionIds,
             VisibleIndividuallyOnly = true,
+            Keywords = string.IsNullOrWhiteSpace(request.Command.Q) ? null : request.Command.Q.Trim(),
+            CreatorKind = request.Command.Kind,
             OrderBy = (ProductSortingEnum)request.Command.OrderBy!,
             Rating = request.Command.Rating,
             PageIndex = request.Command.PageNumber - 1,
@@ -120,6 +122,7 @@ public class GetVendorHandler : IRequestHandler<GetVendor, VendorModel>
         }, cancellationToken)).ToList();
 
         model.PagingFilteringContext.LoadPagedList(products.products);
+        model.Kinds = await CountKinds(request, cancellationToken);
 
         //specs
         await model.PagingFilteringContext.SpecificationFilter.PrepareSpecsFilters(alreadyFilteredSpecOptionIds,
@@ -128,5 +131,25 @@ public class GetVendorHandler : IRequestHandler<GetVendor, VendorModel>
             request.Language.Id);
 
         return model;
+    }
+
+    private async Task<IList<CreatorKindCountModel>> CountKinds(GetVendor request, CancellationToken cancellationToken)
+    {
+        var kinds = new List<CreatorKindCountModel>();
+        foreach (var kind in CreatorKindExtensions.Available)
+        {
+            var (products, _) = await _mediator.Send(new GetSearchProductsQuery {
+                CacheListingSummary = true,
+                Customer = request.Customer,
+                VendorId = request.Vendor.Id,
+                StoreId = request.Store.Id,
+                VisibleIndividuallyOnly = true,
+                CreatorKind = kind,
+                PageSize = 1
+            }, cancellationToken);
+            if (products.TotalCount > 0) kinds.Add(new CreatorKindCountModel(kind, products.TotalCount));
+        }
+
+        return kinds;
     }
 }

@@ -14,6 +14,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Grand.Infrastructure.Configuration;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using MongoDB.Driver;
 
 namespace Grand.Business.Catalog.Tests.Queries.Handlers;
 
@@ -64,6 +65,37 @@ public class GetSearchProductsQueryHandlerTests
 
         Assert.AreEqual(product.Id, found.products.Single().Id);
         Assert.AreEqual(0, notBySku.products.Count);
+    }
+
+    [TestMethod]
+    public async Task Handle_CreatorKind_ReturnsOnlyProductsOfThatKind()
+    {
+        var file = new Product { Name = "Guide", VendorId = "v1", CreatorKind = CreatorKind.File, Published = true, VisibleIndividually = true };
+        var content = new Product { Name = "Call", VendorId = "v1", CreatorKind = CreatorKind.Content, Published = true, VisibleIndividually = true };
+        await _repository.InsertAsync(file);
+        await _repository.InsertAsync(content);
+
+        var result = await handler.Handle(
+            new GetSearchProductsQuery { Customer = new Customer(), VendorId = "v1", CreatorKind = CreatorKind.Content },
+            CancellationToken.None);
+
+        Assert.AreEqual(content.Id, result.products.Single().Id);
+    }
+
+    [TestMethod]
+    public async Task Handle_FileKind_FindsProductsSavedWithoutAKind()
+    {
+        var old = new Product { Name = "Old guide", VendorId = "v1", Published = true, VisibleIndividually = true };
+        var call = new Product { Name = "Call", VendorId = "v1", CreatorKind = CreatorKind.Content, Published = true, VisibleIndividually = true };
+        await _repository.InsertAsync(old);
+        await _repository.InsertAsync(call);
+        await ((MongoDBRepositoryTest<Product>)_repository).Collection.UpdateOneAsync(x => x.Id == old.Id, Builders<Product>.Update.Unset(x => x.CreatorKind));
+
+        var result = await handler.Handle(
+            new GetSearchProductsQuery { Customer = new Customer(), VendorId = "v1", CreatorKind = CreatorKind.File },
+            CancellationToken.None);
+
+        Assert.AreEqual(old.Id, result.products.Single().Id);
     }
 
     [TestMethod]

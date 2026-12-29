@@ -1,4 +1,5 @@
-﻿@model VendorModel
+﻿@using System.Text.RegularExpressions
+@model VendorModel
 @inject SeoSettings seoSettings
 @inject IPageHeadBuilder pagebuilder
 @{
@@ -15,40 +16,47 @@
     }
 
     var initial = (string.IsNullOrEmpty(Model.Name) ? "?" : Model.Name).Substring(0, 1).ToUpperInvariant();
-    var hasPicture = !string.IsNullOrEmpty(Model.PictureModel?.ImageUrl) && !Model.PictureModel.ImageUrl.Contains("no-image");
-    var countParts = AfrishopText.Get(Loc, "Theme.Afrishop.Creator.Count").Split("{0}");
+    var picture = Model.PictureModel?.ImageUrl;
+    var hasPicture = !string.IsNullOrEmpty(picture) && !picture.Contains("no-image");
+    var storeUrl = Url.RouteUrl("Vendor", new { Model.SeName });
+    ViewData["AfsStore"] = new AfsStore(Model.Name ?? "", storeUrl ?? "/", hasPicture ? picture : null);
+
+    var paging = Model.PagingFilteringContext;
+    var filtered = !string.IsNullOrWhiteSpace(paging.Q) || paging.Kind.HasValue;
+    var featured = !filtered && paging.PageNumber <= 1 && Model.Products.Count > 1 ? Model.Products.Take(4).ToList() : [];
+    var countParts = AfrishopText.Get(Loc, "Theme.Afrishop.Store.Results").Split("{0}");
+    var tints = new[] { "peach", "sky", "violet", "mint" };
+    string KindUrl(CreatorKind? kind) => Url.RouteUrl("Vendor", new { Model.SeName, q = string.IsNullOrWhiteSpace(paging.Q) ? null : paging.Q, kind }) ?? "/";
 }
 
 <div class="page vendor-page afs-creator-page">
-    <section class="afs-creator-page__head" vue-island="contactvendor">
+    <section class="afs-store-head" vue-island="contactvendor">
         @if (hasPicture)
         {
-            <img class="afs-avatar afs-avatar--xl" alt="@Model.PictureModel!.AlternateText" src="@Model.PictureModel.ImageUrl">
+            <img class="afs-avatar afs-avatar--lg" alt="@Model.PictureModel!.AlternateText" src="@picture">
         }
         else
         {
-            <span class="afs-avatar afs-avatar--initial afs-avatar--xl" aria-hidden="true">@initial</span>
+            <span class="afs-avatar afs-avatar--initial afs-avatar--lg" aria-hidden="true">@initial</span>
         }
-        <div class="afs-creator-page__intro">
-            <h1 class="afs-creator-page__name" v-pre>@Model.Name</h1>
+        <div class="afs-store-head__intro">
+            <h1 class="afs-store-head__name" v-pre>@Model.Name</h1>
             @if (Model.VendorReviewOverview.AllowCustomerReviews)
             {
                 <partial name="Partials/VendorReviewOverview" model="Model.VendorReviewOverview"/>
             }
             @if (!string.IsNullOrEmpty(Model.Description))
             {
-                <div class="afs-creator-page__bio" v-pre>@Html.Raw(Model.Description)</div>
+                <div class="afs-store-head__bio" v-pre>@Html.Raw(Model.Description)</div>
             }
             @await Component.InvokeAsync("Widget", new { widgetZone = "vendordetails_top", additionalData = Model.Id })
         </div>
         @if (Model.AllowCustomersToContactVendors)
         {
-            <div class="afs-creator-page__actions">
-                <button type="button" class="btn btn-outline-secondary afs-btn-pill" popovertarget="afs-contact-creator" v-on:click="contactvendor.getCaptcha()">
-                    <i class="bi bi-envelope" aria-hidden="true"></i>
-                    <span>@Loc["ContactVendor"]</span>
-                </button>
-            </div>
+            <button type="button" class="afs-icon-btn" popovertarget="afs-contact-creator" v-on:click="contactvendor.getCaptcha()" title="@Loc["ContactVendor"]">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                <span class="visually-hidden">@Loc["ContactVendor"]</span>
+            </button>
             <div id="afs-contact-creator" class="afs-dialog" popover aria-labelledby="afs-contact-creator-title">
                 <div class="afs-dialog__head">
                     <h2 id="afs-contact-creator-title" class="afs-dialog__title">@Loc["ContactVendor"]</h2>
@@ -60,33 +68,98 @@
             </div>
         }
     </section>
+
+    @if (featured.Any())
+    {
+        <section class="afs-featured" aria-labelledby="afs-featured-title">
+            <h2 id="afs-featured-title" class="afs-featured__title">@AfrishopText.Get(Loc, "Theme.Afrishop.Store.Featured")</h2>
+            <div class="afs-featured__track">
+                @for (var i = 0; i < featured.Count; i++)
+                {
+                    var product = featured[i];
+                    var image = product.DefaultPictureModel.ImageUrl;
+                    var hasImage = !string.IsNullOrEmpty(image) && !image.Contains("no-image");
+                    var summary = Regex.Replace(product.ShortDescription ?? "", "<.*?>", " ").Trim();
+                    var url = Url.RouteUrl("Product", new { product.SeName });
+                    <article class="afs-featured__card">
+                        <div class="afs-featured__text">
+                            @if (product.CreatorKind is { } kind)
+                            {
+                                <span class="afs-kind"><i class="bi @(kind == CreatorKind.File ? "bi-download" : "bi-link-45deg")" aria-hidden="true"></i>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kind.{kind}")</span>
+                            }
+                            <h3 class="afs-featured__name"><a href="@url" v-pre>@product.Name</a></h3>
+                            @if (!string.IsNullOrEmpty(summary))
+                            {
+                                <p class="afs-featured__summary" v-pre>@summary</p>
+                            }
+                            <div class="afs-featured__foot">
+                                <span class="afs-featured__price" v-pre>@product.ProductPrice.Price</span>
+                                <a class="afs-btn afs-btn--brand" href="@url">@AfrishopText.Get(Loc, "Theme.Afrishop.Store.ViewDetails")</a>
+                            </div>
+                        </div>
+                        <a class="afs-featured__media afs-tint--@tints[i % tints.Length]" href="@url" tabindex="-1" aria-hidden="true">
+                            @if (hasImage)
+                            {
+                                <img src="@image" alt="" loading="@(i == 0 ? "eager" : "lazy")">
+                            }
+                            else
+                            {
+                                <i class="bi @(product.CreatorKind == CreatorKind.Content ? "bi-link-45deg" : "bi-file-earmark-arrow-down")"></i>
+                            }
+                        </a>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+
     <section id="catalog-products" class="afs-creator-page__products" vue-island="catalog">
-        @await Component.InvokeAsync("Widget", new { widgetZone = "productsearch_page_before_results" })
-        <template v-if="catalog.Model.Products.length > 0">
-            <div class="afs-creator-page__toolbar">
-                <p class="afs-creator-page__count">
-                    <template v-if="catalog.Model.PagingFilteringContext.TotalItems == 1">@AfrishopText.Get(Loc, "Theme.Afrishop.Creator.CountOne")</template>
-                    <template v-else>@countParts[0]{{catalog.Model.PagingFilteringContext.TotalItems}}@(countParts.Length > 1 ? countParts[1] : "")</template>
-                </p>
+        <div class="afs-store-bar">
+            <div class="afs-store-bar__row">
+                <form class="afs-store-search" method="get" action="@storeUrl" role="search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" name="q" value="@paging.Q" placeholder="@AfrishopText.Get(Loc, "Theme.Afrishop.Store.Search")" aria-label="@AfrishopText.Get(Loc, "Theme.Afrishop.Store.Search")">
+                    @if (paging.Kind.HasValue)
+                    {
+                        <input type="hidden" name="kind" value="@paging.Kind">
+                    }
+                </form>
                 <template v-if="catalog.Model.PagingFilteringContext.AllowProductSorting">
-                    <select class="form-select afs-creator-page__sort" name="AvailableSortOption" v-on:change="catalog.loadProducts($event.target.value)" aria-label="@Loc["Catalog.OrderBy"]">
+                    <select class="form-select afs-store-bar__sort" name="AvailableSortOption" v-on:change="catalog.loadProducts($event.target.value)" aria-label="@Loc["Catalog.OrderBy"]">
                         <template v-for="item in catalog.Model.PagingFilteringContext.AvailableSortOptions">
                             <option :selected="item.Selected" :value="item.Value">{{item.Text}}</option>
                         </template>
                     </select>
                 </template>
             </div>
-            <div class="row product-grid">
+            @if (Model.Kinds.Any())
+            {
+                <nav class="afs-chips-row" aria-label="@AfrishopText.Get(Loc, "Theme.Afrishop.Store.Kinds")">
+                    <a class="afs-chip-pill @(paging.Kind == null ? "is-active" : "")" href="@KindUrl(null)" aria-current="@(paging.Kind == null ? "page" : null)">@AfrishopText.Get(Loc, "Theme.Afrishop.Store.All")</a>
+                    @foreach (var kind in Model.Kinds)
+                    {
+                        var active = paging.Kind == kind.Kind;
+                        <a class="afs-chip-pill @(active ? "is-active" : "")" href="@KindUrl(kind.Kind)" aria-current="@(active ? "page" : null)">@AfrishopText.Get(Loc, $"Theme.Afrishop.Chip.{kind.Kind}")</a>
+                    }
+                </nav>
+            }
+        </div>
+        @await Component.InvokeAsync("Widget", new { widgetZone = "productsearch_page_before_results" })
+        <template v-if="catalog.Model.Products.length > 0">
+            <div class="row product-grid afs-store-grid">
                 <template v-for="product in catalog.Model.Products">
                     <div class="col-xl-3 col-lg-4 col-6 product-container mb-3">
                         <partial name="Partials/Client/CatalogProductGridView"/>
                     </div>
                 </template>
             </div>
-            <partial name="Partials/Pagination"/>
+            <div class="afs-store-foot">
+                <p class="afs-store-foot__count">@countParts[0]{{catalog.Model.PagingFilteringContext.TotalItems}}@(countParts.Length > 1 ? countParts[1] : "")</p>
+                <partial name="Partials/Pagination"/>
+            </div>
         </template>
         <template v-else>
-            <p class="afs-empty">@Loc["search.noresultstext"]</p>
+            <p class="afs-empty">@AfrishopText.Get(Loc, filtered ? "Theme.Afrishop.Store.NoMatch" : "Theme.Afrishop.Store.Empty")</p>
         </template>
     </section>
     @if (Model.VendorReviewOverview.AllowCustomerReviews)
