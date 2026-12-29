@@ -24,12 +24,16 @@ public static class CreatorKindExtensions
 
     public static bool IsAvailable(this CreatorKind kind) => Available.Contains(kind);
 
+    public static bool IsDownloaded(this CreatorKind kind) => kind == CreatorKind.File;
+
+    public static bool IsShipped(this CreatorKind kind) => kind == CreatorKind.Physical;
+
     /// <summary>
     ///     Sets what follows from the product's kind: a file is downloaded and only physical goods are shipped
     /// </summary>
     public static void ApplyCreatorKind(this Product product)
     {
-        product.IsDownload = product.CreatorKind == CreatorKind.File;
-        product.IsShipEnabled = product.CreatorKind == CreatorKind.Physical;
+        product.IsDownload = product.CreatorKind.IsDownloaded();
+        product.IsShipEnabled = product.CreatorKind.IsShipped();
     }
 }

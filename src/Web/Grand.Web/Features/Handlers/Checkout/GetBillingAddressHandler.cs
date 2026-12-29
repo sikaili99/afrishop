@@ -2,6 +2,7 @@
 using Grand.Business.Core.Interfaces.Common.Security;
 using Grand.Domain.Common;
 using Grand.Domain.Orders;
+using Grand.Web.Extensions;
 using Grand.Web.Features.Models.Checkout;
 using Grand.Web.Features.Models.Common;
 using Grand.Web.Models.Checkout;
@@ -27,13 +28,6 @@ public class GetBillingAddressHandler : IRequestHandler<GetBillingAddress, Check
         _mediator = mediator;
         _addressSettings = addressSettings;
     }
-
-    /// <summary>
-    ///     Billing fields a digital order does not ask for (see Handle); SaveBilling skips their validation.
-    /// </summary>
-    public static readonly string[] FieldsNotAskedWithoutShipping = [
-        "Company", "Address1", "Address2", "City", "StateProvinceId", "ZipPostalCode", "FaxNumber", "PhoneNumber"
-    ];
 
     public async Task<CheckoutBillingAddressModel> Handle(GetBillingAddress request,
         CancellationToken cancellationToken)
@@ -85,17 +79,7 @@ public class GetBillingAddressHandler : IRequestHandler<GetBillingAddress, Check
         model.BillingNewAddress.HideAddressType = true;
 
         if (!request.Cart.RequiresShipping())
-        {
-            var address = model.BillingNewAddress;
-            address.CompanyEnabled = false;
-            address.StreetAddressEnabled = false;
-            address.StreetAddress2Enabled = false;
-            address.CityEnabled = false;
-            address.StateProvinceEnabled = false;
-            address.ZipPostalCodeEnabled = false;
-            address.FaxEnabled = false;
-            address.PhoneRequired = false;
-        }
+            model.BillingNewAddress.HideFieldsNotAsked();
         model.BillingNewAddress.AddressTypeId =
             _addressSettings.AddressTypeEnabled ? (int)AddressType.Billing : (int)AddressType.Any;
 

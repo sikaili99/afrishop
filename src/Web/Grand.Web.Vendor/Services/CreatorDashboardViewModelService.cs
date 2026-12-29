@@ -7,15 +7,12 @@ using Grand.Domain.Directory;
 using Grand.Domain.Orders;
 using Grand.Domain.Payments;
 using Grand.Infrastructure;
+using Grand.Web.Vendor.Interfaces;
 using Grand.Web.Vendor.Models.Dashboard;
 
 namespace Grand.Web.Vendor.Services;
 
-/// <summary>
-///     What a creator sees first: what they earned, what sold and what to do next. Orders keep their amounts in
-///     the currency they were paid in, so a creator selling in kwacha and dollars sees both.
-/// </summary>
-public class CreatorDashboardService
+public class CreatorDashboardViewModelService : ICreatorDashboardViewModelService
 {
     private const int RecentSalesShown = 8;
     private const int TopProductsShown = 5;
@@ -27,7 +24,7 @@ public class CreatorDashboardService
     private readonly IDateTimeService _dateTimeService;
     private readonly IContextAccessor _contextAccessor;
 
-    public CreatorDashboardService(IOrderService orderService, IRepository<Product> productRepository,
+    public CreatorDashboardViewModelService(IOrderService orderService, IRepository<Product> productRepository,
         ICurrencyService currencyService, IPriceFormatter priceFormatter, IDateTimeService dateTimeService,
         IContextAccessor contextAccessor)
     {
@@ -39,7 +36,7 @@ public class CreatorDashboardService
         _contextAccessor = contextAccessor;
     }
 
-    public async Task<CreatorDashboardModel> Build(Domain.Vendors.Vendor vendor, int days)
+    public async Task<CreatorDashboardModel> PrepareDashboard(Domain.Vendors.Vendor vendor, int days)
     {
         var model = new CreatorDashboardModel {
             VendorName = vendor.Name ?? "",
@@ -50,8 +47,8 @@ public class CreatorDashboardService
         };
 
         var products = _productRepository.Table.Where(x => x.VendorId == vendor.Id);
-        model.ProductsCount = products.Count();
-        model.PublishedProductsCount = products.Count(x => x.Published);
+        model.ProductsCount = await _productRepository.CountAsync(products);
+        model.PublishedProductsCount = await _productRepository.CountAsync(products.Where(x => x.Published));
 
         var paid = await _orderService.SearchOrders(vendorId: vendor.Id, ps: PaymentStatus.Paid,
             createdFromUtc: DateTime.UtcNow.AddDays(-days));
@@ -88,7 +85,7 @@ public class CreatorDashboardService
         foreach (var (code, amount) in earnings.OrderByDescending(x => x.Value))
             model.Earnings.Add(await Format(amount, code, currencies));
 
-        var names = ProductNames(byProduct.Keys.Concat(paid.Take(RecentSalesShown)
+        var names = await ProductNames(byProduct.Keys.Concat(paid.Take(RecentSalesShown)
             .SelectMany(o => o.OrderItems.Where(i => i.VendorId == vendor.Id).Select(i => i.ProductId))));
 
         foreach (var (productId, line) in byProduct.OrderByDescending(x => x.Value.Quantity).Take(TopProductsShown))
@@ -123,11 +120,13 @@ public class CreatorDashboardService
         return string.IsNullOrEmpty(host) ? $"/{vendor.SeName}" : $"{host.TrimEnd('/')}/{vendor.SeName}";
     }
 
-    private Dictionary<string, string> ProductNames(IEnumerable<string> ids)
+    private async Task<Dictionary<string, string>> ProductNames(IEnumerable<string> ids)
     {
         var wanted = ids.Distinct().ToList();
-        return _productRepository.Table.Where(x => wanted.Contains(x.Id))
-            .Select(x => new { x.Id, x.Name }).ToList().ToDictionary(x => x.Id, x => x.Name ?? "");
+        if (wanted.Count == 0) return [];
+        var products = await _productRepository.ToListAsync(_productRepository.Table
+            .Where(x => wanted.Contains(x.Id)).Select(x => new { x.Id, x.Name }));
+        return products.ToDictionary(x => x.Id, x => x.Name ?? "");
     }
 
     private async Task<string> Format(double amount, string code, Dictionary<string, Currency?> currencies)

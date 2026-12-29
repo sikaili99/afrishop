@@ -25,9 +25,9 @@
                     {
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2" v-pre>
                             <span class="fw-semibold">@item.ProductName</span>
-                            @if (item.DownloadUrl != null)
+                            @if (item.DownloadAllowed)
                             {
-                                <a class="btn btn-primary btn-sm" href="@item.DownloadUrl">@Loc["Checkout.Downloads.Download"]</a>
+                                <a class="btn btn-primary btn-sm" href="@Url.RouteUrl("GetDownload", new { orderItemId = item.OrderItemGuid })">@Loc["Checkout.Downloads.Download"]</a>
                             }
                             else if (!item.HasFile)
                             {

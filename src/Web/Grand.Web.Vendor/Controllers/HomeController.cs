@@ -4,7 +4,7 @@ using Grand.Web.Common.Filters;
 using Grand.Infrastructure;
 using Grand.Web.AdminShared.Extensions;
 using Grand.Web.Vendor.Extensions;
-using Grand.Web.Vendor.Services;
+using Grand.Web.Vendor.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Grand.Web.Common.Localization;
 
@@ -23,12 +23,12 @@ public class HomeController : BaseHomeController
         IRequestTranslationService translationService,
         ILogger<HomeController> logger,
         IContextAccessor contextAccessor,
-        CreatorDashboardService dashboardService)
+        ICreatorDashboardViewModelService dashboardViewModelService)
         : base(countryService, translationService)
     {
         _logger = logger;
         _contextAccessor = contextAccessor;
-        _dashboardService = dashboardService;
+        _dashboardViewModelService = dashboardViewModelService;
     }
 
     #endregion
@@ -37,7 +37,7 @@ public class HomeController : BaseHomeController
 
     private readonly ILogger<HomeController> _logger;
     private readonly IContextAccessor _contextAccessor;
-    private readonly CreatorDashboardService _dashboardService;
+    private readonly ICreatorDashboardViewModelService _dashboardViewModelService;
 
     private static readonly int[] Periods = [7, 30, 90];
 
@@ -51,7 +51,7 @@ public class HomeController : BaseHomeController
     public async Task<IActionResult> Index(int days = 30)
     {
         if (!Periods.Contains(days)) days = 30;
-        var model = await _dashboardService.Build(_contextAccessor.WorkContext.PanelVendor(), days);
+        var model = await _dashboardViewModelService.PrepareDashboard(_contextAccessor.WorkContext.PanelVendor(), days);
         return View(model);
     }
 

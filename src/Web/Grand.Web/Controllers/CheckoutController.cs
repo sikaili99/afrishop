@@ -26,7 +26,6 @@ using Grand.Web.Common.Extensions;
 using Grand.Web.Common.Filters;
 using Grand.Web.Common.Localization;
 using Grand.Web.Extensions;
-using Grand.Web.Features.Handlers.Checkout;
 using Grand.Web.Features.Models.Checkout;
 using Grand.Web.Features.Models.Common;
 using Grand.Web.Models.Checkout;
@@ -231,7 +230,7 @@ public class CheckoutController : BasePublicController
             else
             {
                 if (!cart.RequiresShipping())
-                    foreach (var field in GetBillingAddressHandler.FieldsNotAskedWithoutShipping)
+                    foreach (var field in DigitalBillingAddressExtensions.FieldsNotAsked)
                         ModelState.Remove($"{nameof(model.BillingNewAddress)}.{field}");
 
                 if (!ModelState.IsValid)
@@ -731,34 +730,9 @@ public class CheckoutController : BasePublicController
         if (_orderSettings.DisableOrderCompletedPage)
             return RedirectToRoute("OrderDetails", new { orderId = order.Id });
 
-        //model
-        var model = new CheckoutCompletedModel {
-            OrderId = order.Id,
-            OrderNumber = order.OrderNumber,
-            OrderCode = order.Code
-        };
-        var languageId = _contextAccessor.WorkContext.WorkingLanguage.Id;
-        foreach (var orderItem in order.OrderItems)
-        {
-            var product = await _productService.GetProductById(orderItem.ProductId);
-            if (product == null)
-                continue;
-            var productName = product.GetTranslation(x => x.Name, languageId);
-            if (!string.IsNullOrWhiteSpace(product.DeliveryContent))
-                model.Deliveries.Add(new CheckoutCompletedModel.DeliveryItem {
-                    ProductName = productName,
-                    ContentHtml = order.IsDeliveryContentAllowed(product) ? product.DeliveryContent.ToDeliveryHtml() : null
-                });
-            if (!product.IsDownload)
-                continue;
-            model.Downloads.Add(new CheckoutCompletedModel.DownloadItem {
-                ProductName = productName,
-                HasFile = !string.IsNullOrEmpty(product.DownloadId),
-                DownloadUrl = !string.IsNullOrEmpty(product.DownloadId) && order.IsDownloadAllowed(orderItem, product)
-                    ? Url.RouteUrl("GetDownload", new { orderItemId = orderItem.OrderItemGuid })
-                    : null
-            });
-        }
+        var model = await _mediator.Send(new GetCheckoutCompleted {
+            Order = order, Language = _contextAccessor.WorkContext.WorkingLanguage
+        });
 
         return View(model);
     }

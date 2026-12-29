@@ -448,9 +448,10 @@ public class ProductViewModelService(
             model.OrderMaximumQuantity = 10000;
             model.TaxCategoryId = taxSettings.DefaultTaxCategoryId;
             model.UnlimitedDownloads = true;
-            //creators sell digital products: theirs start as a download with nothing to ship
-            model.IsShipEnabled = scope.DefaultVendorId is null;
-            model.IsDownload = scope.DefaultVendorId is not null;
+            //a creator's product follows the kind they picked; the store's own products start shipped
+            var kind = (CreatorKind)model.CreatorKind;
+            model.IsShipEnabled = scope.DefaultVendorId is null || kind.IsShipped();
+            model.IsDownload = scope.DefaultVendorId is not null && kind.IsDownloaded();
             model.AllowCustomerReviews = true;
             model.Published = true;
             model.VisibleIndividually = true;

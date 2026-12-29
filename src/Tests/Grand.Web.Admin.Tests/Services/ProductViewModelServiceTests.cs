@@ -1263,4 +1263,29 @@ public class ProductViewModelServiceTests
             fields.Add(nameof(ProductModel.UserFields));
         return fields;
     }
+
+    [TestMethod]
+    [DataRow(CreatorKind.File, true, false)]
+    [DataRow(CreatorKind.Content, false, false)]
+    public async Task PrepareProductModel_NewCreatorProduct_StartsAsItsKind(CreatorKind kind, bool download, bool shipped)
+    {
+        _scopeMock.Setup(s => s.DefaultVendorId).Returns("vendor1");
+        var model = new ProductModel { CreatorKind = (int)kind };
+
+        await _productViewModelService.PrepareProductModel(model, null, true, true);
+
+        Assert.AreEqual(download, model.IsDownload);
+        Assert.AreEqual(shipped, model.IsShipEnabled);
+    }
+
+    [TestMethod]
+    public async Task PrepareProductModel_NewStoreProduct_StartsShipped()
+    {
+        var model = new ProductModel();
+
+        await _productViewModelService.PrepareProductModel(model, null, true, true);
+
+        Assert.IsTrue(model.IsShipEnabled);
+        Assert.IsFalse(model.IsDownload);
+    }
 }
