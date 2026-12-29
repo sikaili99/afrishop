@@ -28,6 +28,7 @@ public class AfrishopThemePlugin(IPluginTranslateResource pluginTranslateResourc
         ["Theme.Afrishop.Hero.Title"] = "Turn what you know into income",
         ["Theme.Afrishop.Product.BuyNow"] = "Buy now",
         ["Theme.Afrishop.Product.InstantDownload"] = "Instant download after payment",
+        ["Theme.Afrishop.Product.InstantAccess"] = "Instant access after payment",
         ["Theme.Afrishop.Product.PayWith"] = "Secure checkout",
         ["Theme.Afrishop.SearchPlaceholder"] = "Search e-books, courses, templates...",
         ["Theme.Afrishop.SeeAll"] = "See all",

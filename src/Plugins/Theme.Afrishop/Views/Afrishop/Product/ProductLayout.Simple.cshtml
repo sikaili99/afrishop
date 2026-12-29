@@ -161,7 +161,7 @@
                                 {
                                     <partial name="Partials/AuctionInfo" model="Model"/>
                                 }
-                                @if (Model.IsDownload && Model.ProductType == ProductType.SimpleProduct && !Model.AddToCart.DisableBuyButton)
+                                @if (!Model.IsShipEnabled && Model.ProductType == ProductType.SimpleProduct && !Model.AddToCart.DisableBuyButton)
                                 {
                                     <partial name="Partials/BuyNow" model="Model.AddToCart"/>
                                 }
@@ -170,10 +170,17 @@
                                     <partial name="Partials/AddToCart" model="Model.AddToCart"/>
                                 }
                             </div>
-                            @if (Model.IsDownload)
+                            @if (!Model.IsShipEnabled)
                             {
                                 <ul class="afs-pd__assurances">
-                                    <li><i class="bi bi-download" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Product.InstantDownload")</li>
+                                    @if (Model.IsDownload)
+                                    {
+                                        <li><i class="bi bi-download" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Product.InstantDownload")</li>
+                                    }
+                                    else
+                                    {
+                                        <li><i class="bi bi-lightning-charge" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Product.InstantAccess")</li>
+                                    }
                                     <li><i class="bi bi-shield-check" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Product.PayWith")</li>
                                 </ul>
                             }

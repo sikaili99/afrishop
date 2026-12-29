@@ -507,6 +507,8 @@ public class GetOrderDetailsHandler : IRequestHandler<GetOrderDetails, OrderDeta
             //downloadable products
             if (request.Order.IsDownloadAllowed(orderItem, product))
                 orderItemModel.DownloadId = product.DownloadId;
+            if (request.Order.IsDeliveryContentAllowed(product))
+                orderItemModel.DeliveryContentHtml = product.DeliveryContent.ToDeliveryHtml();
             if (request.Order.IsLicenseDownloadAllowed(orderItem, product))
                 orderItemModel.LicenseId = !string.IsNullOrEmpty(orderItem.LicenseDownloadId)
                     ? orderItem.LicenseDownloadId

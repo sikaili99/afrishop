@@ -29,6 +29,24 @@ public class OrderExtensionsTests
     }
 
     [TestMethod]
+    [DataRow(PaymentStatus.Paid, true, false, "Join at https://example.com", true)]
+    [DataRow(PaymentStatus.Pending, false, false, "Join at https://example.com", false)]
+    [DataRow(PaymentStatus.Paid, true, true, "Join at https://example.com", false)]
+    [DataRow(PaymentStatus.Paid, true, false, " ", false)]
+    public void IsDeliveryContentAllowed_OnlyOncePaid(PaymentStatus status, bool paidDate, bool cancelled,
+        string content, bool expected)
+    {
+        var order = new Order {
+            PaymentStatusId = status, PaidDateUtc = paidDate ? DateTime.UtcNow : null,
+            OrderStatusId = cancelled ? (int)OrderStatusSystem.Cancelled : (int)OrderStatusSystem.Complete
+        };
+        var product = new Product { DeliveryContent = content };
+
+        Assert.AreEqual(expected, order.IsDeliveryContentAllowed(product));
+        Assert.IsFalse(order.IsDeliveryContentAllowed(null));
+    }
+
+    [TestMethod]
     public void IsLicenseDownloadAllowed_ReturnExpectedResults()
     {
         var order1 = new Order { PaymentStatusId = PaymentStatus.Paid, PaidDateUtc = DateTime.UtcNow };

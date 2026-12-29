@@ -736,10 +736,18 @@ public class CheckoutController : BasePublicController
         foreach (var orderItem in order.OrderItems)
         {
             var product = await _productService.GetProductById(orderItem.ProductId);
-            if (product is not { IsDownload: true })
+            if (product == null)
+                continue;
+            var productName = product.GetTranslation(x => x.Name, languageId);
+            if (!string.IsNullOrWhiteSpace(product.DeliveryContent))
+                model.Deliveries.Add(new CheckoutCompletedModel.DeliveryItem {
+                    ProductName = productName,
+                    ContentHtml = order.IsDeliveryContentAllowed(product) ? product.DeliveryContent.ToDeliveryHtml() : null
+                });
+            if (!product.IsDownload)
                 continue;
             model.Downloads.Add(new CheckoutCompletedModel.DownloadItem {
-                ProductName = product.GetTranslation(x => x.Name, languageId),
+                ProductName = productName,
                 HasFile = !string.IsNullOrEmpty(product.DownloadId),
                 DownloadUrl = !string.IsNullOrEmpty(product.DownloadId) && order.IsDownloadAllowed(orderItem, product)
                     ? Url.RouteUrl("GetDownload", new { orderItemId = orderItem.OrderItemGuid })

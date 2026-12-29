@@ -755,13 +755,16 @@ public class ProductViewModelService(
                 Selected = currency.CurrencyCode == model.CurrencyCode
             });
 
-        if (productCurrencyService == null || product == null)
+        if (productCurrencyService == null)
         {
             model.SellerCurrencyCode = model.PrimaryStoreCurrencyCode;
             return;
         }
 
-        model.SellerCurrencyCode = (await productCurrencyService.GetProductCurrency(product)).CurrencyCode;
+        //a new product is priced in its vendor's default currency until one is picked
+        model.SellerCurrencyCode = (await productCurrencyService.GetProductCurrency(
+            product ?? new Product { VendorId = scope.DefaultVendorId })).CurrencyCode;
+        if (product == null) return;
         if (!excludeProperties)
             model.Price = await productCurrencyService.GetSellerPrice(product);
     }
@@ -788,6 +791,8 @@ public class ProductViewModelService(
             //the vendor form has no download limits: buyers download a creator's file once paid, as often as they need
             product.UnlimitedDownloads = true;
             product.DownloadActivationTypeId = DownloadActivationType.WhenOrderIsPaid;
+            if (!product.CreatorKind.IsAvailable()) product.CreatorKind = CreatorKind.File;
+            product.ApplyCreatorKind();
         }
 
         //discounts
@@ -834,6 +839,8 @@ public class ProductViewModelService(
     /// </summary>
     private void KeepFieldsNotShown(Product product, ProductModel model)
     {
+        //picked when the product is added, never changed by a form
+        model.CreatorKind = (int)product.CreatorKind;
         var vendorPanel = scope.DefaultVendorId is not null;
         if (!vendorPanel && scope.DefaultStoreId is null) return;
 
@@ -882,7 +889,11 @@ public class ProductViewModelService(
         // ignores it), relying on the pre-loaded entity's existing value - forcing it here is strictly
         // equivalent for legitimately-owned products (already gated by scope.HasAccess before reaching this
         // method) while also closing that mass-assignment gap for Admin/Store's shared profile.
-        if (scope.DefaultVendorId is not null) product.VendorId = scope.DefaultVendorId;
+        if (scope.DefaultVendorId is not null)
+        {
+            product.VendorId = scope.DefaultVendorId;
+            product.ApplyCreatorKind();
+        }
         product.Locales = await seNameService.TranslationSeNameProperties(model.Locales, product, x => x.Name);
         product.SeName = await seNameService.ValidateSeName(product, model.SeName, product.Name, true);
         //discounts

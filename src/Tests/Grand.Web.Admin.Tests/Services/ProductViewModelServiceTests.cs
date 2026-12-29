@@ -1035,15 +1035,73 @@ public class ProductViewModelServiceTests
     }
 
     [TestMethod]
-    public async Task UpdateProductModel_VendorPanel_SavesTheFileSwitches()
+    public async Task UpdateProductModel_VendorPanel_SavesTheSampleSwitch()
     {
         PanelScope("Vendor");
         var product = StoredProduct();
 
         await _productViewModelService.UpdateProductModel(product, PostedModel());
 
-        Assert.IsFalse(product.IsDownload);
         Assert.IsFalse(product.HasSampleDownload);
+    }
+
+    [TestMethod]
+    public async Task UpdateProductModel_VendorPanel_TheKindDecidesDownloadAndShipping()
+    {
+        PanelScope("Vendor");
+        var product = StoredProduct();
+        product.CreatorKind = CreatorKind.Content;
+        var model = PostedModel();
+        model.CreatorKind = (int)CreatorKind.File;
+        model.IsDownload = true;
+        model.IsShipEnabled = true;
+
+        await _productViewModelService.UpdateProductModel(product, model);
+
+        Assert.AreEqual(CreatorKind.Content, product.CreatorKind);
+        Assert.IsFalse(product.IsDownload);
+        Assert.IsFalse(product.IsShipEnabled);
+    }
+
+    [TestMethod]
+    public async Task UpdateProductModel_AdminPanel_KeepsTheCreatorKind()
+    {
+        PanelScope("Admin");
+        var product = StoredProduct();
+        product.CreatorKind = CreatorKind.Content;
+
+        await _productViewModelService.UpdateProductModel(product, PostedModel());
+
+        Assert.AreEqual(CreatorKind.Content, product.CreatorKind);
+    }
+
+    [TestMethod]
+    [DataRow(CreatorKind.File, true)]
+    [DataRow(CreatorKind.Content, false)]
+    public async Task InsertProductModel_VendorScope_TheKindDecidesDownloadAndShipping(CreatorKind kind, bool download)
+    {
+        _scopeMock.Setup(s => s.DefaultVendorId).Returns("vendor1");
+        var model = new ProductModel {
+            Name = "Test product", CreatorKind = (int)kind, IsDownload = !download, IsShipEnabled = true
+        };
+
+        var product = await _productViewModelService.InsertProductModel(model);
+
+        Assert.AreEqual(kind, product.CreatorKind);
+        Assert.AreEqual(download, product.IsDownload);
+        Assert.IsFalse(product.IsShipEnabled);
+    }
+
+    [TestMethod]
+    public async Task InsertProductModel_VendorScope_AKindNotOpenYetBecomesAFile()
+    {
+        _scopeMock.Setup(s => s.DefaultVendorId).Returns("vendor1");
+        var model = new ProductModel { Name = "Test product", CreatorKind = (int)CreatorKind.Membership };
+
+        var product = await _productViewModelService.InsertProductModel(model);
+
+        Assert.AreEqual(CreatorKind.File, product.CreatorKind);
+        Assert.IsTrue(product.IsDownload);
     }
 
     [TestMethod]

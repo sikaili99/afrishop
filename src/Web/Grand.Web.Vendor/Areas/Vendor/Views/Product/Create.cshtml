@@ -1,0 +1,22 @@
+@using Grand.Domain.Catalog
+@model ProductModel
+@{
+    var title = Loc[$"Vendor.Creator.Kind.{(CreatorKind)Model.CreatorKind}"];
+    ViewBag.Title = title;
+}
+<form asp-area="Vendor" asp-controller="Product" asp-action="Create" method="post" id="product-form">
+    <admin-page sticky title="@title" icon="bi-box"
+                back-url="@Url.Action("Choose")" back-text="@Loc["Vendor.Creator.Product.WhatSelling"]">
+        <page-actions>
+            <button class="btn btn-outline-secondary" type="submit" name="save-continue">
+                <i class="bi bi-check-circle"></i> @Loc["Vendor.Common.SaveContinue"]
+            </button>
+            <button class="btn btn-primary" type="submit" name="save">
+                <i class="bi bi-check-lg"></i> @Loc["Vendor.Common.Save"]
+            </button>
+            <partial name="Partials/WidgetZone.DetailsButtons"/>
+        </page-actions>
+
+        <partial name="Partials/CreateOrUpdate" model="Model"/>
+    </admin-page>
+</form>

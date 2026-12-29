@@ -5,7 +5,7 @@
     int[] periods = [7, 30, 90];
     var steps = new[] {
         (Done: Model.HasDescription, Text: Loc["Vendor.Creator.Step.Profile"].Value, Url: Url.Action("Edit", "VendorInfo", new { area })),
-        (Done: Model.ProductsCount > 0, Text: Loc["Vendor.Creator.Step.Product"].Value, Url: Url.Action("Create", "Product", new { area })),
+        (Done: Model.ProductsCount > 0, Text: Loc["Vendor.Creator.Step.Product"].Value, Url: Url.Action("Choose", "Product", new { area })),
         (Done: Model.PublishedProductsCount > 0, Text: Loc["Vendor.Creator.Step.Publish"].Value, Url: Url.Action("List", "Product", new { area })),
         (Done: Model.HasEverSold, Text: Loc["Vendor.Creator.Step.Share"].Value, Url: Model.PageUrl)
     };
@@ -27,7 +27,7 @@
                     <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> @Loc["Vendor.Creator.ViewPage"]
                 </a>
             }
-            <a class="btn btn-primary" href="@Url.Action("Create", "Product", new { area })">
+            <a class="btn btn-primary" href="@Url.Action("Choose", "Product", new { area })">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> @Loc["Vendor.Creator.AddProduct"]
             </a>
         </div>

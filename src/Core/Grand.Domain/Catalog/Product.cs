@@ -566,6 +566,16 @@ public class Product : BaseEntity, ITranslationEntity, ISlugEntity, IGroupLinkEn
     public string? CourseId { get; set; }
 
     /// <summary>
+    ///     What a creator sells with the product
+    /// </summary>
+    public CreatorKind CreatorKind { get; set; }
+
+    /// <summary>
+    ///     Plain text, links included, shown to the buyer once the order is paid
+    /// </summary>
+    public string? DeliveryContent { get; set; }
+
+    /// <summary>
     ///     Gets or sets a value indicating whether this product is marked as new
     /// </summary>
     public bool MarkAsNew { get; set; }

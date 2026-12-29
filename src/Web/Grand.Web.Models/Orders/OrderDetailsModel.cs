@@ -155,6 +155,11 @@ public class OrderDetailsModel : BaseEntityModel
         ///     The online course the product sells, once the order is paid and the course is open to the customer
         /// </summary>
         public string? CourseSeName { get; set; }
+
+        /// <summary>
+        ///     What the creator gives the buyer, as HTML, once the order is paid
+        /// </summary>
+        public string? DeliveryContentHtml { get; set; }
     }
 
     public class TaxRate : BaseModel

@@ -7,6 +7,19 @@ namespace Grand.Domain.Orders;
 public static class OrderExtensions
 {
     /// <summary>
+    ///     Whether the buyer sees what the product delivers after purchase: once the order is paid
+    /// </summary>
+    public static bool IsDeliveryContentAllowed([NotNullWhen(true)] this Order? order,
+        [NotNullWhen(true)] Product? product)
+    {
+        if (order == null || order.Deleted || order.OrderStatusId == (int)OrderStatusSystem.Cancelled)
+            return false;
+        if (product == null || string.IsNullOrWhiteSpace(product.DeliveryContent))
+            return false;
+        return order.PaymentStatusId == PaymentStatus.Paid && order.PaidDateUtc.HasValue;
+    }
+
+    /// <summary>
     ///     Gets a value indicating - download is allowed
     /// </summary>
     /// <param name="order">Order</param>

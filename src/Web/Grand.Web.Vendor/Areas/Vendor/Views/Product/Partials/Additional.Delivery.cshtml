@@ -1,0 +1,9 @@
+@model ProductModel
+<admin-card id="group-delivery" title="@Loc["Vendor.Creator.Product.Delivery"]">
+    <p class="text-muted mb-3">@Loc["Vendor.Creator.Product.DeliveryHint"]</p>
+    <div class="grand-fields">
+        <admin-field asp-for="DeliveryContent">
+            <admin-textarea asp-for="DeliveryContent"/>
+        </admin-field>
+    </div>
+</admin-card>

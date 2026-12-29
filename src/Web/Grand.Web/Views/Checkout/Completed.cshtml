@@ -23,7 +23,7 @@
                     <h6 class="mb-3">@Loc["Checkout.Downloads"]</h6>
                     @foreach (var item in Model.Downloads)
                     {
-                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2" v-pre>
                             <span class="fw-semibold">@item.ProductName</span>
                             @if (item.DownloadUrl != null)
                             {
@@ -37,6 +37,28 @@
                             {
                                 <span class="text-muted small">@Loc["Checkout.Downloads.Pending"]</span>
                             }
+                        </div>
+                    }
+                </div>
+            }
+            @if (Model.Deliveries.Any())
+            {
+                <div class="order-completed-deliveries mt-4">
+                    <h6 class="mb-3">@Loc["Checkout.Delivery"]</h6>
+                    @foreach (var item in Model.Deliveries)
+                    {
+                        <div class="card mb-2">
+                            <div class="card-body" v-pre>
+                                <div class="fw-semibold mb-1">@item.ProductName</div>
+                                @if (item.ContentHtml != null)
+                                {
+                                    <div class="delivery-content">@Html.Raw(item.ContentHtml)</div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">@Loc["Checkout.Downloads.Pending"]</span>
+                                }
+                            </div>
                         </div>
                     }
                 </div>

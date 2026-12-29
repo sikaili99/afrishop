@@ -1,0 +1,21 @@
+@using Grand.Domain.Catalog
+@model IReadOnlyList<CreatorKind>
+@{
+    ViewBag.Title = Loc["Vendor.Creator.Product.WhatSelling"];
+}
+<admin-page title="@Loc["Vendor.Creator.Product.WhatSelling"]" icon="bi-box"
+            back-url="@Url.Action("List")" back-text="@Loc["Vendor.Catalog.Products.BackToList"]">
+    <div class="row g-3">
+        @foreach (var kind in Model)
+        {
+            <div class="col-sm-6 col-lg-4">
+                <a class="card h-100 text-decoration-none creator-kind" href="@Url.Action("New", new { kind })">
+                    <div class="card-body">
+                        <h5 class="card-title mb-2">@Loc[$"Vendor.Creator.Kind.{kind}"]</h5>
+                        <p class="card-text text-muted mb-0">@Loc[$"Vendor.Creator.Kind.{kind}.Hint"]</p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</admin-page>

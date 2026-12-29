@@ -7,9 +7,10 @@
 }
 <admin-card id="group-downloads" title="@Loc["Vendor.Creator.Product.File"]">
     <p class="text-muted mb-3">@Loc["Vendor.Creator.Product.FileHint"]</p>
-    <div class="grand-reveal">
-        <admin-field asp-for="IsDownload"/>
-        <div class="grand-reveal__body grand-fields">
+    @* the kind of product decides it *@
+    <input asp-for="IsDownload" type="hidden"/>
+    <div>
+        <div class="grand-fields">
             <admin-field asp-for="DownloadId" id="pnlDownloadFile">
                 @if (string.IsNullOrEmpty(Model.Id))
                 {

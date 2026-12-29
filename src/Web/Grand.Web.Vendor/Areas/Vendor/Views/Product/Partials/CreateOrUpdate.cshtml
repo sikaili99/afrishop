@@ -1,15 +1,25 @@
+@using Grand.Domain.Catalog
 @model ProductModel
 @{
     var saved = !string.IsNullOrEmpty(Model.Id);
+    var kind = (CreatorKind)Model.CreatorKind;
 }
 <div asp-validation-summary="All"></div>
 <input asp-for="Id" type="hidden"/>
 <input asp-for="Ticks" type="hidden"/>
-@if (saved && Model.IsDownload && string.IsNullOrEmpty(Model.DownloadId))
+<input asp-for="CreatorKind" type="hidden"/>
+@if (saved && kind == CreatorKind.File && string.IsNullOrEmpty(Model.DownloadId))
 {
     <div class="alert alert-warning d-flex align-items-center gap-2">
         <i class="bi bi-exclamation-triangle"></i>
         <span>@Loc["Vendor.Creator.Product.NoFile"]</span>
+    </div>
+}
+@if (saved && kind == CreatorKind.Content && string.IsNullOrWhiteSpace(Model.DeliveryContent))
+{
+    <div class="alert alert-warning d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span>@Loc["Vendor.Creator.Product.NoContent"]</span>
     </div>
 }
 <admin-tabstrip name="product-edit" SetTabPos="true" BindGrid="true">
@@ -28,10 +38,20 @@
                 </div>
             </content>
         </tabstrip-item>
-        <tabstrip-item text="@Loc["Vendor.Creator.Product.File"]" tab-index="2">
+        @if (kind == CreatorKind.File)
+        {
+            <tabstrip-item text="@Loc["Vendor.Creator.Product.File"]" tab-index="2">
+                <content>
+                    <div>
+                        <partial name="Partials/Additional.Downloads" model="Model"/>
+                    </div>
+                </content>
+            </tabstrip-item>
+        }
+        <tabstrip-item text="@Loc["Vendor.Creator.Product.Delivery"]" tab-index="6">
             <content>
                 <div>
-                    <partial name="Partials/Additional.Downloads" model="Model"/>
+                    <partial name="Partials/Additional.Delivery" model="Model"/>
                 </div>
             </content>
         </tabstrip-item>
@@ -68,9 +88,13 @@
         }
     </items>
 </admin-tabstrip>
-@* posted with the form so a save keeps them, though a creator selling digital products has no use for them *@
+@* posted with the form so a save keeps them, though the creator's kind of product has no use for them *@
 <div hidden>
     <input asp-for="AuctionEnded" type="hidden"/>
+    @if (kind != CreatorKind.File)
+    {
+        <partial name="Partials/Additional.Downloads" model="Model"/>
+    }
     <partial name="Partials/Additional.Order" model="Model"/>
     <partial name="Partials/Additional.GiftVoucher" model="Model"/>
     <partial name="Partials/Additional.Recurring" model="Model"/>

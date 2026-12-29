@@ -523,6 +523,11 @@
                                                     <a href="@Url.RouteUrl("GetDownload", new { orderItemId = item.OrderItemGuid })">@Loc["DownloadableProducts.Fields.Download"]</a>
                                                 </div>
                                             }
+                                            @if (!string.IsNullOrEmpty(item.DeliveryContentHtml))
+                                            {
+                                                @* written by the creator, encoded: never a template *@
+                                                <div class="delivery-content mt-1" v-pre>@Html.Raw(item.DeliveryContentHtml)</div>
+                                            }
                                             @if (!string.IsNullOrEmpty(item.LicenseId))
                                             {
                                                 <div class="download license">
