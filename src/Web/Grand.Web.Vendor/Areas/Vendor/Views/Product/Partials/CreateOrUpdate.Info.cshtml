@@ -393,6 +393,8 @@
    above shows and hides - pnlMarkAsNewStartDateTime, pnlMarkAsNewEndDateTime - sit on the same
    fields as before. The vendor's copy of the Admin tab: no home page, best seller, display
    order or tags field, and the vendor's own widget zones. *@
+@* a creator sells a simple product: its type, layout and the rest are kept as they are *@
+<div hidden>
 <admin-card>
     <div class="grand-fields grand-fields--2col">
         <admin-field asp-for="ProductTypeId" asp-items="EnumTranslationService.ToSelectList((ProductType)Model.ProductTypeId)"/>
@@ -410,6 +412,7 @@
 </admin-card>
 
 <partial name="Partials/Info.Reservation" model="Model"/>
+</div>
 
 @{
     Func<int, HelperResult>
@@ -421,9 +424,11 @@
                 <admin-textarea asp-for="@Model.Locales[item].ShortDescription"></admin-textarea>
             </admin-field>
             <admin-field asp-for="@Model.Locales[item].FullDescription" asp-template="Editor"/>
-            <admin-field asp-for="@Model.Locales[item].SafetyInformation">
-                <admin-textarea asp-for="@Model.Locales[item].SafetyInformation"></admin-textarea>
-            </admin-field>
+            <div hidden>
+                <admin-field asp-for="@Model.Locales[item].SafetyInformation">
+                    <admin-textarea asp-for="@Model.Locales[item].SafetyInformation"></admin-textarea>
+                </admin-field>
+            </div>
             <input asp-for="@Model.Locales[item].LanguageId" type="hidden"/>
         </div>;
 }
@@ -436,13 +441,16 @@
                 <admin-textarea asp-for="ShortDescription"></admin-textarea>
             </admin-field>
             <admin-field asp-for="FullDescription" asp-template="Editor"/>
-            <admin-field asp-for="SafetyInformation">
-                <admin-textarea asp-for="SafetyInformation"></admin-textarea>
-            </admin-field>
+            <div hidden>
+                <admin-field asp-for="SafetyInformation">
+                    <admin-textarea asp-for="SafetyInformation"></admin-textarea>
+                </admin-field>
+            </div>
         </div>
     </localized-editor>
 </admin-card>
 
+<div hidden>
 <admin-card>
     <div class="grand-fields grand-fields--2col">
         <admin-field asp-for="Flag"/>
@@ -456,10 +464,12 @@
         <admin-field asp-for="Gtin"/>
     </div>
 </admin-card>
+</div>
 
 <admin-card>
     <div class="grand-fields grand-fields--2col">
         <admin-field asp-for="Published"/>
+        <div hidden>
         @* one availability window: from and to side by side in one cell *@
         <div class="grand-range">
             <admin-field asp-for="AvailableStartDateTime"/>
@@ -471,6 +481,7 @@
                 <admin-field asp-for="MarkAsNewStartDateTime" id="pnlMarkAsNewStartDateTime"/>
                 <admin-field asp-for="MarkAsNewEndDateTime" id="pnlMarkAsNewEndDateTime"/>
             </div>
+        </div>
         </div>
     </div>
     @if (Model.CreatedOn.HasValue || Model.UpdatedOn.HasValue)

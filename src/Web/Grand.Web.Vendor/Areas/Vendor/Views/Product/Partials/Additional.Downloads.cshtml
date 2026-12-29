@@ -1,1 +1,40 @@
-
+@using Grand.Domain.Media
+@model ProductModel
+@{
+    ViewData["DownloadType"] = DownloadType.Product;
+    ViewData["ReferenceId"] = Model.Id;
+    ViewData["Grand.DownloadEditor.DisableUrl"] = true;
+}
+<admin-card id="group-downloads" title="@Loc["Vendor.Creator.Product.File"]">
+    <p class="text-muted mb-3">@Loc["Vendor.Creator.Product.FileHint"]</p>
+    <div class="grand-reveal">
+        <admin-field asp-for="IsDownload"/>
+        <div class="grand-reveal__body grand-fields">
+            <admin-field asp-for="DownloadId" id="pnlDownloadFile">
+                @if (string.IsNullOrEmpty(Model.Id))
+                {
+                    <div class="form-control-plaintext">@Loc["Vendor.Creator.Product.SaveFirst"]</div>
+                }
+                else
+                {
+                    <admin-input asp-for="DownloadId"/>
+                }
+            </admin-field>
+            <div class="grand-reveal">
+                <admin-field asp-for="HasSampleDownload" id="pnlHasSampleDownload"/>
+                <div class="grand-reveal__body grand-fields">
+                    <admin-field asp-for="SampleDownloadId" id="pnlSampleDownloadFile">
+                        @if (string.IsNullOrEmpty(Model.Id))
+                        {
+                            <div class="form-control-plaintext">@Loc["Vendor.Creator.Product.SaveFirst"]</div>
+                        }
+                        else
+                        {
+                            <admin-input asp-for="SampleDownloadId"/>
+                        }
+                    </admin-field>
+                </div>
+            </div>
+        </div>
+    </div>
+</admin-card>

@@ -448,8 +448,9 @@ public class ProductViewModelService(
             model.OrderMaximumQuantity = 10000;
             model.TaxCategoryId = taxSettings.DefaultTaxCategoryId;
             model.UnlimitedDownloads = true;
-            //creators sell digital products: theirs start with nothing to ship
+            //creators sell digital products: theirs start as a download with nothing to ship
             model.IsShipEnabled = scope.DefaultVendorId is null;
+            model.IsDownload = scope.DefaultVendorId is not null;
             model.AllowCustomerReviews = true;
             model.Published = true;
             model.VisibleIndividually = true;
@@ -781,7 +782,13 @@ public class ProductViewModelService(
         // VendorId the model carries, leaving newly-created products belonging to no vendor at all -
         // orphaned and inaccessible to the vendor who just created them once VendorProductDataScope.HasAccess
         // gates on VendorId equality.
-        if (scope.DefaultVendorId is not null) product.VendorId = scope.DefaultVendorId;
+        if (scope.DefaultVendorId is not null)
+        {
+            product.VendorId = scope.DefaultVendorId;
+            //the vendor form has no download limits: buyers download a creator's file once paid, as often as they need
+            product.UnlimitedDownloads = true;
+            product.DownloadActivationTypeId = DownloadActivationType.WhenOrderIsPaid;
+        }
 
         //discounts
         var allDiscounts = await discountService.GetDiscountsQuery(DiscountType.AssignedToSkus, model.StoreId);
@@ -839,14 +846,10 @@ public class ProductViewModelService(
         model.BestSeller = product.BestSeller;
         model.DisplayOrder = product.DisplayOrder;
         model.SelectedDiscountIds = product.AppliedDiscounts.ToArray();
-        model.IsDownload = product.IsDownload;
-        model.DownloadId = product.DownloadId;
         model.UnlimitedDownloads = product.UnlimitedDownloads;
         model.MaxNumberOfDownloads = product.MaxNumberOfDownloads;
         model.DownloadExpirationDays = product.DownloadExpirationDays;
         model.DownloadActivationTypeId = (int)product.DownloadActivationTypeId;
-        model.HasSampleDownload = product.HasSampleDownload;
-        model.SampleDownloadId = product.SampleDownloadId;
         model.HasUserAgreement = product.HasUserAgreement;
         model.UserAgreementText = product.UserAgreementText;
         model.UserFields = product.UserFields.ToList();

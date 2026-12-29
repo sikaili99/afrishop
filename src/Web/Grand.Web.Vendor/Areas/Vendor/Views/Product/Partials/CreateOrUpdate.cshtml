@@ -1,0 +1,79 @@
+@model ProductModel
+@{
+    var saved = !string.IsNullOrEmpty(Model.Id);
+}
+<div asp-validation-summary="All"></div>
+<input asp-for="Id" type="hidden"/>
+<input asp-for="Ticks" type="hidden"/>
+@if (saved && Model.IsDownload && string.IsNullOrEmpty(Model.DownloadId))
+{
+    <div class="alert alert-warning d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle"></i>
+        <span>@Loc["Vendor.Creator.Product.NoFile"]</span>
+    </div>
+}
+<admin-tabstrip name="product-edit" SetTabPos="true" BindGrid="true">
+    <items>
+        <tabstrip-item text="@Loc["Vendor.Creator.Product.Details"]" tab-index="0">
+            <content>
+                <div>
+                    <partial name="Partials/CreateOrUpdate.Info" model="Model"/>
+                </div>
+            </content>
+        </tabstrip-item>
+        <tabstrip-item text="@Loc["Vendor.Creator.Product.Price"]" tab-index="1" id="tab-price-product">
+            <content>
+                <div>
+                    <partial name="Partials/CreateOrUpdate.Prices" model="Model"/>
+                </div>
+            </content>
+        </tabstrip-item>
+        <tabstrip-item text="@Loc["Vendor.Creator.Product.File"]" tab-index="2">
+            <content>
+                <div>
+                    <partial name="Partials/Additional.Downloads" model="Model"/>
+                </div>
+            </content>
+        </tabstrip-item>
+        <tabstrip-item text="@Loc["Vendor.Creator.Product.Images"]" tab-index="4">
+            <content>
+                <div>
+                    <partial name="Partials/CreateOrUpdate.Pictures" model="Model"/>
+                </div>
+            </content>
+        </tabstrip-item>
+        <tabstrip-item text="@Loc["Vendor.Creator.Product.Category"]" tab-index="5">
+            <content>
+                <div>
+                    <partial name="Partials/CreateOrUpdate.Categories" model="Model"/>
+                </div>
+            </content>
+        </tabstrip-item>
+        <tabstrip-item text="@Loc["Vendor.Creator.Product.Search"]" tab-index="3">
+            <content>
+                <div>
+                    <partial name="Partials/CreateOrUpdate.SEO" model="Model"/>
+                </div>
+            </content>
+        </tabstrip-item>
+        @if (saved)
+        {
+            <tabstrip-item text="@Loc["Vendor.Catalog.Products.Reviews"]" tab-index="15">
+                <content>
+                    <div>
+                        <partial name="Partials/CreateOrUpdate.Reviews" model="Model"/>
+                    </div>
+                </content>
+            </tabstrip-item>
+        }
+    </items>
+</admin-tabstrip>
+@* posted with the form so a save keeps them, though a creator selling digital products has no use for them *@
+<div hidden>
+    <input asp-for="AuctionEnded" type="hidden"/>
+    <partial name="Partials/Additional.Order" model="Model"/>
+    <partial name="Partials/Additional.GiftVoucher" model="Model"/>
+    <partial name="Partials/Additional.Recurring" model="Model"/>
+    <partial name="Partials/Additional.RequiredProducts" model="Model"/>
+    <partial name="Partials/CreateOrUpdate.Inventory" model="Model"/>
+</div>

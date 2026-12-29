@@ -906,6 +906,21 @@ public class ProductViewModelServiceTests
     }
 
     [TestMethod]
+    public async Task InsertProductModel_VendorScope_DownloadsUnlimitedOncePaid()
+    {
+        _scopeMock.Setup(s => s.DefaultVendorId).Returns("vendor1");
+        var model = new ProductModel {
+            Name = "Test product", IsDownload = true, UnlimitedDownloads = false, MaxNumberOfDownloads = 0,
+            DownloadActivationTypeId = (int)DownloadActivationType.Manually
+        };
+
+        var product = await _productViewModelService.InsertProductModel(model);
+
+        Assert.IsTrue(product.UnlimitedDownloads);
+        Assert.AreEqual(DownloadActivationType.WhenOrderIsPaid, product.DownloadActivationTypeId);
+    }
+
+    [TestMethod]
     public async Task InsertProductModel_GlobalScope_DoesNotForceVendorId()
     {
         // Default Setup() scope: Admin's Global scope (DefaultVendorId null).
@@ -1014,12 +1029,21 @@ public class ProductViewModelServiceTests
         Assert.AreEqual(7, product.DisplayOrder);
         Assert.AreEqual("stored", product.ProductTags.Single());
         Assert.AreEqual("stored", product.AppliedDiscounts.Single());
-        Assert.IsTrue(product.IsDownload);
-        Assert.AreEqual("stored", product.DownloadId);
-        Assert.AreEqual("stored", product.SampleDownloadId);
         Assert.AreEqual(7, product.MaxNumberOfDownloads);
         Assert.AreEqual("stored", product.UserAgreementText);
         Assert.AreEqual("stored", product.UserFields.Single().Key);
+    }
+
+    [TestMethod]
+    public async Task UpdateProductModel_VendorPanel_SavesTheFileSwitches()
+    {
+        PanelScope("Vendor");
+        var product = StoredProduct();
+
+        await _productViewModelService.UpdateProductModel(product, PostedModel());
+
+        Assert.IsFalse(product.IsDownload);
+        Assert.IsFalse(product.HasSampleDownload);
     }
 
     [TestMethod]
