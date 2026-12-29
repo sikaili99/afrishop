@@ -142,7 +142,7 @@ change stays stale in the caches of the other instances.
 ## Open locally in an IDE
 
 Extract the source code package downloaded from the Releases tab to a folder (or clone the repository), and open
-`GrandNode.slnx`. Build the whole solution - that compiles the modules and plugins into the web project's output
+`Afrishop.slnx`. Build the whole solution - that compiles the modules and plugins into the web project's output
 as well - then set `Grand.Web` as the startup project and run it. See [Development](development.md) for the
 command line equivalent and for the frontend build.
 
@@ -160,7 +160,7 @@ git clone -b x.xx https://github.com/grandnode/grandnode2.git
 
 ```bash
 cd ~/source/grandnode2
-dotnet restore GrandNode.slnx
+dotnet restore Afrishop.slnx
 ```
 
 Now rebuild all modules and plugins and publish the application. Each module and plugin copies itself into the

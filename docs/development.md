@@ -6,11 +6,11 @@ For the tools and versions you need, see [Prerequisites](../README.md#prerequisi
 ## Building the backend
 
 ```bash
-dotnet restore GrandNode.slnx
-dotnet build GrandNode.slnx
+dotnet restore Afrishop.slnx
+dotnet build Afrishop.slnx
 ```
 
-`GrandNode.slnx` contains the whole application: the core libraries, the web
+`Afrishop.slnx` contains the whole application: the core libraries, the web
 project, the modules under `src/Modules` (installer, migrations, REST API,
 scheduled tasks, SCIM provisioning) and the plugins under `src/Plugins`.
 Building the solution builds them all and copies each module and plugin into
@@ -85,7 +85,7 @@ dotnet run --project src/Web/Grand.Web
 
 `Grand.Web` does not reference the plugins - they install themselves into its
 output directory when *they* are built. So build the solution once
-(`dotnet build GrandNode.slnx`) before the first run; after that you can start the
+(`dotnet build Afrishop.slnx`) before the first run; after that you can start the
 web project alone.
 
 The Kestrel profile listens on <https://localhost:5001> and

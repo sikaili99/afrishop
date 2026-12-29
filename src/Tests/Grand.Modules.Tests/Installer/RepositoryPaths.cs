@@ -9,8 +9,8 @@ internal static class RepositoryPaths
     private static string FindRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "GrandNode.slnx")))
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Afrishop.slnx")))
             dir = dir.Parent;
-        return dir?.FullName ?? throw new InvalidOperationException("GrandNode.slnx not found above test output");
+        return dir?.FullName ?? throw new InvalidOperationException("Afrishop.slnx not found above test output");
     }
 }

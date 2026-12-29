@@ -49,7 +49,7 @@ You need the [.NET SDK](https://dotnet.microsoft.com/download) 10.0.301 or a lat
 ```bash
 git clone https://github.com/sikaili99/afrishop.git
 cd afrishop
-dotnet build GrandNode.slnx
+dotnet build Afrishop.slnx
 ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Web/Grand.Web
 ```
 

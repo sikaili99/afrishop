@@ -1235,7 +1235,7 @@ public class ProductViewModelServiceTests
     private static HashSet<string> FieldsInProductForm(string panel)
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root != null && !File.Exists(Path.Combine(root.FullName, "GrandNode.slnx"))) root = root.Parent;
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "Afrishop.slnx"))) root = root.Parent;
         Assert.IsNotNull(root);
         var web = Path.Combine(root.FullName, "src", "Web");
         string[] folders = [
