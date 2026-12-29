@@ -16,6 +16,7 @@ public class StartupApplication : IStartupApplication
     {
         services.AddHttpContextAccessor();
         services.AddScoped<IBuyerCountryService, BuyerCountryService>();
+        services.AddHostedService<PaymentAttemptIndexes>();
     }
 
     public int Priority => 10;

@@ -60,6 +60,13 @@ public class GatewayPaymentAttempt : BaseEntity
     /// </summary>
     public DateTime? PaidOnUtc { get; set; }
 
+    /// <summary>
+    ///     Held by the one request marking the order paid, so a webhook and a status check arriving together pay it once
+    /// </summary>
+    public string? PaidClaim { get; set; }
+
+    public DateTime? PaidClaimedOnUtc { get; set; }
+
     public bool IsFinal => Status is GatewayPaymentStatus.Successful or GatewayPaymentStatus.Failed
         or GatewayPaymentStatus.NotFound;
 }

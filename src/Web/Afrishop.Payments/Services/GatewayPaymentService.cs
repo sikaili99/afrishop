@@ -81,6 +81,11 @@ public class GatewayPaymentService : IGatewayPaymentService
     internal static readonly TimeSpan AbandonAfter = TimeSpan.FromHours(24);
 
     /// <summary>
+    ///     How long a request may hold the paid marking before another takes over
+    /// </summary>
+    internal static readonly TimeSpan ClaimTimeout = TimeSpan.FromMinutes(5);
+
+    /// <summary>
     ///     A provider that rounds to the currency's minor unit may collect a cent less than the order total; anything
     ///     smaller than this is still a full payment.
     /// </summary>
@@ -340,7 +345,7 @@ public class GatewayPaymentService : IGatewayPaymentService
 
         if (status.TransientError)
         {
-            await _attempts.UpdateAsync(attempt);
+            await SaveStatus(attempt);
             return;
         }
 
@@ -349,7 +354,7 @@ public class GatewayPaymentService : IGatewayPaymentService
             case GatewayPaymentStatus.Successful:
                 attempt.Status = GatewayPaymentStatus.Successful;
                 attempt.FailureReason = null;
-                await _attempts.UpdateAsync(attempt);
+                await SaveStatus(attempt);
                 await MarkOrderPaid(attempt, status);
                 return;
 
@@ -378,8 +383,50 @@ public class GatewayPaymentService : IGatewayPaymentService
                 break;
         }
 
-        await _attempts.UpdateAsync(attempt);
+        await SaveStatus(attempt);
     }
+
+    /// <summary>
+    ///     Writes only the fields the status check owns: requests checking the same attempt at once never undo the
+    ///     paid marking another one made
+    /// </summary>
+    private Task SaveStatus(GatewayPaymentAttempt attempt) => _attempts.UpdateOneAsync(a => a.Id == attempt.Id,
+        UpdateBuilder<GatewayPaymentAttempt>.Create()
+            .Set(a => a.Status, attempt.Status)
+            .Set(a => a.FailureReason, attempt.FailureReason)
+            .Set(a => a.ProviderReference, attempt.ProviderReference)
+            .Set(a => a.LastCheckedOnUtc, attempt.LastCheckedOnUtc)
+            .Set(a => a.StatusChecks, attempt.StatusChecks)
+            .Set(a => a.UpdatedOnUtc, attempt.UpdatedOnUtc));
+
+    /// <summary>
+    ///     Takes the right to mark the order paid. A claim left by a request that died is taken over after a while
+    /// </summary>
+    private async Task<bool> ClaimPaid(GatewayPaymentAttempt attempt)
+    {
+        var claim = Guid.NewGuid().ToString("N");
+        var staleBefore = UtcNow - ClaimTimeout;
+        await _attempts.UpdateOneAsync(
+            a => a.Id == attempt.Id && a.PaidOnUtc == null &&
+                 (a.PaidClaim == null || a.PaidClaimedOnUtc < staleBefore),
+            UpdateBuilder<GatewayPaymentAttempt>.Create()
+                .Set(a => a.PaidClaim, claim)
+                .Set(a => a.PaidClaimedOnUtc, UtcNow));
+
+        var stored = await _attempts.GetByIdAsync(attempt.Id);
+        attempt.PaidOnUtc = stored?.PaidOnUtc;
+        return stored?.PaidClaim == claim && stored.PaidOnUtc == null;
+    }
+
+    private Task SetPaid(GatewayPaymentAttempt attempt, DateTime paidOnUtc)
+    {
+        attempt.PaidOnUtc = paidOnUtc;
+        return _attempts.UpdateOneAsync(a => a.Id == attempt.Id,
+            UpdateBuilder<GatewayPaymentAttempt>.Create().Set(a => a.PaidOnUtc, paidOnUtc));
+    }
+
+    private Task ReleaseClaim(GatewayPaymentAttempt attempt) => _attempts.UpdateOneAsync(a => a.Id == attempt.Id,
+        UpdateBuilder<GatewayPaymentAttempt>.Create().Set(a => a.PaidClaim, (string?)null));
 
     private async Task MarkOrderPaid(GatewayPaymentAttempt attempt, GatewayStatusResult status)
     {
@@ -407,28 +454,40 @@ public class GatewayPaymentService : IGatewayPaymentService
             return;
         }
 
-        if (!await _mediator.Send(new CanMarkPaymentTransactionAsPaidQuery { PaymentTransaction = transaction }))
-        {
-            if (transaction.TransactionStatus == TransactionStatus.Paid)
-                attempt.PaidOnUtc ??= UtcNow;
-            else
-                _logger.LogWarning("Payment {Reference}: order {OrderCode} cannot be marked paid (status {Status})",
-                    attempt.Reference, transaction.OrderCode, transaction.TransactionStatus);
-            await _attempts.UpdateAsync(attempt);
+        if (!await ClaimPaid(attempt))
             return;
+
+        try
+        {
+            if (!await _mediator.Send(new CanMarkPaymentTransactionAsPaidQuery { PaymentTransaction = transaction }))
+            {
+                if (transaction.TransactionStatus == TransactionStatus.Paid)
+                    await SetPaid(attempt, UtcNow);
+                else
+                {
+                    _logger.LogWarning("Payment {Reference}: order {OrderCode} cannot be marked paid (status {Status})",
+                        attempt.Reference, transaction.OrderCode, transaction.TransactionStatus);
+                    await ReleaseClaim(attempt);
+                }
+                return;
+            }
+
+            transaction.AuthorizationTransactionId = attempt.ProviderReference ?? attempt.Reference;
+            await _mediator.Send(new MarkAsPaidCommand {
+                PaymentTransaction = transaction,
+                CreatedBy = attempt.Gateway,
+                Amount = status.Amount,
+                Reference = attempt.ProviderReference ?? attempt.Reference,
+                Note = $"{attempt.Channel} payment {attempt.Reference} confirmed by {attempt.Gateway}"
+            });
+        }
+        catch
+        {
+            await ReleaseClaim(attempt);
+            throw;
         }
 
-        transaction.AuthorizationTransactionId = attempt.ProviderReference ?? attempt.Reference;
-        await _mediator.Send(new MarkAsPaidCommand {
-            PaymentTransaction = transaction,
-            CreatedBy = attempt.Gateway,
-            Amount = status.Amount,
-            Reference = attempt.ProviderReference ?? attempt.Reference,
-            Note = $"{attempt.Channel} payment {attempt.Reference} confirmed by {attempt.Gateway}"
-        });
-
-        attempt.PaidOnUtc = UtcNow;
-        await _attempts.UpdateAsync(attempt);
+        await SetPaid(attempt, UtcNow);
         _logger.LogInformation("Order {OrderCode} paid by {Gateway} payment {Reference}", transaction.OrderCode,
             attempt.Gateway, attempt.Reference);
     }
