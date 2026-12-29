@@ -37,7 +37,7 @@
                         }
                         else
                         {
-                            <i class="bi @(product.CreatorKind == CreatorKind.Content ? "bi-link-45deg" : "bi-file-earmark-arrow-down")" aria-hidden="true"></i>
+                            <i class="bi @AfsKinds.TileIcon(product.CreatorKind)" aria-hidden="true"></i>
                         }
                     </span>
                     <span class="afs-showcase__title" v-pre>@product.Name</span>

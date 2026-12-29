@@ -136,7 +136,7 @@ public class GetVendorHandler : IRequestHandler<GetVendor, VendorModel>
     private async Task<IList<CreatorKindCountModel>> CountKinds(GetVendor request, CancellationToken cancellationToken)
     {
         var kinds = new List<CreatorKindCountModel>();
-        foreach (var kind in CreatorKindExtensions.Available)
+        foreach (var kind in Enum.GetValues<CreatorKind>())
         {
             var (products, _) = await _mediator.Send(new GetSearchProductsQuery {
                 CacheListingSummary = true,

@@ -21,6 +21,7 @@
         <div class="afs-card__badges">
             <span v-if="product.CreatorKind === 0" class="afs-kind"><i class="bi bi-download" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Kind.File")</span>
             <span v-else-if="product.CreatorKind === 10" class="afs-kind"><i class="bi bi-link-45deg" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Kind.Content")</span>
+            <span v-else-if="product.CreatorKind === 20" class="afs-kind"><i class="bi bi-box-seam" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Kind.Physical")</span>
             <span v-if="product.ProductType == 40" class="afs-badge afs-badge--auction">@AfrishopText.Get(Loc, "Theme.Afrishop.Badge.Auction")</span>
             <span v-else-if="product.ProductPrice.OldPrice" class="afs-badge afs-badge--sale">@AfrishopText.Get(Loc, "Theme.Afrishop.Badge.Sale")</span>
             <span v-else-if="product.ProductType == 30" class="afs-badge afs-badge--bundle">@AfrishopText.Get(Loc, "Theme.Afrishop.Badge.Bundle")</span>

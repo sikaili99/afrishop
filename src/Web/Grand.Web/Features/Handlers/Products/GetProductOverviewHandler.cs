@@ -233,7 +233,7 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
         {
             model.VendorName = vendor.GetTranslation(x => x.Name, _contextAccessor.WorkContext.WorkingLanguage.Id);
             model.VendorUrl = GetPath("Vendor", new RouteValueDictionary { { "SeName", vendor.SeName } });
-            model.CreatorKind = product.CreatorKind;
+            model.CreatorKind = product.ShownKind();
         }
 
         return model;

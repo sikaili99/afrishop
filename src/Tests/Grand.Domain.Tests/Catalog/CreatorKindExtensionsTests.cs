@@ -35,4 +35,23 @@ public class CreatorKindExtensionsTests
         Assert.IsFalse(CreatorKind.Physical.IsAvailable());
         Assert.IsFalse(((CreatorKind)999).IsAvailable());
     }
+
+    [TestMethod]
+    [DataRow(CreatorKind.Content, false, false, ProductType.SimpleProduct, CreatorKind.Content)]
+    [DataRow(CreatorKind.File, true, false, ProductType.SimpleProduct, CreatorKind.File)]
+    [DataRow(CreatorKind.File, false, true, ProductType.SimpleProduct, CreatorKind.Physical)]
+    [DataRow(CreatorKind.File, false, false, ProductType.GroupedProduct, CreatorKind.Physical)]
+    public void ShownKind_TellsWhatAProductIs(CreatorKind kind, bool download, bool shipped, ProductType type,
+        CreatorKind expected)
+    {
+        var product = new Product { CreatorKind = kind, IsDownload = download, IsShipEnabled = shipped, ProductTypeId = type };
+
+        Assert.AreEqual(expected, product.ShownKind());
+    }
+
+    [TestMethod]
+    public void ShownKind_SavedBeforeKindsAndNeitherDownloadedNorShipped_IsUnknown()
+    {
+        Assert.IsNull(new Product { CreatorKind = CreatorKind.File }.ShownKind());
+    }
 }

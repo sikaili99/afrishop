@@ -61,4 +61,17 @@ public static class CreatorKindExtensions
         product.IsDownload = profile.DeliversFile;
         product.IsShipEnabled = profile.IsShipped;
     }
+
+    /// <summary>
+    ///     The kind a buyer is shown, or null when it cannot be told. A product saved before kinds existed loads as a
+    ///     file; a file a creator adds is always a download, so one that is not was saved before. It is physical goods
+    ///     when it ships or groups other products, which ship themselves
+    /// </summary>
+    public static CreatorKind? ShownKind(this Product product)
+    {
+        if (product.CreatorKind != CreatorKind.File || product.IsDownload) return product.CreatorKind;
+        return product.IsShipEnabled || product.ProductTypeId == ProductType.GroupedProduct
+            ? CreatorKind.Physical
+            : null;
+    }
 }

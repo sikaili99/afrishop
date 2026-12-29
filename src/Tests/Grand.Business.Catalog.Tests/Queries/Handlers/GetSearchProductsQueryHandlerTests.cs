@@ -83,9 +83,11 @@ public class GetSearchProductsQueryHandlerTests
     }
 
     [TestMethod]
-    public async Task Handle_FileKind_FindsProductsSavedWithoutAKind()
+    public async Task Handle_FileKind_FindsDownloadsSavedWithoutAKind()
     {
-        var old = new Product { Name = "Old guide", VendorId = "v1", Published = true, VisibleIndividually = true };
+        var old = new Product { Name = "Old guide", VendorId = "v1", IsDownload = true, Published = true, VisibleIndividually = true };
+        var vase = new Product { Name = "Old vase", VendorId = "v1", IsShipEnabled = true, Published = true, VisibleIndividually = true };
+        await _repository.InsertAsync(vase);
         var call = new Product { Name = "Call", VendorId = "v1", CreatorKind = CreatorKind.Content, Published = true, VisibleIndividually = true };
         await _repository.InsertAsync(old);
         await _repository.InsertAsync(call);
@@ -96,6 +98,23 @@ public class GetSearchProductsQueryHandlerTests
             CancellationToken.None);
 
         Assert.AreEqual(old.Id, result.products.Single().Id);
+    }
+
+    [TestMethod]
+    public async Task Handle_PhysicalKind_FindsShippedAndGroupedProductsSavedWithoutAKind()
+    {
+        var guide = new Product { Name = "Old guide", VendorId = "v1", IsDownload = true, Published = true, VisibleIndividually = true };
+        var vase = new Product { Name = "Old vase", VendorId = "v1", IsShipEnabled = true, Published = true, VisibleIndividually = true };
+        var set = new Product { Name = "Mug set", VendorId = "v1", ProductTypeId = ProductType.GroupedProduct, Published = true, VisibleIndividually = true };
+        await _repository.InsertAsync(guide);
+        await _repository.InsertAsync(vase);
+        await _repository.InsertAsync(set);
+
+        var result = await handler.Handle(
+            new GetSearchProductsQuery { Customer = new Customer(), VendorId = "v1", CreatorKind = CreatorKind.Physical },
+            CancellationToken.None);
+
+        CollectionAssert.AreEquivalent(new[] { vase.Id, set.Id }, result.products.Select(x => x.Id).ToArray());
     }
 
     [TestMethod]

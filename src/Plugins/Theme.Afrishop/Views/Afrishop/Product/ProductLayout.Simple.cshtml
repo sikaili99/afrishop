@@ -77,7 +77,7 @@
                         {
                             <div class="col-12 px-0 afs-pd__gallery">
                                 <div class="afs-pd__tile afs-tint--peach" aria-hidden="true">
-                                    <i class="bi @(Model.CreatorKind == CreatorKind.Content ? "bi-link-45deg" : "bi-file-earmark-arrow-down")"></i>
+                                    <i class="bi @AfsKinds.TileIcon(Model.CreatorKind)"></i>
                                 </div>
                             </div>
                         }
@@ -96,7 +96,7 @@
                             <partial name="Partials/Unavailable" model="Model"/>
                             @if (Model.CreatorKind is { } kind)
                             {
-                                <span class="afs-kind"><i class="bi @(kind == CreatorKind.File ? "bi-download" : "bi-link-45deg")" aria-hidden="true"></i>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kind.{kind}")</span>
+                                <span class="afs-kind"><i class="bi @AfsKinds.Icon(kind)" aria-hidden="true"></i>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kind.{kind}")</span>
                             }
                             <h1 class="generalTitle afs-pd__title" itemprop="name" v-pre>
                                 @Model.Name

@@ -990,14 +990,14 @@
     gap: 12px;
 }
 
-.afs-btn--outline-light,
-.afs-btn--outline-light:focus-visible {
+.afs-btn.afs-btn--outline-light,
+.afs-btn.afs-btn--outline-light:focus-visible {
     background: transparent;
     border-color: color-mix(in srgb, var(--afs-brand-ink) 60%, transparent);
     color: var(--afs-brand-ink);
 }
 
-.afs-btn--outline-light:hover {
+.afs-btn.afs-btn--outline-light:hover {
     background: color-mix(in srgb, var(--afs-brand-ink) 12%, transparent);
     color: var(--afs-brand-ink);
 }

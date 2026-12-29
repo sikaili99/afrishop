@@ -413,15 +413,22 @@ public class GetSearchProductsQueryHandler : IRequestHandler<GetSearchProductsQu
     {
         if (request.ProductType.HasValue)
             query = query.Where(p => p.ProductTypeId == request.ProductType);
-        if (request.CreatorKind == CreatorKind.File)
+        //the kind a buyer is shown (CreatorKindExtensions.ShownKind): a product saved before kinds existed has no
+        //such field, and is a file only when it is a download
+        var otherKinds = Enum.GetValues<CreatorKind>().Where(x => x != CreatorKind.File).ToList();
+        switch (request.CreatorKind)
         {
-            //a product saved before the kind existed has no such field and loads as a file
-            var otherKinds = Enum.GetValues<CreatorKind>().Where(x => x != CreatorKind.File).ToList();
-            query = query.Where(p => !otherKinds.Contains(p.CreatorKind));
-        }
-        else if (request.CreatorKind.HasValue)
-        {
-            query = query.Where(p => p.CreatorKind == request.CreatorKind);
+            case CreatorKind.File:
+                query = query.Where(p => !otherKinds.Contains(p.CreatorKind) && p.IsDownload);
+                break;
+            case CreatorKind.Physical:
+                query = query.Where(p => p.CreatorKind == CreatorKind.Physical ||
+                                         (!otherKinds.Contains(p.CreatorKind) && !p.IsDownload &&
+                                          (p.IsShipEnabled || p.ProductTypeId == ProductType.GroupedProduct)));
+                break;
+            case { } kind:
+                query = query.Where(p => p.CreatorKind == kind);
+                break;
         }
         return query;
     }

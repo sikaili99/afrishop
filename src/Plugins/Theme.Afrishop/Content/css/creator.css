@@ -70,46 +70,46 @@ h1, h2, h3, h4,
     transform: translateY(1px);
 }
 
-.afs-btn--lg {
+.afs-btn.afs-btn--lg {
     padding: .85rem 1.5rem;
     font-size: 1.05rem;
 }
 
-.afs-btn--block {
+.afs-btn.afs-btn--block {
     width: 100%;
 }
 
-.afs-btn--brand,
-.afs-btn--brand:focus-visible {
+.afs-btn.afs-btn--brand,
+.afs-btn.afs-btn--brand:focus-visible {
     background: var(--afs-brand);
     color: var(--afs-brand-ink);
 }
 
-.afs-btn--brand:hover {
+.afs-btn.afs-btn--brand:hover {
     background: color-mix(in srgb, var(--afs-brand) 86%, #000);
     color: var(--afs-brand-ink);
 }
 
-.afs-btn--ghost,
-.afs-btn--ghost:focus-visible {
+.afs-btn.afs-btn--ghost,
+.afs-btn.afs-btn--ghost:focus-visible {
     background: transparent;
     border-color: var(--afs-line);
     color: var(--afs-ink);
 }
 
-.afs-btn--ghost:hover {
+.afs-btn.afs-btn--ghost:hover {
     background: var(--afs-surface);
     border-color: var(--afs-ink);
     color: var(--afs-ink);
 }
 
-.afs-btn--light,
-.afs-btn--light:focus-visible {
+.afs-btn.afs-btn--light,
+.afs-btn.afs-btn--light:focus-visible {
     background: #fff;
     color: #16181d;
 }
 
-.afs-btn--light:hover {
+.afs-btn.afs-btn--light:hover {
     background: var(--afs-accent-soft);
     color: #16181d;
 }
@@ -594,7 +594,7 @@ h1, h2, h3, h4,
     display: flex;
     flex-wrap: wrap;
     gap: 20px 28px;
-    align-items: center;
+    align-items: flex-start;
     padding: 40px 0 32px;
     border-bottom: 1px solid var(--afs-line);
 }

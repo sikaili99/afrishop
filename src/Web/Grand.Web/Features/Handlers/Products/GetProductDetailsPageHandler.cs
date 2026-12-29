@@ -198,7 +198,7 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
             if (model.VendorModel != null)
             {
                 model.ShowVendor = true;
-                model.CreatorKind = product.CreatorKind;
+                model.CreatorKind = product.ShownKind();
             }
         }
 

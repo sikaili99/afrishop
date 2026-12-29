@@ -31,7 +31,7 @@
         <div class="afs-card__badges">
             @if (Model.CreatorKind is { } kind)
             {
-                <span class="afs-kind"><i class="bi @(kind == CreatorKind.File ? "bi-download" : "bi-link-45deg")" aria-hidden="true"></i>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kind.{kind}")</span>
+                <span class="afs-kind"><i class="bi @AfsKinds.Icon(kind)" aria-hidden="true"></i>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kind.{kind}")</span>
             }
             @if (badge != null)
             {

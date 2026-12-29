@@ -41,7 +41,7 @@
         }
         <div class="afs-store-head__intro">
             <h1 class="afs-store-head__name" v-pre>@Model.Name</h1>
-            @if (Model.VendorReviewOverview.AllowCustomerReviews)
+            @if (Model.VendorReviewOverview is { AllowCustomerReviews: true, TotalReviews: > 0 })
             {
                 <partial name="Partials/VendorReviewOverview" model="Model.VendorReviewOverview"/>
             }
@@ -85,7 +85,7 @@
                         <div class="afs-featured__text">
                             @if (product.CreatorKind is { } kind)
                             {
-                                <span class="afs-kind"><i class="bi @(kind == CreatorKind.File ? "bi-download" : "bi-link-45deg")" aria-hidden="true"></i>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kind.{kind}")</span>
+                                <span class="afs-kind"><i class="bi @AfsKinds.Icon(kind)" aria-hidden="true"></i>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kind.{kind}")</span>
                             }
                             <h3 class="afs-featured__name"><a href="@url" v-pre>@product.Name</a></h3>
                             @if (!string.IsNullOrEmpty(summary))
@@ -104,7 +104,7 @@
                             }
                             else
                             {
-                                <i class="bi @(product.CreatorKind == CreatorKind.Content ? "bi-link-45deg" : "bi-file-earmark-arrow-down")"></i>
+                                <i class="bi @AfsKinds.TileIcon(product.CreatorKind)"></i>
                             }
                         </a>
                     </article>
