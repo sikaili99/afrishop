@@ -1,0 +1,38 @@
+@using Grand.Business.Core.Interfaces.Checkout.Orders
+@using Grand.Web.Common.Security.Authorization
+@using Grand.Domain.Permissions
+@inject IContextAccessor contextAccessor
+@inject IRequestPermissionService permissionService
+@inject IShoppingCartService shoppingCartService
+@inject ShoppingCartSettings shoppingCartSettings
+@*the cart alone: the wishlist and comparison stay in the account drawer, a creator's buyer rarely needs them up here*@
+@{
+    var shoppingCartTypes = new List<ShoppingCartType> { ShoppingCartType.ShoppingCart, ShoppingCartType.Auctions };
+    if (shoppingCartSettings.AllowOnHoldCart)
+        shoppingCartTypes.Add(ShoppingCartType.OnHoldCart);
+
+    var cart = contextAccessor.WorkContext.CurrentCustomer.ShoppingCartItems.Any()
+        ? await shoppingCartService.GetCurrentCart(contextAccessor, [.. shoppingCartTypes])
+        : [];
+    var shoppingCartItems = cart.Sum(x => x.Quantity);
+}
+@if (await permissionService.Authorize(StandardPermission.EnableShoppingCart))
+{
+    @if (shoppingCartSettings.MiniShoppingCartEnabled)
+    {
+        <partial name="Partials/SidebarShoppingCart" model="shoppingCartItems"/>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a href="@Url.RouteUrl("ShoppingCart")" class="nav-link">
+                <i class="b-icon bi bi-cart" aria-hidden="true"></i>
+                <span class="visually-hidden">@Loc["ShoppingCart"]</span>
+                <span class="qty-indicator cart-qty">
+                    <template v-if="flycartindicator == null">@Loc["ShoppingCart.HeaderQuantity", shoppingCartItems]</template>
+                    <template v-else>{{flycartindicator}}</template>
+                </span>
+            </a>
+        </li>
+    }
+}

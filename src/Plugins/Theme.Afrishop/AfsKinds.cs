@@ -16,6 +16,21 @@ public static class AfsKinds
         _ => "bi-download"
     };
 
+    /// <summary>
+    ///     What the platform sells, as the landing page and the header's Features menu list it: courses and memberships
+    ///     are one entry
+    /// </summary>
+    public static IReadOnlyList<(string Key, CreatorKind[] Kinds)> Groups { get; } = [
+        ("File", [CreatorKind.File]),
+        ("Content", [CreatorKind.Content]),
+        ("Course", [CreatorKind.Course, CreatorKind.Membership]),
+        ("Ticket", [CreatorKind.Ticket]),
+        ("Booking", [CreatorKind.Booking]),
+        ("Physical", [CreatorKind.Physical])
+    ];
+
+    public static bool IsAvailable(this (string Key, CreatorKind[] Kinds) group) => group.Kinds.Any(x => x.IsAvailable());
+
     public static string TileIcon(CreatorKind? kind) => kind switch {
         null or CreatorKind.File => "bi-file-earmark-arrow-down",
         _ => Icon(kind)

@@ -1,30 +1,19 @@
-﻿@using System.Text.Encodings.Web
+﻿@using Grand.Business.Core.Interfaces.Common.Directory
 @inject IContextAccessor contextAccessor
+@inject IGroupService groupService
 @inject StoreInformationSettings StoreInformationSettings
 @inject CommonSettings CommonSettings
 @{
     var supportRtl = contextAccessor.WorkContext.WorkingLanguage.Rtl;
     var store = ViewData["AfsStore"] as AfsStore;
-
-    @* the promotional line is store content from the HeaderPromoText page; the bar
-       is left out entirely when that page is missing or unpublished (PageBlock renders "") *@
-    var promo = await Component.InvokeAsync("PageBlock", new { systemName = "HeaderPromoText" });
-    string promoHtml;
-    using (var promoWriter = new StringWriter())
-    {
-        promo.WriteTo(promoWriter, HtmlEncoder.Default);
-        promoHtml = promoWriter.ToString();
-    }
+    var landing = store == null && ViewContext.RouteData.Values["controller"] as string == "Home"
+                                && ViewContext.RouteData.Values["action"] as string == "Index";
+    var registered = await groupService.IsRegistered(contextAccessor.WorkContext.CurrentCustomer);
+    var home = Url.RouteUrl("HomePage");
 }
-@if (store == null && !string.IsNullOrWhiteSpace(promoHtml))
-{
-    <div class="afs-topbar">
-        @Html.Raw(promoHtml)
-    </div>
-}
-<header class="header-nav afs-header @(store != null ? "afs-header--store" : "")" vue-island>
-    <nav class="navbar navbar-light navbar-expand">
-        <div class="container" id="header-container">
+<header class="header-nav afs-header @(store != null ? "afs-header--store" : "") @(landing ? "afs-header--landing" : "")" vue-island>
+    <nav class="navbar navbar-expand" aria-label="@Loc["Menu"]">
+        <div class="container afs-header__bar" id="header-container">
             @if (store != null)
             {
                 <a class="afs-store-brand" href="@store.Url">
@@ -41,51 +30,61 @@
             }
             else
             {
-            <div class="menu-container">
-                <button type="button" aria-label="@Loc["Menu"]" class="btn menu-toggler" data-bs-toggle="offcanvas" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu">
+                <button type="button" aria-label="@Loc["Menu"]" class="btn menu-toggler afs-header__menu" data-bs-toggle="offcanvas" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu">
                     <span></span><span></span><span></span>
                 </button>
-            </div>
-            <partial name="Partials/Logo"/>
-            <ul class="afs-nav">
-                <li><a href="@Url.RouteUrl("CategoryList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Discover")</a></li>
-                <li><a href="@Url.RouteUrl("VendorList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.Title")</a></li>
-            </ul>
-            <button type="button" class="afs-search-trigger" data-bs-toggle="modal" data-bs-target="#search-box">
-                <i class="b-icon bi bi-search" aria-hidden="true"></i>
-                <span>@AfrishopText.Get(Loc, "Theme.Afrishop.SearchPlaceholder")</span>
-            </button>
+                <partial name="Partials/Logo"/>
+                <ul class="afs-nav">
+                    <li><a href="@(home)#how-it-works">@AfrishopText.Get(Loc, "Theme.Afrishop.Nav.How")</a></li>
+                    <li class="dropdown">
+                        <button type="button" class="afs-nav__drop" data-bs-toggle="dropdown" aria-expanded="false">
+                            @AfrishopText.Get(Loc, "Theme.Afrishop.Nav.Features") <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <ul class="dropdown-menu afs-features">
+                            @foreach (var group in AfsKinds.Groups)
+                            {
+                                <li>
+                                    <a class="dropdown-item afs-features__item" href="@(home)#features">
+                                        <span class="afs-features__icon"><i class="bi @AfsKinds.Icon(group.Kinds[0])" aria-hidden="true"></i></span>
+                                        <span>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kinds.{group.Key}")</span>
+                                        @if (!group.IsAvailable())
+                                        {
+                                            <span class="afs-kinds__soon">@AfrishopText.Get(Loc, "Theme.Afrishop.Kinds.Soon")</span>
+                                        }
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                    <li><a href="@Url.RouteUrl("CategoryList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Discover")</a></li>
+                    <li><a href="@Url.RouteUrl("VendorList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.Title")</a></li>
+                </ul>
             }
-            <ul class="navbar-nav top-header-items order-3">
-                <li class="nav-item afs-header__contrast">
-                    <span class="nav-link">
-                        <div class="form-check form-switch form-check-lg contrast-switch">
-                            <input class="form-check-input" type="checkbox" id="contrast-button" name="contrast-button" v-model="darkMode">
-                            <label class="form-check-label" for="contrast-button">
-                                <span class="visually-hidden">@Loc["Common.DarkMode"]</span>
-                                <i class="b-icon bi bi-sun light text-info" aria-hidden="true"></i>
-                                <i class="b-icon bi bi-moon dark text-dark" aria-hidden="true"></i>
-                            </label>
-                        </div>
-                    </span>
-                </li>
-                <li class="nav-item afs-search-item">
-                    <button type="button" class="nav-link" data-bs-toggle="modal" data-bs-target="#search-box">
-                        <i class="b-icon bi bi-search" :class="[darkMode ? 'text-white' : 'text-dark']" aria-hidden="true"></i>
-                        <span class="visually-hidden">@Loc["Search"]</span>
-                    </button>
-                </li>
+            <ul class="navbar-nav top-header-items">
+                @if (store == null)
+                {
+                    <li class="nav-item">
+                        <button type="button" class="nav-link" data-bs-toggle="modal" data-bs-target="#search-box">
+                            <i class="b-icon bi bi-search" aria-hidden="true"></i>
+                            <span class="visually-hidden">@Loc["Search"]</span>
+                        </button>
+                    </li>
+                }
                 <li class="nav-item">
                     <button type="button" class="nav-link" data-bs-toggle="offcanvas" data-bs-target="#sidebar-right" aria-controls="sidebar-right">
-                        <i class="b-icon bi bi-person-circle" :class="[darkMode ? 'text-white' : 'text-dark']" aria-hidden="true"></i>
-                        <span class="visually-hidden">@Loc["Account.MyAccount"]</span>
+                        <i class="b-icon bi @(registered ? "bi-person-circle" : "bi-globe2")" aria-hidden="true"></i>
+                        <span class="visually-hidden">@(registered ? Loc["Account.MyAccount"] : AfrishopText.Get(Loc, "Theme.Afrishop.Nav.Region"))</span>
                     </button>
                 </li>
                 <partial name="Partials/ShoppingCartLinks"/>
             </ul>
+            @if (!registered)
+            {
+                <a class="afs-header__login" href="@Url.RouteUrl("Login")">@AfrishopText.Get(Loc, "Theme.Afrishop.Nav.Login")</a>
+            }
             @if (store == null)
             {
-                <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--brand afs-header-cta")"/>
+                <partial name="Partials/StartSelling" model="@(landing ? "afs-btn afs-btn--light afs-header-cta" : "afs-btn afs-btn--brand afs-header-cta")"/>
             }
         </div>
     </nav>
@@ -106,6 +105,8 @@
             in a drawer rather than inside <nav> up in the bar*@
         <nav aria-label="@Loc["Categories"]">
             <ul class="afs-drawer-links">
+                <li><a href="@(home)#how-it-works">@AfrishopText.Get(Loc, "Theme.Afrishop.Nav.How")</a></li>
+                <li><a href="@(home)#features">@AfrishopText.Get(Loc, "Theme.Afrishop.Nav.Features")</a></li>
                 <li><a href="@Url.RouteUrl("CategoryList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Discover")</a></li>
                 <li><a href="@Url.RouteUrl("VendorList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.Title")</a></li>
             </ul>
@@ -122,6 +123,12 @@
         <strong class="ms-2" id="sidebar-right-label">@Loc["Account.MyAccount"]</strong>
     </div>
     <div class="b-sidebar-body user-panel">
+        <div class="afs-drawer-theme" vue-island>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="contrast-button" name="contrast-button" v-model="darkMode">
+                <label class="form-check-label" for="contrast-button">@Loc["Common.DarkMode"]</label>
+            </div>
+        </div>
         <div class="d-inline-flex flex-wrap mb-2">
             <partial name="Partials/Selector_TaxType"/>
             <partial name="Partials/Selector_Country" model="@("header")"/>

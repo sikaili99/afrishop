@@ -36,14 +36,6 @@
 }
 
 @{
-    var kinds = new (string Key, string Icon, CreatorKind[] Kinds)[] {
-        ("File", "bi-download", [CreatorKind.File]),
-        ("Content", "bi-link-45deg", [CreatorKind.Content]),
-        ("Course", "bi-mortarboard", [CreatorKind.Course, CreatorKind.Membership]),
-        ("Ticket", "bi-ticket-perforated", [CreatorKind.Ticket]),
-        ("Booking", "bi-calendar-check", [CreatorKind.Booking]),
-        ("Physical", "bi-box-seam", [CreatorKind.Physical])
-    };
     var tools = new (string Key, string Icon)[] {
         ("Store", "bi-shop"), ("Delivery", "bi-lightning-charge"), ("Price", "bi-currency-exchange"), ("Dashboard", "bi-graph-up")
     };
@@ -60,16 +52,16 @@
 
     @await Component.InvokeAsync("CreatorShowcase")
 
-    <section class="afs-landing__section">
+    <section class="afs-landing__section" id="features">
         <h2 class="afs-landing__heading">@AfrishopText.Get(Loc, "Theme.Afrishop.Kinds.Title")</h2>
         <div class="afs-kinds">
-            @foreach (var kind in kinds)
+            @foreach (var kind in AfsKinds.Groups)
             {
                 <div class="afs-kinds__item">
-                    <span class="afs-kinds__icon"><i class="bi @kind.Icon" aria-hidden="true"></i></span>
+                    <span class="afs-kinds__icon"><i class="bi @AfsKinds.Icon(kind.Kinds[0])" aria-hidden="true"></i></span>
                     <h3 class="afs-kinds__name">
                         @AfrishopText.Get(Loc, $"Theme.Afrishop.Kinds.{kind.Key}")
-                        @if (!kind.Kinds.Any(x => x.IsAvailable()))
+                        @if (!kind.IsAvailable())
                         {
                             <span class="afs-kinds__soon">@AfrishopText.Get(Loc, "Theme.Afrishop.Kinds.Soon")</span>
                         }
@@ -80,7 +72,7 @@
         </div>
     </section>
 
-    <section class="afs-landing__section">
+    <section class="afs-landing__section" id="how-it-works">
         <h2 class="afs-landing__heading">@AfrishopText.Get(Loc, "Theme.Afrishop.Setup.Title")</h2>
         <div class="afs-setup">
             <div>
