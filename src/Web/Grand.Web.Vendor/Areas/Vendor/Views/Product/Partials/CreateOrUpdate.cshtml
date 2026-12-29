@@ -48,6 +48,16 @@
                 </content>
             </tabstrip-item>
         }
+        @if (kind.IsShipped)
+        {
+            <tabstrip-item text="@Loc["Vendor.Creator.Product.Shipping"]" tab-index="7">
+                <content>
+                    <div>
+                        <partial name="Partials/Additional.Shipping" model="Model"/>
+                    </div>
+                </content>
+            </tabstrip-item>
+        }
         <tabstrip-item text="@Loc["Vendor.Creator.Product.Delivery"]" tab-index="6">
             <content>
                 <div>
@@ -99,5 +109,5 @@
     <partial name="Partials/Additional.GiftVoucher" model="Model"/>
     <partial name="Partials/Additional.Recurring" model="Model"/>
     <partial name="Partials/Additional.RequiredProducts" model="Model"/>
-    <partial name="Partials/CreateOrUpdate.Inventory" model="Model"/>
+    <partial name="Partials/CreateOrUpdate.Inventory" model="Model" view-data="@(new ViewDataDictionary(ViewData) { ["CreatorShippingShown"] = kind.IsShipped })"/>
 </div>

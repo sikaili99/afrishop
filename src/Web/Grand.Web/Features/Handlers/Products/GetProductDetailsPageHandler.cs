@@ -499,10 +499,11 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
         //additional shipping charge
         if (model.AdditionalShippingCharge > 0)
             model.AdditionalShippingChargeStr = _priceFormatter.FormatPrice(
-                (await _taxService.GetShippingPrice(model.AdditionalShippingCharge,
-                    _contextAccessor.WorkContext.TaxDisplayType == TaxDisplayType.IncludingTax,
-                    _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore))
-                .shippingPrice, SellerCurrency);
+                await _currencyService.ConvertFromPrimaryStoreCurrency(
+                    (await _taxService.GetShippingPrice(model.AdditionalShippingCharge,
+                        _contextAccessor.WorkContext.TaxDisplayType == TaxDisplayType.IncludingTax,
+                        _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore))
+                    .shippingPrice, SellerCurrency), SellerCurrency);
 
         //ask question us on the product
         if (model.AskQuestionOnProduct)

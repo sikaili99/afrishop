@@ -1,4 +1,8 @@
-@model ProductModel
+﻿@model ProductModel
+@{
+    //the creator form for physical goods asks for these itself, on its Shipping tab
+    var shownElsewhere = ViewData["CreatorShippingShown"] is true;
+}
 <partial name="Partials/WidgetZone.Inventory.Top" model="Model"/>
 
 @* Two cards: how the stock is kept, and how the product ships. A field that reveals others sits
@@ -9,7 +13,10 @@
    the order changed. *@
 <admin-card id="group-inventory">
     <div class="grand-fields grand-fields--2col">
-        <admin-field asp-for="ManageInventoryMethodId" asp-items="EnumTranslationService.ToSelectList((ManageInventoryMethod)Model.ManageInventoryMethodId)"/>
+        @if (!shownElsewhere)
+        {
+            <admin-field asp-for="ManageInventoryMethodId" asp-items="EnumTranslationService.ToSelectList((ManageInventoryMethod)Model.ManageInventoryMethodId)"/>
+        }
         <admin-field asp-for="WarehouseId" id="pnlWarehouse" asp-items="Model.AvailableWarehouses"/>
         @* batches or serial numbers: what the inventory knows of each unit *@
         <div class="grand-fields grand-fields--3col grand-fields__row">
@@ -24,6 +31,8 @@
         @* the stock and what is reserved of it share a line, whichever field is hidden before them *@
         <div class="grand-fields grand-fields--2col grand-fields__row">
             @* the quantity and the unit it is counted in are one answer *@
+            @if (!shownElsewhere)
+            {
             <admin-field asp-for="StockQuantity" id="pnlStockQuantity">
                 <div class="input-group grand-unit-group">
                     @if (Model.StockChangesOnlyThroughDocuments)
@@ -38,6 +47,11 @@
                     <admin-select asp-for="UnitId" asp-items="Model.AvailableUnits"/>
                 </div>
             </admin-field>
+            }
+            else
+            {
+                <input type="hidden" asp-for="UnitId"/>
+            }
             <admin-field asp-for="ReservedQuantity" id="pnlReservedQuantity"/>
         </div>
 
@@ -150,7 +164,10 @@
             <div class="grand-reveal__body grand-fields grand-fields--2col">
                 <admin-field asp-for="IsFreeShipping" id="pnlFreeShipping"/>
                 <admin-field asp-for="ShipSeparately" id="pnlShipSeparately"/>
-                <admin-field asp-for="AdditionalShippingCharge" id="pnlAdditionalShippingCharge" suffix="@Model.PrimaryStoreCurrencyCode"/>
+                @if (!shownElsewhere)
+                {
+                    <admin-field asp-for="AdditionalShippingCharge" id="pnlAdditionalShippingCharge" suffix="@Model.PrimaryStoreCurrencyCode"/>
+                }
                 <admin-field asp-for="DeliveryDateId" id="pnlDeliveryDate" asp-items="Model.AvailableDeliveryDates"/>
                 <admin-field asp-for="Weight" id="pnlWeight" suffix="@Model.BaseWeightIn"/>
                 <admin-field asp-for="Length" id="pnlLength" suffix="@Model.BaseDimensionIn"/>

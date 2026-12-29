@@ -1,4 +1,4 @@
-using System.Linq.Expressions;
+﻿using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using Grand.Business.Core.Interfaces.Catalog.Brands;
 using Grand.Business.Core.Interfaces.Catalog.Categories;
@@ -89,7 +89,7 @@ public class ProductViewModelServiceTests
         var contextAccessorMock = new Mock<IContextAccessor>();
         contextAccessorMock.Setup(c => c.WorkContext).Returns(workContextMock.Object);
 
-        var currencyServiceMock = new Mock<ICurrencyService>();
+        var currencyServiceMock = _currencyServiceMock;
         currencyServiceMock.Setup(c => c.GetCurrencyById(It.IsAny<string>())).ReturnsAsync((Currency?)null);
         currencyServiceMock.Setup(c => c.GetAllCurrencies(It.IsAny<bool>(), It.IsAny<string>())).ReturnsAsync(new List<Currency>());
         _measureServiceMock.Setup(m => m.GetMeasureWeightById(It.IsAny<string>())).ReturnsAsync((MeasureWeight?)null);
@@ -178,6 +178,70 @@ public class ProductViewModelServiceTests
     private readonly Mock<IWarehouseLocationService> _locationServiceMock = new();
     private readonly Mock<IProductReservationService> _productReservationServiceMock = new();
     private readonly Mock<IProductCurrencyService> _productCurrencyServiceMock = new();
+    private readonly Mock<ICurrencyService> _currencyServiceMock = new();
+    private static readonly Currency Kwacha = new() { CurrencyCode = "ZMW", Rate = 25 };
+
+    private void CreatorSellingInKwacha()
+    {
+        _scopeMock.Setup(s => s.DefaultVendorId).Returns("vendor1");
+        _productCurrencyServiceMock.Setup(x => x.GetProductCurrency(It.IsAny<Product>())).ReturnsAsync(Kwacha);
+        _currencyServiceMock.Setup(c => c.ConvertToPrimaryStoreCurrency(It.IsAny<double>(), Kwacha))
+            .ReturnsAsync((double amount, Currency _) => amount / 25);
+        _currencyServiceMock.Setup(c => c.ConvertFromPrimaryStoreCurrency(It.IsAny<double>(), Kwacha))
+            .ReturnsAsync((double amount, Currency? _) => amount * 25);
+    }
+
+    [TestMethod]
+    public async Task InsertProductModel_VendorPanel_DeliveryFeeTypedInTheCreatorsCurrency_StoredInThePrimary()
+    {
+        CreatorSellingInKwacha();
+        var model = new ProductModel { Name = "p", CreatorKind = CreatorKind.Physical, AdditionalShippingCharge = 40 };
+
+        var product = await _productViewModelService.InsertProductModel(model);
+
+        Assert.AreEqual(1.6, product.AdditionalShippingCharge, 1e-9);
+        Assert.IsTrue(product.IsShipEnabled);
+        Assert.IsFalse(product.IsDownload);
+    }
+
+    [TestMethod]
+    public async Task UpdateProductModel_VendorPanel_DeliveryFeeStoredInThePrimary()
+    {
+        CreatorSellingInKwacha();
+        var (product, model) = SingleWarehouseProduct(5, 5, 5);
+        product.VendorId = "vendor1";
+        product.CreatorKind = CreatorKind.Physical;
+        model.AdditionalShippingCharge = 50;
+
+        await _productViewModelService.UpdateProductModel(product, model);
+
+        Assert.AreEqual(2, product.AdditionalShippingCharge, 1e-9);
+    }
+
+    [TestMethod]
+    public async Task UpdateProductModel_MainPanel_DeliveryFeeSavedAsTyped()
+    {
+        var (product, model) = SingleWarehouseProduct(5, 5, 5);
+        model.AdditionalShippingCharge = 50;
+
+        await _productViewModelService.UpdateProductModel(product, model);
+
+        Assert.AreEqual(50, product.AdditionalShippingCharge, 1e-9);
+        _currencyServiceMock.Verify(c => c.ConvertToPrimaryStoreCurrency(It.IsAny<double>(), It.IsAny<Currency>()),
+            Times.Never);
+    }
+
+    [TestMethod]
+    public async Task PrepareProductModel_VendorPanel_DeliveryFeeShownInTheCreatorsCurrency()
+    {
+        CreatorSellingInKwacha();
+        var product = new Product { Id = "p1", VendorId = "vendor1", AdditionalShippingCharge = 1.6 };
+        var model = new ProductModel { Id = "p1" };
+
+        await _productViewModelService.PrepareProductModel(model, product, false, false);
+
+        Assert.AreEqual(40, model.AdditionalShippingCharge, 1e-9);
+    }
 
     [TestMethod]
     public async Task PrepareProductModel_StoreScope_UnitsOfOwnWarehousesOnly()

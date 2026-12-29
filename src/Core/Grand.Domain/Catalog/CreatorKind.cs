@@ -34,7 +34,7 @@ public static class CreatorKindExtensions
         new CreatorKindProfile[] {
             new(CreatorKind.File, IsAvailable: true, DeliversFile: true),
             new(CreatorKind.Content, IsAvailable: true, DeliversContent: true),
-            new(CreatorKind.Physical, IsAvailable: false, IsShipped: true),
+            new(CreatorKind.Physical, IsAvailable: true, IsShipped: true),
             new(CreatorKind.Course, IsAvailable: false),
             new(CreatorKind.Ticket, IsAvailable: false),
             new(CreatorKind.Booking, IsAvailable: false),

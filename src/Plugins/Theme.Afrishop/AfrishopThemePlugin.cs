@@ -1,4 +1,4 @@
-using Grand.Business.Core.Interfaces.Common.Localization;
+﻿using Grand.Business.Core.Interfaces.Common.Localization;
 using Grand.Infrastructure.Plugins;
 
 namespace Theme.Afrishop;
@@ -58,11 +58,13 @@ public class AfrishopThemePlugin(IPluginTranslateResource pluginTranslateResourc
         ["Theme.Afrishop.Pay.Text"] = "Buyers in Zambia pay with MTN MoMo, Airtel Money or card. Buyers everywhere else pay by card. Prices show in your currency, with an estimate in theirs.",
         ["Theme.Afrishop.Pay.Title"] = "Get paid by buyers at home and abroad",
         ["Theme.Afrishop.Product.BuyNow"] = "Buy now",
+        ["Theme.Afrishop.Product.DeliveryFee"] = "Delivery {0}",
         ["Theme.Afrishop.Product.Details"] = "Details",
         ["Theme.Afrishop.Product.InstantAccess"] = "Instant access after payment",
         ["Theme.Afrishop.Product.InstantDownload"] = "Instant download after payment",
         ["Theme.Afrishop.Product.MoreFrom"] = "More from {0}",
         ["Theme.Afrishop.Product.PayWith"] = "Secure checkout",
+        ["Theme.Afrishop.Product.SentToYou"] = "Sent to your address",
         ["Theme.Afrishop.Product.VisitStore"] = "Visit store",
         ["Theme.Afrishop.SearchPlaceholder"] = "Search e-books, courses, templates...",
         ["Theme.Afrishop.SeeAll"] = "See all",

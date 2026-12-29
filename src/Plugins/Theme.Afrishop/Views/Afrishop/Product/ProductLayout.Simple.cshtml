@@ -156,8 +156,8 @@
                                 </div>
                             </div>
                             <!--delivery-->
-                            @if ((Model.FreeShippingNotificationEnabled && Model.IsFreeShipping) || !string.IsNullOrWhiteSpace(Model.DeliveryDate)
-                                                                                                 || Model.NotReturnable || Model.AdditionalShippingCharge > 0)
+                            @if (creator == null && ((Model.FreeShippingNotificationEnabled && Model.IsFreeShipping) || !string.IsNullOrWhiteSpace(Model.DeliveryDate)
+                                                                                                 || Model.NotReturnable || Model.AdditionalShippingCharge > 0))
                             {
                                 <div class="afs-pd__notes">
                                     <partial name="Partials/DeliveryInfo" model="Model"/>
@@ -215,10 +215,17 @@
                                     <partial name="Partials/AddToCart" model="Model.AddToCart"/>
                                 }
                             </div>
-                            @if (!Model.IsShipEnabled)
+                            @if (!Model.IsShipEnabled || creator != null)
                             {
                                 <ul class="afs-pd__assurances">
-                                    @if (Model.IsDownload)
+                                    @if (Model.IsShipEnabled)
+                                    {
+                                        var delivery = !string.IsNullOrEmpty(Model.AdditionalShippingChargeStr) && !Model.IsFreeShipping
+                                            ? string.Format(AfrishopText.Get(Loc, "Theme.Afrishop.Product.DeliveryFee"), Model.AdditionalShippingChargeStr)
+                                            : AfrishopText.Get(Loc, "Theme.Afrishop.Product.SentToYou");
+                                        <li v-pre><i class="bi bi-truck" aria-hidden="true"></i>@delivery</li>
+                                    }
+                                    else if (Model.IsDownload)
                                     {
                                         <li><i class="bi bi-download" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Product.InstantDownload")</li>
                                     }

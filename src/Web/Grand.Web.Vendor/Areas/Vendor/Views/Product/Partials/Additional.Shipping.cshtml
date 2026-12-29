@@ -1,0 +1,44 @@
+@model ProductModel
+@{
+    var tracked = Model.ManageInventoryMethodId == (int)ManageInventoryMethod.ManageStock;
+}
+<admin-card id="group-creator-shipping" title="@Loc["Vendor.Creator.Product.Shipping"]">
+    <p class="text-muted mb-3">@Loc["Vendor.Creator.Product.ShippingHint"]</p>
+    <div class="grand-fields grand-fields--2col">
+        <div class="form-group">
+            <div class="form-check form-switch">
+                @* checked, "1" comes first and is the value bound; unchecked, only the "0" is posted *@
+                <input class="form-check-input" type="checkbox" role="switch" id="creator-track-stock"
+                       name="ManageInventoryMethodId" value="@((int)ManageInventoryMethod.ManageStock)" checked="@tracked"/>
+                <input type="hidden" name="ManageInventoryMethodId" value="@((int)ManageInventoryMethod.DontManageStock)"/>
+                <label class="form-check-label" for="creator-track-stock">@Loc["Vendor.Creator.Product.TrackStock"]</label>
+            </div>
+            <small class="form-text text-muted">@Loc["Vendor.Creator.Product.TrackStockHint"]</small>
+        </div>
+        <div class="form-group" id="creator-stock" hidden="@(!tracked)">
+            <label class="form-label" for="StockQuantity">@Loc["Vendor.Creator.Product.InStock"]</label>
+            @if (Model.StockChangesOnlyThroughDocuments)
+            {
+                <input type="hidden" asp-for="StockQuantity"/>
+                <span class="form-control-plaintext">@Model.StockQuantity</span>
+            }
+            else
+            {
+                <input asp-for="StockQuantity" class="form-control" min="0"/>
+            }
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="AdditionalShippingCharge">@Loc["Vendor.Creator.Product.DeliveryFee"]</label>
+            <div class="input-group">
+                <input asp-for="AdditionalShippingCharge" class="form-control" min="0" step="any"/>
+                <span class="input-group-text">@(Model.SellerCurrencyCode ?? Model.PrimaryStoreCurrencyCode)</span>
+            </div>
+            <small class="form-text text-muted">@Loc["Vendor.Creator.Product.DeliveryFeeHint"]</small>
+        </div>
+    </div>
+</admin-card>
+<script asp-location="Footer">
+    document.getElementById('creator-track-stock').addEventListener('change', function () {
+        document.getElementById('creator-stock').hidden = !this.checked;
+    });
+</script>

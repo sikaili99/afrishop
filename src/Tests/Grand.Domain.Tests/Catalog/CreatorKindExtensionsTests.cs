@@ -30,9 +30,9 @@ public class CreatorKindExtensionsTests
     [TestMethod]
     public void OnlyKindsWithWhatTheyDeliverBuiltCanBePicked()
     {
-        CollectionAssert.AreEqual(new[] { CreatorKind.File, CreatorKind.Content },
+        CollectionAssert.AreEqual(new[] { CreatorKind.File, CreatorKind.Content, CreatorKind.Physical },
             CreatorKindExtensions.Available.ToArray());
-        Assert.IsFalse(CreatorKind.Physical.IsAvailable());
+        Assert.IsFalse(CreatorKind.Course.IsAvailable());
         Assert.IsFalse(((CreatorKind)999).IsAvailable());
     }
 

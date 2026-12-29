@@ -760,8 +760,22 @@ public class ProductViewModelService(
         model.SellerCurrencyCode = (await productCurrencyService.GetProductCurrency(
             product ?? new Product { VendorId = scope.DefaultVendorId })).CurrencyCode;
         if (product == null) return;
-        if (!excludeProperties)
-            model.Price = await productCurrencyService.GetSellerPrice(product);
+        if (excludeProperties) return;
+        model.Price = await productCurrencyService.GetSellerPrice(product);
+        if (scope.DefaultVendorId is not null)
+            model.AdditionalShippingCharge = await currencyService.ConvertFromPrimaryStoreCurrency(
+                product.AdditionalShippingCharge, await productCurrencyService.GetProductCurrency(product));
+    }
+
+    /// <summary>
+    ///     The vendor form takes the delivery fee in the creator's own currency, as it does the price; shipping is
+    ///     worked out in the store's primary currency
+    /// </summary>
+    private async Task KeepDeliveryFeeInPrimaryCurrency(Product product, double sellerFee)
+    {
+        if (scope.DefaultVendorId is null) return;
+        product.AdditionalShippingCharge = await currencyService.ConvertToPrimaryStoreCurrency(sellerFee,
+            await productCurrencyService.GetProductCurrency(product));
     }
 
     public virtual async Task<Product> InsertProductModel(ProductModel model)
@@ -788,6 +802,7 @@ public class ProductViewModelService(
             product.DownloadActivationTypeId = DownloadActivationType.WhenOrderIsPaid;
             if (!product.CreatorKind.IsAvailable()) product.CreatorKind = CreatorKind.File;
             product.ApplyCreatorKind();
+            await KeepDeliveryFeeInPrimaryCurrency(product, model.AdditionalShippingCharge);
         }
 
         //discounts
@@ -887,6 +902,7 @@ public class ProductViewModelService(
         {
             product.VendorId = scope.DefaultVendorId;
             product.ApplyCreatorKind();
+            await KeepDeliveryFeeInPrimaryCurrency(product, model.AdditionalShippingCharge);
         }
         product.Locales = await seNameService.TranslationSeNameProperties(model.Locales, product, x => x.Name);
         product.SeName = await seNameService.ValidateSeName(product, model.SeName, product.Name, true);
