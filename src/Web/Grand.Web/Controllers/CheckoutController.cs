@@ -108,12 +108,6 @@ public class CheckoutController : BasePublicController
         if (await _groupService.IsGuest(customer) && !await GuestCanCheckOut(cart))
             return Challenge();
 
-        if (await _mediator.Send(new UseCartCurrencyCommand {
-                Customer = customer, Store = _contextAccessor.StoreContext.CurrentStore,
-                WorkingCurrency = _contextAccessor.WorkContext.WorkingCurrency, Cart = cart
-            }) != null)
-            return RedirectToRoute("Checkout");
-
         //reset checkout data
         await _customerService.ResetCheckoutData(customer, _contextAccessor.StoreContext.CurrentStore.Id);
 

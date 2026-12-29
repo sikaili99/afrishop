@@ -40,8 +40,7 @@ public class ActionCartController : BasePublicController
         IShoppingCartValidator shoppingCartValidator,
         IMediator mediator,
         ShoppingCartSettings shoppingCartSettings,
-        IProductReservationService productReservationService,
-        IProductCurrencyService productCurrencyService)
+        IProductReservationService productReservationService)
     {
         _productService = productService;
         _shoppingCartService = shoppingCartService;
@@ -53,7 +52,6 @@ public class ActionCartController : BasePublicController
         _mediator = mediator;
         _shoppingCartSettings = shoppingCartSettings;
         _productReservationService = productReservationService;
-        _productCurrencyService = productCurrencyService;
     }
 
     #endregion
@@ -61,7 +59,6 @@ public class ActionCartController : BasePublicController
     #region Fields
 
     private readonly IProductService _productService;
-    private readonly IProductCurrencyService _productCurrencyService;
     private readonly IShoppingCartService _shoppingCartService;
     private readonly IContextAccessor _contextAccessor;
     private readonly IGroupService _groupService;
@@ -181,28 +178,9 @@ public class ActionCartController : BasePublicController
         double? customerEnteredPriceConverted = null;
         if (double.TryParse(model.CustomerEnteredPrice, out var customerEnteredPrice))
             customerEnteredPriceConverted =
-                await _currencyService.ConvertToPrimaryStoreCurrency(customerEnteredPrice, await SellerCurrency(product));
+                await _currencyService.ConvertToPrimaryStoreCurrency(customerEnteredPrice, _contextAccessor.WorkContext.WorkingCurrency);
 
         return customerEnteredPriceConverted;
-    }
-
-    /// <summary>
-    ///     The currency the product is sold in: the product page shows and takes prices in it
-    /// </summary>
-    private Task<Currency> SellerCurrency(Product product) => _productCurrencyService.GetProductCurrency(product);
-
-    /// <summary>
-    ///     The cart is paid in its products' currency, so the buyer's currency follows what they put in the cart
-    /// </summary>
-    private async Task UseCartCurrency(ShoppingCartType cartType)
-    {
-        if (cartType == ShoppingCartType.Wishlist) return;
-        var cart = await _shoppingCartService.GetCurrentCart(_contextAccessor, ShoppingCartType.ShoppingCart,
-            ShoppingCartType.Auctions);
-        await _mediator.Send(new UseCartCurrencyCommand {
-            Customer = _contextAccessor.WorkContext.CurrentCustomer, Store = _contextAccessor.StoreContext.CurrentStore,
-            WorkingCurrency = _contextAccessor.WorkContext.WorkingCurrency, Cart = cart
-        });
     }
 
     /// <summary>
@@ -317,8 +295,6 @@ public class ActionCartController : BasePublicController
             return Json(new {
                 redirect = Url.RouteUrl("Product", new { SeName = product.GetSeName(_contextAccessor.WorkContext.WorkingLanguage.Id) })
             });
-
-        await UseCartCurrency(model.ShoppingCartTypeId);
 
         var addtoCartModel = await _mediator.Send(new GetAddToCart {
             Product = product,
@@ -481,8 +457,6 @@ public class ActionCartController : BasePublicController
                 message = addToCartWarnings.ToArray()
             });
 
-        await UseCartCurrency(model.ShoppingCartTypeId);
-
         var addtoCartModel = await _mediator.Send(new GetAddToCart {
             Product = product,
             Customer = _contextAccessor.WorkContext.CurrentCustomer,
@@ -638,7 +612,7 @@ public class ActionCartController : BasePublicController
         if (product.EnteredPrice)
             if (double.TryParse(model.CustomerEnteredPrice, out var customerEnteredPrice))
                 customerEnteredPriceConverted =
-                    await _currencyService.ConvertToPrimaryStoreCurrency(customerEnteredPrice, await SellerCurrency(product));
+                    await _currencyService.ConvertToPrimaryStoreCurrency(customerEnteredPrice, _contextAccessor.WorkContext.WorkingCurrency);
 
         #endregion
 

@@ -419,6 +419,7 @@ public class WorkContextSetter : IWorkContextSetter
             customer.GetUserFieldFromEntity<string>(SystemCustomerFieldNames.CurrencyId, store.Id);
 
         var customerCurrency = (allStoreCurrencies.FirstOrDefault(currency => currency.Id == customerCurrencyId) ??
+                                LocalCurrency(allStoreCurrencies) ??
                                 (!string.IsNullOrEmpty(store.DefaultCurrencyId)
                                     ? allStoreCurrencies.FirstOrDefault(currency =>
                                         currency.Id == store.DefaultCurrencyId)
@@ -428,6 +429,26 @@ public class WorkContextSetter : IWorkContextSetter
 
 
         return customerCurrency ?? throw new Exception("No currency could be loaded");
+    }
+
+    /// <summary>
+    ///     A visitor who has not picked a currency sees prices in the currency of the country they browse from, when
+    ///     the store sells in it
+    /// </summary>
+    private Currency? LocalCurrency(IList<Currency> storeCurrencies)
+    {
+        var country = _httpContextAccessor.HttpContext?.Request.Headers[Countries.BuyerCountryService.CloudflareCountryHeader]
+            .ToString();
+        if (!Countries.BuyerCountryService.IsCountryCode(country)) return null;
+        try
+        {
+            var code = new System.Globalization.RegionInfo(country!).ISOCurrencySymbol;
+            return storeCurrencies.FirstOrDefault(c => c.CurrencyCode.Equals(code, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
     }
 
     protected async Task<TaxDisplayType> TaxDisplayType(Customer customer, Store store)

@@ -362,15 +362,14 @@ public class ProductController : BasePublicController
     //handle product attribute selection event. this way we return new price, overridden gtin/sku/mpn
     //currently we use this method on the product details pages
     [HttpPost]
-    public virtual async Task<ActionResult<ProductDetailsModel>> ProductDetails_AttributeChange(ProductModel model,
-        [FromServices] IProductCurrencyService productCurrencyService)
+    public virtual async Task<ActionResult<ProductDetailsModel>> ProductDetails_AttributeChange(ProductModel model)
     {
         var product = await _mediator.Send(new GetStorefrontProduct { ProductId = model.ProductId });
         if (product == null)
             return new JsonResult("");
 
         var modelProduct = await _mediator.Send(new GetProductDetailsAttributeChange {
-            Currency = await productCurrencyService.GetProductCurrency(product),
+            Currency = _contextAccessor.WorkContext.WorkingCurrency,
             Customer = _contextAccessor.WorkContext.CurrentCustomer,
             Store = _contextAccessor.StoreContext.CurrentStore,
             Model = model,

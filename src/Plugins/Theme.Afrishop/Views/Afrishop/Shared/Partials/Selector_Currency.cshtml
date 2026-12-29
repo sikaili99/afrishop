@@ -1,0 +1,45 @@
+@using System.Globalization
+@using Grand.Business.Core.Interfaces.Common.Directory
+@using Grand.Domain.Directory
+@inject ICurrencyService currencyService
+@inject IContextAccessor contextAccessor
+@{
+    var currencies = await currencyService.GetAllCurrencies(storeId: contextAccessor.StoreContext.CurrentStore.Id);
+    var working = contextAccessor.WorkContext.WorkingCurrency;
+    var returnUrl = Context.Request.GetEncodedPathAndQuery();
+
+    string Symbol(Currency currency)
+    {
+        var formatted = new string((currency.CustomFormatting ?? "").Where(c => !"#0,. ".Contains(c)).ToArray());
+        if (formatted.Length > 0) return formatted;
+        if (string.IsNullOrEmpty(currency.DisplayLocale)) return currency.CurrencyCode;
+        try
+        {
+            return new RegionInfo(currency.DisplayLocale).CurrencySymbol;
+        }
+        catch (ArgumentException)
+        {
+            return currency.CurrencyCode;
+        }
+    }
+}
+@if (currencies.Count > 1)
+{
+    <li class="nav-item dropdown afs-currency">
+        <button type="button" class="afs-currency__toggle dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"
+                aria-label="@AfrishopText.Get(Loc, "Theme.Afrishop.Nav.Currency")">@working.CurrencyCode</button>
+        <ul class="dropdown-menu dropdown-menu-end afs-currency__menu">
+            @foreach (var currency in currencies)
+            {
+                var active = currency.Id == working.Id;
+                <li>
+                    <a class="dropdown-item afs-currency__item @(active ? "active" : "")" rel="nofollow" aria-current="@(active ? "true" : null)"
+                       href="@Url.RouteUrl("ChangeCurrency", new { currencyCode = currency.CurrencyCode, returnUrl })">
+                        <span class="afs-currency__symbol" v-pre>@Symbol(currency)</span>
+                        <span class="afs-currency__code">@currency.CurrencyCode</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </li>
+}

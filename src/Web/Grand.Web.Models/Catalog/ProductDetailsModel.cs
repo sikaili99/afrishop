@@ -183,11 +183,6 @@ public class ProductDetailsModel : BaseEntityModel
         public double? LowestPrice30DaysValue { get; set; }
 
         public double PriceValue { get; set; }
-
-        /// <summary>
-        ///     The price in the visitor's own currency, when it differs from the seller's
-        /// </summary>
-        public string? ApproxPrice { get; set; }
         public bool EnteredPrice { get; set; }
         public bool CallForPrice { get; set; }
         public string? ProductId { get; set; }

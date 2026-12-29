@@ -37,7 +37,7 @@
         }
         else
         {
-            <span class="afs-avatar afs-avatar--initial afs-avatar--lg" aria-hidden="true">@initial</span>
+            <span class="afs-avatar afs-avatar--initial afs-avatar--lg" aria-hidden="true" v-pre>@initial</span>
         }
         <div class="afs-store-head__intro">
             <h1 class="afs-store-head__name" v-pre>@Model.Name</h1>
@@ -154,7 +154,7 @@
                 </template>
             </div>
             <div class="afs-store-foot">
-                <p class="afs-store-foot__count">@countParts[0]{{catalog.Model.PagingFilteringContext.TotalItems}}@(countParts.Length > 1 ? countParts[1] : "")</p>
+                <p class="afs-store-foot__count"><span v-pre>@countParts[0]</span>{{catalog.Model.PagingFilteringContext.TotalItems}}<span v-pre>@(countParts.Length > 1 ? countParts[1] : "")</span></p>
                 <partial name="Partials/Pagination"/>
             </div>
         </template>

@@ -1,4 +1,4 @@
-using Grand.Business.Core.Extensions;
+﻿using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Catalog.Discounts;
 using Grand.Business.Core.Interfaces.Catalog.Prices;
 using Grand.Business.Core.Interfaces.Catalog.Products;
@@ -28,8 +28,10 @@ public class PricingService : IPricingService
         ICurrencyService currencyService,
         IDiscountHandlerService discountApplicationService,
         ShoppingCartSettings shoppingCartSettings,
-        CatalogSettings catalogSettings)
+        CatalogSettings catalogSettings,
+        IProductCurrencyService? productCurrencyService = null)
     {
+        _productCurrencyService = productCurrencyService;
         _productService = productService;
         _mediator = mediator;
         _currencyService = currencyService;
@@ -52,11 +54,26 @@ public class PricingService : IPricingService
 
     #endregion
 
+    /// <summary>
+    ///     The seller's own price converted at today's rate. The primary-currency price is worked out when the product
+    ///     is saved, so converting from it would carry the rate of that day.
+    /// </summary>
+    private async Task<double?> SellerPriceIn(Product product, Currency currency)
+    {
+        if (_productCurrencyService == null || product.ProductPrices.Count == 0) return null;
+        var seller = await _productCurrencyService.GetProductCurrency(product);
+        if (product.ProductPrices.FirstOrDefault(x => x.CurrencyCode == seller.CurrencyCode) is not { } sellerPrice)
+            return null;
+        return await _currencyService.ConvertCurrency(sellerPrice.Price, seller, currency);
+    }
+
+
     #region Fields
 
     private readonly IProductService _productService;
     private readonly IMediator _mediator;
     private readonly ICurrencyService _currencyService;
+    private readonly IProductCurrencyService? _productCurrencyService;
     private readonly IDiscountHandlerService _discountApplicationService;
     private readonly ShoppingCartSettings _shoppingCartSettings;
     private readonly CatalogSettings _catalogSettings;
@@ -131,6 +148,7 @@ public class PricingService : IPricingService
             //initial price
             var price =
                 product.ProductPrices.FirstOrDefault(x => x.CurrencyCode == currency.CurrencyCode)?.Price ??
+                await SellerPriceIn(product, currency) ??
                 await _currencyService.ConvertFromPrimaryStoreCurrency(product.Price, currency);
 
             //tier prices

@@ -278,9 +278,6 @@ public class ShoppingCartController : BasePublicController
             return RedirectToRoute("HomePage");
 
         var cart = await _shoppingCartService.GetCurrentCart(_contextAccessor, PrepareCartTypes());
-        if (await UseCartCurrency(cart) != null)
-            return RedirectToRoute("ShoppingCart", new { checkoutAttributes });
-
         var model = await _mediator.Send(ShoppingCartRequest(cart, validateCheckoutAttributes: checkoutAttributes));
         return View(model);
     }
@@ -388,7 +385,7 @@ public class ShoppingCartController : BasePublicController
                 ensureOnlyActiveCheckoutAttributes: true);
 
         var cart = await _shoppingCartService.GetCurrentCart(_contextAccessor, PrepareCartTypes());
-        var currency = await UseCartCurrency(cart) ?? _contextAccessor.WorkContext.WorkingCurrency;
+        var currency = _contextAccessor.WorkContext.WorkingCurrency;
 
         var miniShoppingCartmodel = await _mediator.Send(new GetMiniShoppingCart {
             Customer = _contextAccessor.WorkContext.CurrentCustomer,
@@ -662,10 +659,4 @@ public class ShoppingCartController : BasePublicController
     }
 
     #endregion
-
-    private Task<Domain.Directory.Currency?> UseCartCurrency(IList<ShoppingCartItem> cart) =>
-        _mediator.Send(new UseCartCurrencyCommand {
-            Customer = _contextAccessor.WorkContext.CurrentCustomer, Store = _contextAccessor.StoreContext.CurrentStore,
-            WorkingCurrency = _contextAccessor.WorkContext.WorkingCurrency, Cart = cart
-        });
 }

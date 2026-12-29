@@ -90,11 +90,6 @@ public class ProductOverviewModel : BaseEntityModel
         public string? Price { get; set; }
         public bool CallForPrice { get; set; }
         public double PriceValue { get; set; }
-
-        /// <summary>
-        ///     The price in the visitor's own currency, when it differs from the seller's
-        /// </summary>
-        public string? ApproxPrice { get; set; }
         public bool PriceIncludesTax { get; set; }
         public string? StartPrice { get; set; }
         public double StartPriceValue { get; set; }

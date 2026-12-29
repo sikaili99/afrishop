@@ -353,7 +353,7 @@ public partial class InstallationService
             PrimaryStoreCurrencyId = _currencyRepository.Table.Single(c => c.CurrencyCode == "USD").Id,
             PrimaryExchangeRateCurrencyId = _currencyRepository.Table.Single(c => c.CurrencyCode == "USD").Id,
             ActiveExchangeRateProviderSystemName = "CurrencyExchange.MoneyConverter",
-            AutoUpdateEnabled = false
+            AutoUpdateEnabled = true
         });
 
         await _settingRepository.SaveSetting(new MeasureSettings {

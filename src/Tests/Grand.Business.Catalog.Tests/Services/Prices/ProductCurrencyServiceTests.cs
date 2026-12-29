@@ -1,4 +1,4 @@
-using Grand.Business.Catalog.Services.Prices;
+﻿using Grand.Business.Catalog.Services.Prices;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Common.Directory;
 using Grand.Business.Core.Interfaces.Customers;
@@ -39,9 +39,6 @@ public class ProductCurrencyServiceTests
         _productService.Setup(x => x.GetProductById(id, It.IsAny<bool>()))
             .ReturnsAsync(new Product { Id = id, CurrencyCode = currencyCode, VendorId = vendorId });
 
-    private static ShoppingCartItem Item(string productId, ShoppingCartType type = ShoppingCartType.ShoppingCart) =>
-        new() { ProductId = productId, ShoppingCartTypeId = type };
-
     [TestMethod]
     public async Task GetProductCurrency_OwnCurrencyFirst_ThenTheVendors_ThenThePrimary()
     {
@@ -50,32 +47,4 @@ public class ProductCurrencyServiceTests
         Assert.AreEqual(_usd, await _service.GetProductCurrency(new Product { CurrencyCode = "EUR" }));
     }
 
-    [TestMethod]
-    public async Task GetCartCurrency_OneCurrency_IsTheCartsCurrency()
-    {
-        GivenProduct("a", "ZMW");
-        GivenProduct("b", vendorId: "lusaka");
-
-        Assert.AreEqual(_zmw, await _service.GetCartCurrency([Item("a"), Item("b")]));
-    }
-
-    [TestMethod]
-    public async Task GetCartCurrency_MixedCurrencies_IsNone()
-    {
-        GivenProduct("a", "ZMW");
-        GivenProduct("b", "USD");
-
-        Assert.IsNull(await _service.GetCartCurrency([Item("a"), Item("b")]));
-    }
-
-    [TestMethod]
-    public async Task GetCartCurrency_LeavesTheWishlistAndMissingProductsOut()
-    {
-        GivenProduct("a", "ZMW");
-        GivenProduct("b", "USD");
-
-        Assert.AreEqual(_zmw,
-            await _service.GetCartCurrency([Item("a"), Item("b", ShoppingCartType.Wishlist), Item("gone")]));
-        Assert.IsNull(await _service.GetCartCurrency([]));
-    }
 }

@@ -243,6 +243,62 @@ h1, h2, h3, h4,
     background: var(--afs-brand-ink);
 }
 
+.afs-currency {
+    display: flex;
+    align-items: center;
+}
+
+.afs-currency__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .35rem .8rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--afs-brand);
+    color: var(--afs-brand-ink);
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.afs-header--landing .afs-currency__toggle {
+    background: var(--afs-brand-ink);
+    color: var(--afs-brand);
+}
+
+.afs-currency__menu {
+    min-width: 11rem;
+    max-height: min(70vh, 34rem);
+    overflow-y: auto;
+    padding: .4rem;
+    border: 1px solid var(--afs-line);
+    border-radius: 14px;
+    background: var(--afs-surface);
+}
+
+.afs-currency__item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .55rem .75rem;
+    border-radius: 10px;
+    color: inherit;
+    font-size: .875rem;
+}
+
+.afs-currency__item.active,
+.afs-currency__item:active {
+    background: var(--afs-brand-soft);
+    color: inherit;
+}
+
+.afs-currency__symbol {
+    color: var(--afs-brand);
+    font-weight: 600;
+}
+
 .afs-drawer-theme {
     margin-bottom: 16px;
     padding-bottom: 12px;
@@ -622,17 +678,6 @@ h1, h2, h3, h4,
 
 .afs-btn.add-to-cart-button {
     font-size: 1.05rem;
-}
-
-.afs-approx-price {
-    margin-top: 4px;
-    color: var(--afs-muted-text);
-    font-size: .8rem;
-}
-
-.afs-approx-price--pd {
-    margin-top: 2px;
-    font-size: .9rem;
 }
 
 /* ---------- creator store ---------- */

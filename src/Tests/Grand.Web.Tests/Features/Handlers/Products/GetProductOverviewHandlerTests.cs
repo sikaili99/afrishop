@@ -1,4 +1,4 @@
-using Grand.Business.Core.Interfaces.Catalog.Brands;
+﻿using Grand.Business.Core.Interfaces.Catalog.Brands;
 using Grand.Business.Core.Interfaces.Catalog.Prices;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Catalog.Tax;
@@ -66,8 +66,6 @@ public class GetProductOverviewHandlerTests
         currencyServiceMock.Setup(x => x.ConvertFromPrimaryStoreCurrency(It.IsAny<double>(), It.IsAny<Currency>()))
             .ReturnsAsync((double amount, Currency _) => amount * 2);
         var priceFormatterMock = new Mock<IPriceFormatter>();
-        var productCurrencyServiceMock = new Mock<IProductCurrencyService>();
-        productCurrencyServiceMock.Setup(x => x.GetProductCurrency(It.IsAny<Product>())).ReturnsAsync(_currency);
         priceFormatterMock.Setup(x => x.FormatPrice(It.IsAny<double>(), It.IsAny<Currency>()))
             .Returns((double price, Currency currency) => $"{price:0.00} {currency.CurrencyCode}");
 
@@ -77,7 +75,7 @@ public class GetProductOverviewHandlerTests
             currencyServiceMock.Object, priceFormatterMock.Object, new Mock<IPictureService>().Object,
             new Mock<IDateTimeService>().Object, new Mock<IMediator>().Object, new Mock<LinkGenerator>().Object,
             new Mock<IHttpContextAccessor>().Object, new MediaSettings(), new CatalogSettings(),
-            _vendorServiceMock.Object, productCurrencyServiceMock.Object, new Mock<IBuyerCountryService>().Object);
+            _vendorServiceMock.Object);
     }
 
     private async Task<Web.Models.Catalog.ProductOverviewModel.ProductPriceModel> PriceOf(Product product)

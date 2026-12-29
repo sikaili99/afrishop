@@ -43,8 +43,6 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
     private readonly IProductService _productService;
     private readonly ITaxService _taxService;
     private readonly IVendorService _vendorService;
-    private readonly IProductCurrencyService _productCurrencyService;
-    private readonly IBuyerCountryService _buyerCountryService;
     private readonly IContextAccessor _contextAccessor;
 
     public GetProductOverviewHandler(
@@ -64,13 +62,9 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
         IHttpContextAccessor httpContextAccessor,
         MediaSettings mediaSettings,
         CatalogSettings catalogSettings,
-        IVendorService vendorService,
-        IProductCurrencyService productCurrencyService,
-        IBuyerCountryService buyerCountryService)
+        IVendorService vendorService)
     {
         _vendorService = vendorService;
-        _productCurrencyService = productCurrencyService;
-        _buyerCountryService = buyerCountryService;
         _httpContextAccessor = httpContextAccessor;
         _permissionService = permissionService;
         _contextAccessor = contextAccessor;
@@ -245,8 +239,7 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
     {
         #region Prepare product price
 
-        //the seller's currency, whatever the visitor's
-        var currency = await _productCurrencyService.GetProductCurrency(product);
+        var currency = _contextAccessor.WorkContext.WorkingCurrency;
 
         var priceModel = new ProductOverviewModel.ProductPriceModel {
             ForceRedirectionAfterAddingToCart = forceRedirectionAfterAddingToCart,
@@ -510,21 +503,9 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
                 break;
         }
 
-        priceModel.ApproxPrice = await ApproxLocalPrice(priceModel.Price, priceModel.PriceValue, currency);
         return priceModel;
 
         #endregion
-    }
-
-    /// <summary>
-    ///     The price in the visitor's own currency, shown as a hint when it differs from the seller's
-    /// </summary>
-    private async Task<string?> ApproxLocalPrice(string? shownPrice, double price, Currency sellerCurrency)
-    {
-        if (string.IsNullOrEmpty(shownPrice) || price <= 0) return null;
-        var local = await _buyerCountryService.GetLocalCurrency(_contextAccessor.WorkContext.CurrentCustomer);
-        if (local == null || local.Id == sellerCurrency.Id) return null;
-        return _priceFormatter.FormatPrice(await _currencyService.ConvertCurrency(price, sellerCurrency, local), local);
     }
 
     private async Task<IList<PictureModel>> PreparePictureModel(Product product, string? name, int pictureSize)

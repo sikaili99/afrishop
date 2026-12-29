@@ -23,7 +23,7 @@
                     }
                     else
                     {
-                        <span class="afs-avatar afs-avatar--initial afs-avatar--sm" aria-hidden="true">@((string.IsNullOrEmpty(store.Name) ? "?" : store.Name).Substring(0, 1).ToUpperInvariant())</span>
+                        <span class="afs-avatar afs-avatar--initial afs-avatar--sm" aria-hidden="true" v-pre>@((string.IsNullOrEmpty(store.Name) ? "?" : store.Name).Substring(0, 1).ToUpperInvariant())</span>
                     }
                     <span v-pre>@store.Name</span>
                 </a>
@@ -73,9 +73,10 @@
                 <li class="nav-item">
                     <button type="button" class="nav-link" data-bs-toggle="offcanvas" data-bs-target="#sidebar-right" aria-controls="sidebar-right">
                         <i class="b-icon bi @(registered ? "bi-person-circle" : "bi-globe2")" aria-hidden="true"></i>
-                        <span class="visually-hidden">@(registered ? Loc["Account.MyAccount"] : AfrishopText.Get(Loc, "Theme.Afrishop.Nav.Region"))</span>
+                        <span class="visually-hidden" v-pre>@(registered ? Loc["Account.MyAccount"] : AfrishopText.Get(Loc, "Theme.Afrishop.Nav.Region"))</span>
                     </button>
                 </li>
+                <partial name="Partials/Selector_Currency"/>
                 <partial name="Partials/ShoppingCartLinks"/>
             </ul>
             @if (!registered)
@@ -85,6 +86,10 @@
             @if (store == null)
             {
                 <partial name="Partials/StartSelling" model="@(landing ? "afs-btn afs-btn--light afs-header-cta" : "afs-btn afs-btn--brand afs-header-cta")"/>
+            }
+            else if (!registered)
+            {
+                <a class="afs-btn afs-btn--brand afs-header-cta" href="@Url.RouteUrl("Register", new { returnUrl = Context.Request.GetEncodedPathAndQuery() })">@AfrishopText.Get(Loc, "Theme.Afrishop.Nav.Register")</a>
             }
         </div>
     </nav>

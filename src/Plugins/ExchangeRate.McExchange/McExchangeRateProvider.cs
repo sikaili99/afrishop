@@ -1,5 +1,4 @@
 ﻿using Grand.Business.Core.Interfaces.Common.Providers;
-using Grand.SharedKernel;
 
 namespace ExchangeRate.McExchange;
 
@@ -58,7 +57,6 @@ public class McExchangeRateProvider : IExchangeRateProvider
         if (_providers.TryGetValue(exchangeRateCurrencyCode, out var provider))
             return provider.GetCurrencyLiveRates(cancellationToken);
 
-        throw new GrandException(
-            "You can use ECB (European central bank) exchange rate provider only when the primary exchange rate currency is set to EURO");
+        return new CurrencyApiExchange(_httpClientFactory, exchangeRateCurrencyCode).GetCurrencyLiveRates(cancellationToken);
     }
 }

@@ -72,12 +72,8 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
     private readonly ITaxService _taxService;
     private readonly IRequestTranslationService _translationService;
     private readonly IVendorService _vendorService;
-    private readonly IProductCurrencyService _productCurrencyService;
-    private readonly IBuyerCountryService _buyerCountryService;
 
-    //the product's own currency for the page being prepared: the price is shown as the seller set it
-    private Currency? _sellerCurrency;
-    private Currency SellerCurrency => _sellerCurrency ?? _contextAccessor.WorkContext.WorkingCurrency;
+    private Currency WorkingCurrency => _contextAccessor.WorkContext.WorkingCurrency;
     private readonly VendorSettings _vendorSettings;
     private readonly IWarehouseService _warehouseService;
     private readonly IContextAccessor _contextAccessor;
@@ -116,12 +112,8 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
         VendorSettings vendorSettings,
         CaptchaSettings captchaSettings,
         ShoppingCartSettings shoppingCartSettings,
-        AccessControlConfig accessControlConfig,
-        IProductCurrencyService productCurrencyService,
-        IBuyerCountryService buyerCountryService)
+        AccessControlConfig accessControlConfig)
     {
-        _productCurrencyService = productCurrencyService;
-        _buyerCountryService = buyerCountryService;
         _permissionService = permissionService;
         _contextAccessor = contextAccessor;
         _translationService = translationService;
@@ -160,18 +152,8 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
     public async Task<ProductDetailsModel> Handle(GetProductDetailsPage request,
         CancellationToken cancellationToken)
     {
-        _sellerCurrency = await _productCurrencyService.GetProductCurrency(request.Product);
-
-        var model = await PrepareProductDetailsModel(request.Store, request.Product, request.UpdateCartItem,
+        return await PrepareProductDetailsModel(request.Store, request.Product, request.UpdateCartItem,
             request.IsAssociatedProduct);
-
-        if (model.ProductPrice is { PriceValue: > 0 } price && !string.IsNullOrEmpty(price.Price) &&
-            await _buyerCountryService.GetLocalCurrency(_contextAccessor.WorkContext.CurrentCustomer) is { } local &&
-            local.Id != SellerCurrency.Id)
-            price.ApproxPrice = _priceFormatter.FormatPrice(
-                await _currencyService.ConvertCurrency(price.PriceValue, SellerCurrency, local), local);
-
-        return model;
     }
 
     private async Task<ProductDetailsModel> PrepareProductDetailsModel(Domain.Stores.Store store, Product product,
@@ -308,7 +290,7 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                 Product = product,
                 Store = _contextAccessor.StoreContext.CurrentStore,
                 Customer = _contextAccessor.WorkContext.CurrentCustomer,
-                Currency = SellerCurrency
+                Currency = WorkingCurrency
             });
 
         #endregion
@@ -376,9 +358,9 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
         if (product.ProductTypeId == ProductType.Auction)
         {
             model.StartPrice = await _currencyService.ConvertFromPrimaryStoreCurrency(product.StartPrice,
-                SellerCurrency);
+                WorkingCurrency);
             model.HighestBidValue = await _currencyService.ConvertFromPrimaryStoreCurrency(product.HighestBid,
-                SellerCurrency);
+                WorkingCurrency);
         }
 
         model.AddToCart.IsAuction = product.ProductTypeId == ProductType.Auction;
@@ -503,7 +485,7 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                     (await _taxService.GetShippingPrice(model.AdditionalShippingCharge,
                         _contextAccessor.WorkContext.TaxDisplayType == TaxDisplayType.IncludingTax,
                         _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore))
-                    .shippingPrice, SellerCurrency), SellerCurrency);
+                    .shippingPrice, WorkingCurrency), WorkingCurrency);
 
         //ask question us on the product
         if (model.AskQuestionOnProduct)
@@ -734,28 +716,28 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                     var finalPriceWithoutDiscount = (await _taxService.GetProductPrice(product,
                         (await _pricingService.GetFinalPrice(product, _contextAccessor.WorkContext.CurrentCustomer,
                             _contextAccessor.StoreContext.CurrentStore,
-                            SellerCurrency, includeDiscounts: false)).finalPrice,
+                            WorkingCurrency, includeDiscounts: false)).finalPrice,
                                 _contextAccessor.WorkContext.TaxDisplayType == TaxDisplayType.IncludingTax,
                                 _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore)).productprice;
 
                     var appliedPrice = await _pricingService.GetFinalPrice(product,
                         _contextAccessor.WorkContext.CurrentCustomer,
                         _contextAccessor.StoreContext.CurrentStore,
-                            SellerCurrency, includeDiscounts: true);
+                            WorkingCurrency, includeDiscounts: true);
                     var finalPriceWithDiscount =
                         (await _taxService.GetProductPrice(product, appliedPrice.finalPrice,
                             _contextAccessor.WorkContext.TaxDisplayType == TaxDisplayType.IncludingTax,
                             _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore)).productprice;
                     var oldPrice =
                         await _currencyService.ConvertFromPrimaryStoreCurrency(oldPriceBase,
-                            SellerCurrency);
+                            WorkingCurrency);
 
                     if (finalPriceWithoutDiscount != oldPrice && oldPrice > 0)
                         model.OldPrice = _priceFormatter.FormatPrice(oldPrice,
-                            SellerCurrency);
+                            WorkingCurrency);
 
                     model.Price = _priceFormatter.FormatPrice(finalPriceWithoutDiscount,
-                        SellerCurrency);
+                        WorkingCurrency);
                     if (appliedPrice.appliedDiscounts.Any())
                         model.AppliedDiscounts = appliedPrice.appliedDiscounts;
                     if (appliedPrice.preferredTierPrice != null)
@@ -765,14 +747,14 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                     {
                         var catalogPrice =
                             await _currencyService.ConvertFromPrimaryStoreCurrency(product.CatalogPrice,
-                                SellerCurrency);
+                                WorkingCurrency);
                         model.CatalogPrice = _priceFormatter.FormatPrice(catalogPrice,
-                            SellerCurrency);
+                            WorkingCurrency);
                     }
 
                     if (finalPriceWithoutDiscount != finalPriceWithDiscount)
                         model.PriceWithDiscount = _priceFormatter.FormatPrice(finalPriceWithDiscount,
-                            SellerCurrency);
+                            WorkingCurrency);
 
                     //a shown price reduction goes with the lowest price of the last 30 days, taxed and converted as
                     //the old price is; without an old price the shown reduction is the discount on the current price
@@ -782,7 +764,7 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                             reducedByDiscount: model.OldPrice == null);
                         var lowestPrice = lowestPrices.TryGetValue(product.Id, out var lowestBasePrice)
                             ? await product.GetLowestPrice30Days(lowestBasePrice,
-                                SellerCurrency,
+                                WorkingCurrency,
                                 _contextAccessor.WorkContext.TaxDisplayType == TaxDisplayType.IncludingTax,
                                 _contextAccessor.WorkContext.CurrentCustomer,
                                 _contextAccessor.StoreContext.CurrentStore, _taxService, _currencyService)
@@ -790,7 +772,7 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                         if (lowestPrice.HasValue)
                         {
                             model.LowestPrice30Days = _priceFormatter.FormatPrice(lowestPrice.Value,
-                                SellerCurrency);
+                                WorkingCurrency);
                             model.LowestPrice30DaysValue = lowestPrice;
                         }
                     }
@@ -799,20 +781,20 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
 
                     if (product.BasepriceEnabled)
                         model.BasePricePAngV = await _mediator.Send(new GetFormatBasePrice {
-                            Currency = SellerCurrency,
+                            Currency = WorkingCurrency,
                             Product = product,
                             ProductPrice = finalPriceWithDiscount
                         });
 
                     //currency code
-                    model.CurrencyCode = SellerCurrency.CurrencyCode;
+                    model.CurrencyCode = WorkingCurrency.CurrencyCode;
 
                     //reservation
                     if (product.ProductTypeId == ProductType.Reservation)
                     {
                         model.IsReservation = true;
                         var priceStr = _priceFormatter.FormatPrice(finalPriceWithDiscount,
-                            SellerCurrency);
+                            WorkingCurrency);
                         model.ReservationPrice =
                             string.Format(_translationService.GetResource(product.ResourceReservationProductPeriod()),
                                 priceStr, product.Interval);
@@ -823,16 +805,16 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                     model.IsAuction = true;
                     var highestBid =
                         await _currencyService.ConvertFromPrimaryStoreCurrency(product.HighestBid,
-                            SellerCurrency);
+                            WorkingCurrency);
                     model.HighestBid = _priceFormatter.FormatPrice(highestBid,
-                        SellerCurrency);
+                        WorkingCurrency);
                     model.HighestBidValue = highestBid;
                     model.DisableBuyButton = product.DisableBuyButton || product.IsBuyNowOutbid();
                     var startPrice =
                         await _currencyService.ConvertFromPrimaryStoreCurrency(product.StartPrice,
-                            SellerCurrency);
+                            WorkingCurrency);
                     model.StartPrice = _priceFormatter.FormatPrice(startPrice,
-                        SellerCurrency);
+                        WorkingCurrency);
                     model.StartPriceValue = startPrice;
                 }
             }
@@ -907,18 +889,18 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
         if (!model.EnteredPrice) return model;
         var minimumCustomerEnteredPrice =
             await _currencyService.ConvertFromPrimaryStoreCurrency(product.MinEnteredPrice,
-                SellerCurrency);
+                WorkingCurrency);
         var maximumCustomerEnteredPrice =
             await _currencyService.ConvertFromPrimaryStoreCurrency(product.MaxEnteredPrice,
-                SellerCurrency);
+                WorkingCurrency);
 
         model.CustomerEnteredPrice = updatecartitem is { EnteredPrice: not null }
             ? updatecartitem.EnteredPrice.Value
             : minimumCustomerEnteredPrice;
         model.CustomerEnteredPriceRange = string.Format(
             _translationService.GetResource("Products.EnterProductPrice.Range"),
-            _priceFormatter.FormatPrice(minimumCustomerEnteredPrice, SellerCurrency),
-            _priceFormatter.FormatPrice(maximumCustomerEnteredPrice, SellerCurrency));
+            _priceFormatter.FormatPrice(minimumCustomerEnteredPrice, WorkingCurrency),
+            _priceFormatter.FormatPrice(maximumCustomerEnteredPrice, WorkingCurrency));
 
         return model;
     }
@@ -1028,7 +1010,7 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                         var attributeValuePriceAdjustment =
                             await _pricingService.GetProductAttributeValuePriceAdjustment(attributeValue,
                                 _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore,
-                                SellerCurrency);
+                                WorkingCurrency);
                         var productprice =
                             await _taxService.GetProductPrice(product, attributeValuePriceAdjustment,
                                 _contextAccessor.WorkContext.TaxDisplayType == TaxDisplayType.IncludingTax,
@@ -1038,12 +1020,12 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                             case > 0:
                                 valueModel.PriceAdjustment =
                                     "+" + _priceFormatter.FormatPrice(productprice.productprice,
-                                        SellerCurrency);
+                                        WorkingCurrency);
                                 break;
                             case < 0:
                                 valueModel.PriceAdjustment =
                                     "-" + _priceFormatter.FormatPrice(-productprice.productprice,
-                                        SellerCurrency);
+                                        WorkingCurrency);
                                 break;
                         }
 
@@ -1166,7 +1148,7 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
         var model = new List<ProductDetailsModel.TierPriceModel>();
         foreach (var tierPrice in product.TierPrices.OrderBy(x => x.Quantity)
                      .FilterByStore(_contextAccessor.StoreContext.CurrentStore.Id)
-                     .FilterByCurrency(SellerCurrency.CurrencyCode)
+                     .FilterByCurrency(WorkingCurrency.CurrencyCode)
                      .FilterForCustomer(_contextAccessor.WorkContext.CurrentCustomer)
                      .FilterByDate()
                      .RemoveDuplicatedQuantities())
@@ -1174,13 +1156,13 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
             var tier = new ProductDetailsModel.TierPriceModel();
             var priceBase = await _taxService.GetProductPrice(product, (await _pricingService.GetFinalPrice(product,
                 _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore,
-                    SellerCurrency,
+                    WorkingCurrency,
                 0, _catalogSettings.DisplayTierPricesWithDiscounts, tierPrice.Quantity)).finalPrice,
                     _contextAccessor.WorkContext.TaxDisplayType == TaxDisplayType.IncludingTax,
                     _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore);
             tier.Quantity = tierPrice.Quantity;
             tier.Price = _priceFormatter.FormatPrice(priceBase.productprice,
-                SellerCurrency);
+                WorkingCurrency);
             model.Add(tier);
         }
 
@@ -1250,11 +1232,11 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
                 var productprice = await _taxService.GetProductPrice(p1,
                     (await _pricingService.GetFinalPrice(p1,
                         _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore,
-                        SellerCurrency, includeDiscounts: true)).finalPrice,
+                        WorkingCurrency, includeDiscounts: true)).finalPrice,
                             _contextAccessor.WorkContext.TaxDisplayType == TaxDisplayType.IncludingTax,
                             _contextAccessor.WorkContext.CurrentCustomer, _contextAccessor.StoreContext.CurrentStore);
                 bundleProduct.Price = _priceFormatter.FormatPrice(productprice.productprice,
-                    SellerCurrency);
+                    WorkingCurrency);
                 bundleProduct.PriceValue = productprice.productprice;
             }
 

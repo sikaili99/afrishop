@@ -1,4 +1,4 @@
-using Grand.Domain.Orders;
+﻿using Grand.Domain.Orders;
 using Grand.Business.Core.Interfaces.Catalog.Prices;
 using Grand.Business.Core.Interfaces.Catalog.Products;
 using Grand.Business.Core.Interfaces.Common.Directory;
@@ -36,22 +36,6 @@ public class ProductCurrencyService : IProductCurrencyService
 
         return await _currencyService.GetPrimaryStoreCurrency()
                ?? throw new InvalidOperationException("The store has no primary currency");
-    }
-
-    public async Task<Currency?> GetCartCurrency(IEnumerable<ShoppingCartItem> cart)
-    {
-        ArgumentNullException.ThrowIfNull(cart);
-
-        Currency? found = null;
-        foreach (var item in cart.Where(x => x.ShoppingCartTypeId is ShoppingCartType.ShoppingCart or ShoppingCartType.Auctions))
-        {
-            if (await _productService.GetProductById(item.ProductId) is not { } product) continue;
-            var currency = await GetProductCurrency(product);
-            if (found != null && found.Id != currency.Id) return null;
-            found = currency;
-        }
-
-        return found;
     }
 
     public async Task SetSellerPrice(Product product, double price)

@@ -148,10 +148,6 @@
                                 <div class="col-lg-12 px-0">
                                     @{
                                         <partial name="Partials/Prices" model="Model.ProductPrice"/>
-                                        @if (!string.IsNullOrEmpty(Model.ProductPrice.ApproxPrice))
-                                        {
-                                            <div class="afs-approx-price afs-approx-price--pd" v-pre>&asymp; @Model.ProductPrice.ApproxPrice</div>
-                                        }
                                     }
                                 </div>
                             </div>

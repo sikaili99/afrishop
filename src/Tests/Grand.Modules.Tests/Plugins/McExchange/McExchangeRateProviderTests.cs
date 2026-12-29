@@ -1,4 +1,4 @@
-using ExchangeRate.McExchange;
+﻿using ExchangeRate.McExchange;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using System.Net;
@@ -79,6 +79,50 @@ public class McExchangeRateProviderTests
         Assert.AreEqual("USD", rates[0].CurrencyCode);
         Assert.AreEqual(0.25, rates[0].Rate);
         Assert.AreEqual(new DateTime(2026, 10, 16), rates[0].UpdatedOn);
+    }
+
+    private const string UsdJson = """{"date":"2026-12-29","usd":{"zmw":22.85,"ngn":1393.86,"usd":1,"bad":"x"}}""";
+
+    [TestMethod]
+    public async Task GetCurrencyLiveRates_OtherBase_ReadsDailyRatesForEveryCurrency()
+    {
+        Uri? requested = null;
+        var handler = new StubHandler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            { Content = new StringContent(UsdJson) }), r => requested = r.RequestUri);
+
+        var rates = await Provider(handler).GetCurrencyLiveRates("USD");
+
+        Assert.HasCount(3, rates);
+        Assert.AreEqual("ZMW", rates[0].CurrencyCode);
+        Assert.AreEqual(22.85, rates[0].Rate);
+        Assert.AreEqual(new DateTime(2026, 12, 29), rates[0].UpdatedOn);
+        Assert.AreEqual("NGN", rates[1].CurrencyCode);
+        Assert.IsNotNull(requested);
+        Assert.AreEqual(Uri.UriSchemeHttps, requested.Scheme);
+        StringAssert.EndsWith(requested.AbsolutePath, "/usd.json");
+    }
+
+    [TestMethod]
+    public async Task GetCurrencyLiveRates_OtherBase_MainFeedDown_UsesTheMirror()
+    {
+        var hosts = new List<string>();
+        var handler = new StubHandler(_ => Task.FromResult(hosts.Count == 1
+            ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+            : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(UsdJson) }),
+            r => hosts.Add(r.RequestUri!.Host));
+
+        var rates = await Provider(handler).GetCurrencyLiveRates("USD");
+
+        Assert.HasCount(3, rates);
+        Assert.HasCount(2, hosts);
+        Assert.AreNotEqual(hosts[0], hosts[1]);
+    }
+
+    [TestMethod]
+    public async Task GetCurrencyLiveRates_OtherBase_NoRatesForTheBase_Throws()
+    {
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            Provider(Answer("""{"date":"2026-12-29","eur":{"usd":1.07}}""")).GetCurrencyLiveRates("USD"));
     }
 
     [TestMethod]

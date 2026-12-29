@@ -334,6 +334,43 @@ public class PriceServiceTests
     }
 
     [TestMethod]
+    public async Task GetFinalPrice_OtherCurrencyThanTheSellers_ConvertsTheSellersPriceAtTodaysRate()
+    {
+        //saved when the kwacha stood at 25 to the dollar; it now stands at 22.85
+        var kwacha = new Currency { Id = "zmw", CurrencyCode = "ZMW", Rate = 22.85 };
+        var dollar = new Currency { Id = "usd", CurrencyCode = "USD", Rate = 1, RoundingTypeId = RoundingType.Rounding001 };
+        var product = new Product { Id = "cards", Price = 1, Published = true, CurrencyCode = "ZMW" };
+        product.ProductPrices.Add(new ProductPrice { CurrencyCode = "ZMW", Price = 25 });
+        var currencyService = new Mock<ICurrencyService>();
+        currencyService.Setup(x => x.ConvertCurrency(25, kwacha, dollar)).ReturnsAsync(25 / 22.85);
+        var productCurrencyService = new Mock<IProductCurrencyService>();
+        productCurrencyService.Setup(x => x.GetProductCurrency(product)).ReturnsAsync(kwacha);
+        var pricingService = new PricingService(_productService, _eventPublisher, currencyService.Object,
+            tempDiscountApplicationService.Object, _shoppingCartSettings, _catalogSettings, productCurrencyService.Object);
+
+        var (finalPrice, _, _, _) = await pricingService.GetFinalPrice(product, new Customer(), _store, dollar, 0, false);
+
+        Assert.AreEqual(25 / 22.85, finalPrice, 0.001);
+        currencyService.Verify(x => x.ConvertFromPrimaryStoreCurrency(It.IsAny<double>(), It.IsAny<Currency>()), Times.Never);
+    }
+
+    [TestMethod]
+    public async Task GetFinalPrice_TheSellersCurrency_IsTheirExactPrice()
+    {
+        var kwacha = new Currency { Id = "zmw", CurrencyCode = "ZMW", Rate = 22.85 };
+        var product = new Product { Id = "cards", Price = 1, Published = true, CurrencyCode = "ZMW" };
+        product.ProductPrices.Add(new ProductPrice { CurrencyCode = "ZMW", Price = 25 });
+        var productCurrencyService = new Mock<IProductCurrencyService>();
+        productCurrencyService.Setup(x => x.GetProductCurrency(product)).ReturnsAsync(kwacha);
+        var pricingService = new PricingService(_productService, _eventPublisher, new Mock<ICurrencyService>().Object,
+            tempDiscountApplicationService.Object, _shoppingCartSettings, _catalogSettings, productCurrencyService.Object);
+
+        var (finalPrice, _, _, _) = await pricingService.GetFinalPrice(product, new Customer(), _store, kwacha, 0, false);
+
+        Assert.AreEqual(25, finalPrice);
+    }
+
+    [TestMethod]
     [DataRow(false, true, 6)]
     [DataRow(true, true, 6)]
     [DataRow(false, false, 8)]
