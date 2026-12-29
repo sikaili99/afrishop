@@ -1,0 +1,35 @@
+Afrishop
+Copyright (C) 2026 Afrishop contributors
+
+This program is a modified version of GrandNode 2
+(https://github.com/grandnode/grandnode2), copyright (C) GrandNode and its
+contributors, distributed under the GNU General Public License version 3.
+
+Afrishop has been modified from GrandNode 2 since December 2026. The full
+record of changes, with dates, is the Git history of this repository. The
+main changes are:
+
+- Creator products: a creator picks what they sell (a downloadable file, or a
+  link or message delivered after payment) and the seller form, checkout and
+  thank-you page follow from it.
+- Seller-currency pricing: products are priced and paid in the creator's
+  currency, with a local-currency estimate shown to buyers.
+- Buyer country: the payment methods offered depend on the country the buyer
+  pays from.
+- A shared payment-gateway layer (src/Web/Afrishop.Payments) and a Lenco
+  mobile money and card gateway (src/Plugins/Payments.Lenco).
+- A creator panel with a sales dashboard, built on GrandNode's vendor panel.
+- The Afrishop storefront theme (src/Plugins/Theme.Afrishop).
+
+Files that came from GrandNode keep their original copyright notices.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License version 3 as published by the Free
+Software Foundation. It is distributed WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+LICENSE file for details.
+
+Third-party components bundled by Afrishop:
+
+- Inter font, copyright (C) 2020 The Inter Project Authors, licensed under the SIL
+  Open Font License 1.1 (src/Plugins/Theme.Afrishop/Content/fonts/OFL-Inter.txt).
