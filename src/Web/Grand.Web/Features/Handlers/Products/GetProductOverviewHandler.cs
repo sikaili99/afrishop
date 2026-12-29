@@ -230,6 +230,7 @@ public class GetProductOverviewHandler : IRequestHandler<GetProductOverview, IEn
             model.CreatorKind = product.ShownKind();
         }
 
+        model.Event = product.ToEventModel(_dateTimeService);
         return model;
     }
 

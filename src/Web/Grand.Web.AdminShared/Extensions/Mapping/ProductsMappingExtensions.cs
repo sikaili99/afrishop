@@ -16,6 +16,7 @@ public static class ProductsMappingExtensions
         product.AvailableStartDateTime = entity.AvailableStartDateTimeUtc.ConvertToUserTime(dateTimeService);
         product.AvailableEndDateTime = entity.AvailableEndDateTimeUtc.ConvertToUserTime(dateTimeService);
         product.PreOrderDateTime = entity.PreOrderDateTimeUtc.ConvertToUserTime(dateTimeService);
+        product.EventStartsOn = entity.EventStartsOnUtc.ConvertToUserTime(dateTimeService);
         return product;
     }
 
@@ -33,6 +34,7 @@ public static class ProductsMappingExtensions
         product.AvailableStartDateTimeUtc = model.AvailableStartDateTime.ConvertToUtcTime(dateTimeService);
         product.AvailableEndDateTimeUtc = model.AvailableEndDateTime.ConvertToUtcTime(dateTimeService);
         product.PreOrderDateTimeUtc = model.PreOrderDateTime.ConvertToUtcTime(dateTimeService);
+        product.EventStartsOnUtc = model.EventStartsOn.ConvertToUtcTime(dateTimeService);
 
         return product;
     }
@@ -45,6 +47,7 @@ public static class ProductsMappingExtensions
         product.AvailableStartDateTimeUtc = model.AvailableStartDateTime.ConvertToUtcTime(dateTimeService);
         product.AvailableEndDateTimeUtc = model.AvailableEndDateTime.ConvertToUtcTime(dateTimeService);
         product.PreOrderDateTimeUtc = model.PreOrderDateTime.ConvertToUtcTime(dateTimeService);
+        product.EventStartsOnUtc = model.EventStartsOn.ConvertToUtcTime(dateTimeService);
         return product;
     }
 

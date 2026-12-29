@@ -983,3 +983,8 @@ body:has(.afs-creator-page) .afs-footer__pill {
     z-index: 20;
     box-shadow: var(--afs-shadow);
 }
+
+.afs-event{list-style:none;padding:0;margin:4px 0 16px;display:flex;flex-direction:column;gap:6px;font-weight:600}
+.afs-event li{display:flex;align-items:center;gap:8px}
+.afs-event i{color:var(--afs-brand)}
+.afs-badge--event{background:var(--afs-surface);color:var(--afs-ink);display:inline-flex;align-items:center;gap:4px}

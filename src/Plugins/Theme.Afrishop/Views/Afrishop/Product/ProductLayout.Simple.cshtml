@@ -101,6 +101,13 @@
                             <h1 class="generalTitle afs-pd__title" itemprop="name" v-pre>
                                 @Model.Name
                             </h1>
+                            @if (Model.Event is { } ev)
+                            {
+                                <ul class="afs-event" v-pre>
+                                    <li><i class="bi bi-calendar-event" aria-hidden="true"></i><time datetime="@ev.StartsOn.ToString("yyyy-MM-ddTHH:mm")">@ev.StartsOn.ToString("dddd d MMMM yyyy, HH:mm")</time></li>
+                                    <li><i class="bi @(ev.IsOnline ? "bi-camera-video" : "bi-geo-alt")" aria-hidden="true"></i>@(ev.IsOnline ? AfrishopText.Get(Loc, "Theme.Afrishop.Product.EventOnline") : ev.Venue)</li>
+                                </ul>
+                            }
                             @if (creator != null)
                             {
                                 <div class="afs-pd__byline">
@@ -220,6 +227,10 @@
                                             ? string.Format(AfrishopText.Get(Loc, "Theme.Afrishop.Product.DeliveryFee"), Model.AdditionalShippingChargeStr)
                                             : AfrishopText.Get(Loc, "Theme.Afrishop.Product.SentToYou");
                                         <li v-pre><i class="bi bi-truck" aria-hidden="true"></i>@delivery</li>
+                                    }
+                                    else if (Model.Event != null)
+                                    {
+                                        <li><i class="bi bi-ticket-perforated" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Product.TicketInstant")</li>
                                     }
                                     else if (Model.IsDownload)
                                     {

@@ -160,6 +160,7 @@ public class OrderDetailsModel : BaseEntityModel
         ///     What the creator gives the buyer, as HTML, once the order is paid
         /// </summary>
         public string? DeliveryContentHtml { get; set; }
+        public Catalog.ProductDetailsModel.ProductEventModel? Event { get; set; }
     }
 
     public class TaxRate : BaseModel

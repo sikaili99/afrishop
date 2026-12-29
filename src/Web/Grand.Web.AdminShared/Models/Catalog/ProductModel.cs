@@ -175,6 +175,16 @@ public class ProductModel : BaseEntityModel, ILocalizedModel<ProductLocalizedMod
     [GrandResourceDisplayName("Admin.Catalog.Products.Fields.DeliveryContent")]
     public string? DeliveryContent { get; set; }
 
+    [GrandResourceDisplayName("Vendor.Creator.Product.EventStartsOn")]
+    [UIHint("DateTimeNullable")]
+    public DateTime? EventStartsOn { get; set; }
+
+    [GrandResourceDisplayName("Vendor.Creator.Product.EventIsOnline")]
+    public bool EventIsOnline { get; set; }
+
+    [GrandResourceDisplayName("Vendor.Creator.Product.EventVenue")]
+    public string? EventVenue { get; set; }
+
     [GrandResourceDisplayName("Admin.Catalog.Products.Fields.IsRecurring")]
     public bool IsRecurring { get; set; }
 

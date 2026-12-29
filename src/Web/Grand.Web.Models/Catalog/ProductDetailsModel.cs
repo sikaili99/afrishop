@@ -44,6 +44,11 @@ public class ProductDetailsModel : BaseEntityModel
     ///     What a creator's product is; null for a product the store itself sells
     /// </summary>
     public CreatorKind? CreatorKind { get; set; }
+
+    /// <summary>
+    ///     When and where the event is, for a ticket
+    /// </summary>
+    public ProductEventModel? Event { get; set; }
     public bool IsDownload { get; set; }
     public bool HasSampleDownload { get; set; }
     public GiftVoucherModel GiftVoucher { get; set; } = new();
@@ -323,6 +328,16 @@ public class ProductDetailsModel : BaseEntityModel
         public int StockQuantity { get; set; }
         public int ReservedQuantity { get; set; }
         public bool Selected { get; set; }
+    }
+
+    /// <summary>
+    ///     An event a ticket is for, its start in the buyer's time
+    /// </summary>
+    public class ProductEventModel
+    {
+        public DateTime StartsOn { get; set; }
+        public bool IsOnline { get; set; }
+        public string? Venue { get; set; }
     }
 
     public class ProductSafetyModel : BaseModel

@@ -17,6 +17,20 @@ namespace Grand.Web.Extensions;
 public static class ProductExtensions
 {
     /// <summary>
+    ///     When and where a ticket's event is, in the buyer's time; null for any other product
+    /// </summary>
+    public static ProductDetailsModel.ProductEventModel? ToEventModel(this Product product,
+        IDateTimeService dateTimeService)
+    {
+        if (!product.CreatorKind.Profile().IsEvent || product.EventStartsOnUtc is not { } startsOn) return null;
+        return new ProductDetailsModel.ProductEventModel {
+            StartsOn = dateTimeService.ConvertToUserTime(startsOn, DateTimeKind.Utc),
+            IsOnline = product.EventIsOnline,
+            Venue = product.EventIsOnline ? null : product.EventVenue
+        };
+    }
+
+    /// <summary>
     ///     The product safety section of a product page: the manufacturer (named after the brand, published
     ///     or not - a brand kept off the storefront still makes the product - unless the brand gives another
     ///     name), the responsible person in the EU and the product's safety information. Null when none of

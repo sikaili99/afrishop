@@ -1,4 +1,4 @@
-using Grand.Domain.Catalog;
+﻿using Grand.Domain.Catalog;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Grand.Domain.Tests.Catalog;
@@ -21,6 +21,52 @@ public class CreatorKindExtensionsTests
     }
 
     [TestMethod]
+    public void ApplyCreatorKind_Ticket_SellsItsSeatsUntilTheEventStarts()
+    {
+        var startsOn = new DateTime(2027, 2, 14, 16, 0, 0, DateTimeKind.Utc);
+        var product = new Product {
+            CreatorKind = CreatorKind.Ticket,
+            EventStartsOnUtc = startsOn,
+            EventVenue = "Lusaka Playhouse",
+            BackorderModeId = BackorderMode.AllowQtyBelowZero
+        };
+
+        product.ApplyCreatorKind();
+
+        Assert.AreEqual(ManageInventoryMethod.ManageStock, product.ManageInventoryMethodId);
+        Assert.AreEqual(BackorderMode.NoBackorders, product.BackorderModeId);
+        Assert.AreEqual(startsOn, product.AvailableEndDateTimeUtc);
+        Assert.IsFalse(product.IsShipEnabled);
+        Assert.IsFalse(product.IsDownload);
+        Assert.AreEqual("Lusaka Playhouse", product.EventVenue);
+    }
+
+    [TestMethod]
+    public void ApplyCreatorKind_OnlineTicket_HasNoVenue()
+    {
+        var product = new Product { CreatorKind = CreatorKind.Ticket, EventIsOnline = true, EventVenue = "Old hall" };
+
+        product.ApplyCreatorKind();
+
+        Assert.IsNull(product.EventVenue);
+    }
+
+    [TestMethod]
+    public void ApplyCreatorKind_NotATicket_LeavesStockAndSaleDatesAlone()
+    {
+        var product = new Product {
+            CreatorKind = CreatorKind.File,
+            ManageInventoryMethodId = ManageInventoryMethod.DontManageStock,
+            EventStartsOnUtc = DateTime.UtcNow
+        };
+
+        product.ApplyCreatorKind();
+
+        Assert.AreEqual(ManageInventoryMethod.DontManageStock, product.ManageInventoryMethodId);
+        Assert.IsNull(product.AvailableEndDateTimeUtc);
+    }
+
+    [TestMethod]
     public void EveryKindHasAProfile()
     {
         foreach (var kind in Enum.GetValues<CreatorKind>())
@@ -30,7 +76,7 @@ public class CreatorKindExtensionsTests
     [TestMethod]
     public void OnlyKindsWithWhatTheyDeliverBuiltCanBePicked()
     {
-        CollectionAssert.AreEqual(new[] { CreatorKind.File, CreatorKind.Content, CreatorKind.Physical },
+        CollectionAssert.AreEqual(new[] { CreatorKind.File, CreatorKind.Content, CreatorKind.Physical, CreatorKind.Ticket },
             CreatorKindExtensions.Available.ToArray());
         Assert.IsFalse(CreatorKind.Course.IsAvailable());
         Assert.IsFalse(((CreatorKind)999).IsAvailable());

@@ -33,6 +33,10 @@
             {
                 <span class="afs-kind"><i class="bi @AfsKinds.Icon(kind)" aria-hidden="true"></i>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kind.{kind}")</span>
             }
+            @if (Model.Event is { } ev)
+            {
+                <span class="afs-badge afs-badge--event" v-pre><i class="bi bi-calendar-event" aria-hidden="true"></i>@ev.StartsOn.ToString("d MMM, HH:mm")</span>
+            }
             @if (badge != null)
             {
                 <span class="afs-badge afs-badge--@badgeClass">@badge</span>

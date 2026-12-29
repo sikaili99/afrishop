@@ -42,6 +42,7 @@ public class ProductOverviewModel : BaseEntityModel
     ///     What the creator sells with the product; null for the store's own products
     /// </summary>
     public CreatorKind? CreatorKind { get; set; }
+    public ProductDetailsModel.ProductEventModel? Event { get; set; }
 
     public bool IsFreeShipping { get; set; }
     public bool ShowSku { get; set; }

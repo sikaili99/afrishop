@@ -1,4 +1,4 @@
-using Grand.Domain.Courses;
+﻿using Grand.Domain.Courses;
 using Grand.Domain.Directory;
 using Grand.Domain.Discounts;
 using Grand.Domain.Vendors;
@@ -574,6 +574,21 @@ public class Product : BaseEntity, ITranslationEntity, ISlugEntity, IGroupLinkEn
     ///     Plain text, links included, shown to the buyer once the order is paid
     /// </summary>
     public string? DeliveryContent { get; set; }
+
+    /// <summary>
+    ///     An event ticket: when the event starts. Tickets stop selling then
+    /// </summary>
+    public DateTime? EventStartsOnUtc { get; set; }
+
+    /// <summary>
+    ///     An event ticket: held online, the link given to buyers in the delivery content
+    /// </summary>
+    public bool EventIsOnline { get; set; }
+
+    /// <summary>
+    ///     An event ticket: where it is held, when not online
+    /// </summary>
+    public string? EventVenue { get; set; }
 
     /// <summary>
     ///     Gets or sets a value indicating whether this product is marked as new

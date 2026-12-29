@@ -172,6 +172,8 @@ public class GetProductDetailsPageHandler : IRequestHandler<GetProductDetailsPag
 
         #endregion
 
+        model.Event = product.ToEventModel(_dateTimeService);
+
         #region Vendor details
 
         if (_vendorSettings.ShowVendorOnProductDetailsPage)

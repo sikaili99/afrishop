@@ -25,6 +25,14 @@ public class ProductValidator : BaseGrandValidator<ProductModel>
         RuleFor(x => x.ProductTypeId == (int)ProductType.Auction && !x.AvailableEndDateTime.HasValue).Equal(false)
             .WithMessage(translationService.GetResource("Admin.Catalog.Products.Fields.AvailableEndDateTime.Required"));
 
+        When(x => x.CreatorKind.Profile().IsEvent, () =>
+        {
+            RuleFor(x => x.EventStartsOn).NotNull()
+                .WithMessage(translationService.GetResource("Vendor.Creator.Product.EventStartsOn.Required"));
+            RuleFor(x => x.EventVenue).NotEmpty().When(x => !x.EventIsOnline)
+                .WithMessage(translationService.GetResource("Vendor.Creator.Product.EventVenue.Required"));
+        });
+
         When(x => x.ProductTypeId == (int)ProductType.Reservation, () =>
         {
             RuleFor(x => x.Interval).GreaterThan(0)

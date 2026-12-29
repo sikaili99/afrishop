@@ -26,7 +26,8 @@ public sealed record CreatorKindProfile(
     bool IsAvailable,
     bool DeliversFile = false,
     bool DeliversContent = false,
-    bool IsShipped = false);
+    bool IsShipped = false,
+    bool IsEvent = false);
 
 public static class CreatorKindExtensions
 {
@@ -36,7 +37,7 @@ public static class CreatorKindExtensions
             new(CreatorKind.Content, IsAvailable: true, DeliversContent: true),
             new(CreatorKind.Physical, IsAvailable: true, IsShipped: true),
             new(CreatorKind.Course, IsAvailable: false),
-            new(CreatorKind.Ticket, IsAvailable: false),
+            new(CreatorKind.Ticket, IsAvailable: true, IsEvent: true),
             new(CreatorKind.Booking, IsAvailable: false),
             new(CreatorKind.Membership, IsAvailable: false)
         }.ToFrozenDictionary(x => x.Kind);
@@ -53,13 +54,21 @@ public static class CreatorKindExtensions
     public static bool IsAvailable(this CreatorKind kind) => kind.Profile().IsAvailable;
 
     /// <summary>
-    ///     Sets what follows from the product's kind: a file is downloaded and only physical goods are shipped
+    ///     Sets what follows from the product's kind: a file is downloaded, only physical goods are shipped, and an
+    ///     event's tickets are limited to its seats and stop selling when it starts
     /// </summary>
     public static void ApplyCreatorKind(this Product product)
     {
         var profile = product.CreatorKind.Profile();
         product.IsDownload = profile.DeliversFile;
         product.IsShipEnabled = profile.IsShipped;
+        if (!profile.IsEvent) return;
+
+        product.ManageInventoryMethodId = ManageInventoryMethod.ManageStock;
+        product.BackorderModeId = BackorderMode.NoBackorders;
+        product.AllowOutOfStockSubscriptions = false;
+        product.AvailableEndDateTimeUtc = product.EventStartsOnUtc;
+        if (product.EventIsOnline) product.EventVenue = null;
     }
 
     /// <summary>

@@ -523,6 +523,13 @@
                                                     <a href="@Url.RouteUrl("GetDownload", new { orderItemId = item.OrderItemGuid })">@Loc["DownloadableProducts.Fields.Download"]</a>
                                                 </div>
                                             }
+                                            @if (item.Event is { } ev)
+                                            {
+                                                <div class="ticket mt-1" v-pre>
+                                                    <strong>@Loc["Order.Ticket"]</strong>
+                                                    @ev.StartsOn.ToString("dddd d MMMM yyyy, HH:mm") · @(ev.IsOnline ? Loc["Order.Ticket.Online"] : ev.Venue)
+                                                </div>
+                                            }
                                             @if (!string.IsNullOrEmpty(item.DeliveryContentHtml))
                                             {
                                                 @* written by the creator, encoded: never a template *@

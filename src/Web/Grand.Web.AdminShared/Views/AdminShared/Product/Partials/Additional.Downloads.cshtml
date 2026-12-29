@@ -1,4 +1,4 @@
-@using Grand.Domain.Media
+﻿@using Grand.Domain.Media
 @model ProductModel
 @{
     //what the download pickers upload for
@@ -60,5 +60,12 @@
         <admin-field asp-for="DeliveryContent">
             <admin-textarea asp-for="DeliveryContent"/>
         </admin-field>
+    </div>
+</admin-card>
+<admin-card id="group-event" title="@Loc["Vendor.Creator.Product.Event"]">
+    <div class="grand-fields grand-fields--2col">
+        <admin-field asp-for="EventStartsOn"/>
+        <admin-field asp-for="EventVenue"/>
+        <admin-field asp-for="EventIsOnline"/>
     </div>
 </admin-card>
