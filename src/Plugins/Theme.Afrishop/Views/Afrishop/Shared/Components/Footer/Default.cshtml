@@ -1,36 +1,100 @@
 ﻿@model FooterModel
 
 @{
-    var onCreatorPage = ViewContext.RouteData.Values["controller"]?.ToString() == "Catalog" &&
-                        ViewContext.RouteData.Values["action"]?.ToString() == "Vendor";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var onCreatorPage = controller == "Catalog" && action == "Vendor";
+    @* the creator store and the buying pages carry the store, not the platform: one line, like a shop's own site *@
+    var slim = onCreatorPage || controller is "Product" or "Checkout" or "ShoppingCart" or "GatewayPayment" ||
+               (Context.Request.Path.Value ?? "").StartsWith("/payments/", StringComparison.OrdinalIgnoreCase);
+    var copyright = Loc["Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName ?? ""];
+    var socials = new (string? Url, string Icon, string Name)[] {
+        (Model.FacebookLink, "bi-facebook", "Facebook"), (Model.TwitterLink, "bi-twitter-x", "X"),
+        (Model.InstagramLink, "bi-instagram", "Instagram"), (Model.YoutubeLink, "bi-youtube", "YouTube"),
+        (Model.LinkedInLink, "bi-linkedin", "LinkedIn"), (Model.PinterestLink, "bi-pinterest", "Pinterest")
+    };
 }
-<footer class="afs-footer" vue-island>
-    <div class="container afs-footer__row">
-        <div class="afs-footer__left">
-            <span class="copyright" v-pre>@Html.Raw(Loc["Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName ?? ""])</span>
-            @if (onCreatorPage && Model.AllowCustomersToApplyForVendorAccount)
-            {
-                <a class="afs-footer__pill" href="@Url.RouteUrl("ApplyVendorAccount")">
-                    @AfrishopText.Get(Loc, "Theme.Afrishop.Footer.SellToo")
-                    <span class="afs-footer__pill-brand" v-pre>@Model.StoreName</span>
-                </a>
-            }
+@if (slim)
+{
+    <footer class="afs-footer afs-footer--slim" vue-island>
+        <div class="container afs-footer__row">
+            <div class="afs-footer__left">
+                <span class="copyright" v-pre>@Html.Raw(copyright)</span>
+                @if (onCreatorPage && Model.AllowCustomersToApplyForVendorAccount)
+                {
+                    <a class="afs-footer__pill" href="@Url.RouteUrl("ApplyVendorAccount")">
+                        @AfrishopText.Get(Loc, "Theme.Afrishop.Footer.SellToo")
+                        <span class="afs-footer__pill-brand" v-pre>@Model.StoreName</span>
+                    </a>
+                }
+            </div>
+            <nav class="afs-footer__links" aria-label="@Loc["Footer.Information"]">
+                @foreach (var mpage in Model.Pages.Where(x => x.IncludeInFooterRow1))
+                {
+                    <a href="@Url.RouteUrl("Page", new { mpage.SeName })" v-pre>@mpage.Name</a>
+                }
+                <a href="@Url.RouteUrl("ContactUs")">@Loc["ContactUs"]</a>
+            </nav>
         </div>
-        <nav class="afs-footer__links" aria-label="@Loc["Footer.Information"]">
-            @foreach (var mpage in Model.Pages.Where(x => x.IncludeInFooterRow1))
-            {
-                <a href="@Url.RouteUrl("Page", new { mpage.SeName })" v-pre>@mpage.Name</a>
-            }
-            <a href="@Url.RouteUrl("ContactUs")">@Loc["ContactUs"]</a>
-            @if (!onCreatorPage && Model.AllowCustomersToApplyForVendorAccount)
-            {
-                <a href="@Url.RouteUrl("ApplyVendorAccount")">@AfrishopText.Get(Loc, "Theme.Afrishop.StartSelling")</a>
-            }
-            @if (Model.PrivacyPreference)
-            {
-                <button type="button" class="btn btn-link" id="btnPrivacyPreference" @@click="getPrivacyPreference('@Url.RouteUrl("PrivacyPreference")'); return false;">@Loc["PrivacyPreference"]</button>
-            }
-        </nav>
-    </div>
-    @await Component.InvokeAsync("Widget", new { widgetZone = "footer" })
-</footer>
+        @await Component.InvokeAsync("Widget", new { widgetZone = "footer" })
+    </footer>
+}
+else
+{
+    <footer class="afs-footer" vue-island>
+        <div class="container afs-footer__grid">
+            <div class="afs-footer__brand">
+                <a class="afs-wordmark" href="@Url.RouteUrl("HomePage")" v-pre>@Model.StoreName</a>
+                <ul class="afs-footer__socials">
+                    @foreach (var social in socials.Where(x => !string.IsNullOrEmpty(x.Url)))
+                    {
+                        <li><a href="@social.Url" rel="noopener" target="_blank" aria-label="@social.Name"><i class="bi @social.Icon" aria-hidden="true"></i></a></li>
+                    }
+                </ul>
+                <span class="copyright" v-pre>@Html.Raw(copyright)</span>
+            </div>
+            <nav class="afs-footer__col" aria-labelledby="afs-footer-platform">
+                <h2 id="afs-footer-platform" class="afs-footer__head" v-pre>@Model.StoreName</h2>
+                <a href="@Url.RouteUrl("CategoryList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Discover")</a>
+                <a href="@Url.RouteUrl("VendorList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.Title")</a>
+                @if (Model.AllowCustomersToApplyForVendorAccount)
+                {
+                    <a href="@Url.RouteUrl("ApplyVendorAccount")">@AfrishopText.Get(Loc, "Theme.Afrishop.StartSelling")</a>
+                }
+                @foreach (var mpage in Model.Pages.Where(x => x.IncludeInFooterRow3))
+                {
+                    <a href="@Url.RouteUrl("Page", new { mpage.SeName })" v-pre>@mpage.Name</a>
+                }
+            </nav>
+            <nav class="afs-footer__col" aria-labelledby="afs-footer-support">
+                <h2 id="afs-footer-support" class="afs-footer__head">@AfrishopText.Get(Loc, "Theme.Afrishop.Footer.Support")</h2>
+                <a href="@Url.RouteUrl("ContactUs")">@Loc["ContactUs"]</a>
+                <a href="@Url.RouteUrl("CustomerOrders")">@Loc["Account.CustomerOrders"]</a>
+                @if (Model.BlogEnabled)
+                {
+                    <a href="@Url.RouteUrl("Blog")">@Loc["Blog"]</a>
+                }
+                @if (Model.KnowledgebaseEnabled)
+                {
+                    <a href="@Url.RouteUrl("Knowledgebase")">@Loc["Knowledgebase"]</a>
+                }
+                @foreach (var mpage in Model.Pages.Where(x => x.IncludeInFooterRow2))
+                {
+                    <a href="@Url.RouteUrl("Page", new { mpage.SeName })" v-pre>@mpage.Name</a>
+                }
+            </nav>
+            <nav class="afs-footer__col" aria-labelledby="afs-footer-legal">
+                <h2 id="afs-footer-legal" class="afs-footer__head">@AfrishopText.Get(Loc, "Theme.Afrishop.Footer.Legal")</h2>
+                @foreach (var mpage in Model.Pages.Where(x => x.IncludeInFooterRow1))
+                {
+                    <a href="@Url.RouteUrl("Page", new { mpage.SeName })" v-pre>@mpage.Name</a>
+                }
+                @if (Model.PrivacyPreference)
+                {
+                    <button type="button" class="btn btn-link" id="btnPrivacyPreference" @@click="getPrivacyPreference('@Url.RouteUrl("PrivacyPreference")'); return false;">@Loc["PrivacyPreference"]</button>
+                }
+            </nav>
+        </div>
+        @await Component.InvokeAsync("Widget", new { widgetZone = "footer" })
+    </footer>
+}

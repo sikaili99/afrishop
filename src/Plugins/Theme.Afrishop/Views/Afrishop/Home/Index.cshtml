@@ -1,7 +1,5 @@
 ﻿@using Grand.Business.Core.Interfaces.Storage
-@using Grand.Business.Core.Interfaces.Customers
 @inject IPictureService pictureService
-@inject IVendorService vendorService
 @inject SeoSettings seoSettings
 @{
     Layout = "_SingleColumn";
@@ -38,76 +36,115 @@
 }
 
 @{
-    var creators = await vendorService.GetAllVendors(pageSize: 8);
+    var kinds = new (string Key, string Icon, CreatorKind[] Kinds)[] {
+        ("File", "bi-download", [CreatorKind.File]),
+        ("Content", "bi-link-45deg", [CreatorKind.Content]),
+        ("Course", "bi-mortarboard", [CreatorKind.Course, CreatorKind.Membership]),
+        ("Ticket", "bi-ticket-perforated", [CreatorKind.Ticket]),
+        ("Booking", "bi-calendar-check", [CreatorKind.Booking]),
+        ("Physical", "bi-box-seam", [CreatorKind.Physical])
+    };
+    var tools = new (string Key, string Icon)[] {
+        ("Store", "bi-shop"), ("Delivery", "bi-lightning-charge"), ("Price", "bi-currency-exchange"), ("Dashboard", "bi-graph-up")
+    };
+    var methods = new[] { "MTN MoMo", "Airtel Money", "Visa", "Mastercard" };
 }
-<div class="page home-page afs-home custom-container d-flex flex-column mt-0">
+<div class="page home-page afs-landing">
     @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_top" })
-    <section class="afs-hero">
-        <div class="afs-hero__copy">
-            <h1 class="afs-hero__title">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Title")</h1>
-            <p class="afs-hero__lead">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Lead")</p>
-            <div class="afs-hero__actions">
-                <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--brand afs-btn--lg")"/>
-                <a class="afs-btn afs-btn--ghost afs-btn--lg" href="@Url.RouteUrl("CategoryList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Hero.Browse")</a>
-            </div>
-        </div>
-        <ol class="afs-steps">
-            @foreach (var step in new[] { "Upload", "Share", "Paid" })
-            {
-                <li class="afs-step">
-                    <strong>@AfrishopText.Get(Loc, $"Theme.Afrishop.Step.{step}")</strong>
-                    <span>@AfrishopText.Get(Loc, $"Theme.Afrishop.Step.{step}.Text")</span>
-                </li>
-            }
-        </ol>
-    </section>
-    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_categories" })
-    @await Component.InvokeAsync("HomePageCategories")
-    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_products" })
-    @await Component.InvokeAsync("PersonalizedProducts")
-    @await Component.InvokeAsync("CustomerRecommendedProducts")
-    @await Component.InvokeAsync("SuggestedProducts")
-    @await Component.InvokeAsync("HomePageProducts")
-    @await Component.InvokeAsync("HomePageNewProducts")
-    @await Component.InvokeAsync("CategoryFeaturedProducts")
-    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_best_sellers" })
-    @await Component.InvokeAsync("HomePageBestSellers")
-    @if (creators.Any())
-    {
-        <section class="afs-section afs-creators order-90">
-            <div class="afs-section-head">
-                <h2 class="afs-section-title">@AfrishopText.Get(Loc, "Theme.Afrishop.Creators.Title")</h2>
-                <a class="afs-section-link" href="@Url.RouteUrl("VendorList")">@AfrishopText.Get(Loc, "Theme.Afrishop.SeeAll")</a>
-            </div>
-            <div class="afs-creators__grid">
-                @foreach (var creator in creators)
-                {
-                    var avatar = string.IsNullOrEmpty(creator.PictureId) ? null : await pictureService.GetPictureUrl(creator.PictureId, 160);
-                    <a class="afs-creator" href="@Url.RouteUrl("Vendor", new { creator.SeName })">
-                        @if (avatar != null)
-                        {
-                            <img class="afs-avatar" src="@avatar" alt="" loading="lazy"/>
-                        }
-                        else
-                        {
-                            <span class="afs-avatar afs-avatar--initial" aria-hidden="true">@((string.IsNullOrEmpty(creator.Name) ? "?" : creator.Name).Substring(0, 1).ToUpperInvariant())</span>
-                        }
-                        <span class="afs-creator__name">@creator.Name</span>
-                    </a>
-                }
-            </div>
-        </section>
-    }
-    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_blog" })
-    @await Component.InvokeAsync("HomePageBlog")
-    @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_before_news" })
-    @await Component.InvokeAsync("HomePageNews")
-    <section class="afs-sell-band order-100">
-        <div>
-            <h2>@AfrishopText.Get(Loc, "Theme.Afrishop.Band.Title")</h2>
-            <p>@AfrishopText.Get(Loc, "Theme.Afrishop.Band.Text")</p>
-        </div>
+    <section class="afs-landing__hero afs-bleed">
+        <p class="afs-landing__eyebrow">@AfrishopText.Get(Loc, "Theme.Afrishop.Landing.Eyebrow")</p>
+        <h1 class="afs-landing__title">@AfrishopText.Get(Loc, "Theme.Afrishop.Landing.Title")</h1>
+        <p class="afs-landing__lead">@AfrishopText.Get(Loc, "Theme.Afrishop.Landing.Lead")</p>
         <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--light afs-btn--lg")"/>
     </section>
+
+    @await Component.InvokeAsync("CreatorShowcase")
+
+    <section class="afs-landing__section">
+        <h2 class="afs-landing__heading">@AfrishopText.Get(Loc, "Theme.Afrishop.Kinds.Title")</h2>
+        <div class="afs-kinds">
+            @foreach (var kind in kinds)
+            {
+                <div class="afs-kinds__item">
+                    <span class="afs-kinds__icon"><i class="bi @kind.Icon" aria-hidden="true"></i></span>
+                    <h3 class="afs-kinds__name">
+                        @AfrishopText.Get(Loc, $"Theme.Afrishop.Kinds.{kind.Key}")
+                        @if (!kind.Kinds.Any(x => x.IsAvailable()))
+                        {
+                            <span class="afs-kinds__soon">@AfrishopText.Get(Loc, "Theme.Afrishop.Kinds.Soon")</span>
+                        }
+                    </h3>
+                    <p>@AfrishopText.Get(Loc, $"Theme.Afrishop.Kinds.{kind.Key}.Text")</p>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="afs-landing__section">
+        <h2 class="afs-landing__heading">@AfrishopText.Get(Loc, "Theme.Afrishop.Setup.Title")</h2>
+        <div class="afs-setup">
+            <div>
+                <ol class="afs-setup__steps">
+                    @foreach (var step in new[] { "Upload", "Share", "Paid" })
+                    {
+                        <li>
+                            <strong>@AfrishopText.Get(Loc, $"Theme.Afrishop.Setup.{step}")</strong>
+                            <span>@AfrishopText.Get(Loc, $"Theme.Afrishop.Setup.{step}.Text")</span>
+                        </li>
+                    }
+                </ol>
+                <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--brand afs-btn--lg")"/>
+            </div>
+            <div class="afs-setup__art" aria-hidden="true">
+                <div class="afs-setup__panel">
+                    <span class="afs-setup__cover"><i class="bi bi-book"></i></span>
+                    <span class="afs-setup__line"></span>
+                    <span class="afs-setup__line afs-setup__line--short"></span>
+                </div>
+                <div class="afs-setup__toast">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <div>
+                        <strong>@AfrishopText.Get(Loc, "Theme.Afrishop.Setup.Card.Title")</strong>
+                        <span>@AfrishopText.Get(Loc, "Theme.Afrishop.Setup.Card.Text")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="afs-landing__pay afs-bleed">
+        <h2 class="afs-landing__heading">@AfrishopText.Get(Loc, "Theme.Afrishop.Pay.Title")</h2>
+        <p>@AfrishopText.Get(Loc, "Theme.Afrishop.Pay.Text")</p>
+        <ul class="afs-landing__methods">
+            @foreach (var method in methods)
+            {
+                <li>@method</li>
+            }
+        </ul>
+    </section>
+
+    <section class="afs-landing__tools afs-bleed">
+        <h2 class="afs-landing__heading">@AfrishopText.Get(Loc, "Theme.Afrishop.Tools.Title")</h2>
+        <div class="afs-tools">
+            @foreach (var tool in tools)
+            {
+                <div class="afs-tools__card">
+                    <span class="afs-kinds__icon"><i class="bi @tool.Icon" aria-hidden="true"></i></span>
+                    <h3 class="afs-kinds__name">@AfrishopText.Get(Loc, $"Theme.Afrishop.Tools.{tool.Key}")</h3>
+                    <p>@AfrishopText.Get(Loc, $"Theme.Afrishop.Tools.{tool.Key}.Text")</p>
+                </div>
+            }
+        </div>
+    </section>
+
     @await Component.InvokeAsync("Widget", new { widgetZone = "home_page_bottom" })
+
+    <section class="afs-landing__cta">
+        <h2>@AfrishopText.Get(Loc, "Theme.Afrishop.Cta.Title")</h2>
+        <p>@AfrishopText.Get(Loc, "Theme.Afrishop.Cta.Text")</p>
+        <div class="afs-landing__cta-actions">
+            <partial name="Partials/StartSelling" model="@("afs-btn afs-btn--light afs-btn--lg")"/>
+            <a class="afs-btn afs-btn--outline-light afs-btn--lg" href="@Url.RouteUrl("VendorList")">@AfrishopText.Get(Loc, "Theme.Afrishop.Cta.Demo")</a>
+        </div>
+    </section>
 </div>

@@ -1,0 +1,74 @@
+@model CreatorShowcaseModel
+@{
+    var featured = Model.Featured!;
+    static string Initial(string name) => (string.IsNullOrEmpty(name) ? "?" : name).Substring(0, 1).ToUpperInvariant();
+    var tints = new[] { "violet", "sky", "peach", "lemon", "mint", "rose" };
+    var countParts = AfrishopText.Get(Loc, "Theme.Afrishop.Showcase.Count").Split("{0}");
+}
+<section class="afs-showcase">
+    <div class="afs-showcase__card">
+        <div class="afs-showcase__profile">
+            @if (featured.PictureUrl != null)
+            {
+                <img class="afs-avatar afs-avatar--lg" src="@featured.PictureUrl" alt="" loading="lazy">
+            }
+            else
+            {
+                <span class="afs-avatar afs-avatar--initial afs-avatar--lg" aria-hidden="true">@Initial(featured.Name)</span>
+            }
+            <h2 class="afs-showcase__name" v-pre>@featured.Name</h2>
+            @if (!string.IsNullOrEmpty(featured.Description))
+            {
+                <p class="afs-showcase__bio" v-pre>@Html.Raw(featured.Description)</p>
+            }
+            <a class="afs-section-link" href="@Url.RouteUrl("Vendor", new { featured.SeName })">@AfrishopText.Get(Loc, "Theme.Afrishop.Showcase.Visit") <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="afs-showcase__grid">
+            @for (var i = 0; i < Model.Products.Count; i++)
+            {
+                var product = Model.Products[i];
+                var picture = product.DefaultPictureModel.ImageUrl;
+                var hasPicture = !string.IsNullOrEmpty(picture) && !picture.Contains("no-image");
+                <a class="afs-showcase__tile" href="@Url.RouteUrl("Product", new { product.SeName })">
+                    <span class="afs-showcase__media afs-tint--@tints[i % tints.Length]">
+                        @if (hasPicture)
+                        {
+                            <img src="@picture" alt="@product.DefaultPictureModel.AlternateText" loading="lazy">
+                        }
+                        else
+                        {
+                            <i class="bi @(product.CreatorKind == CreatorKind.Content ? "bi-link-45deg" : "bi-file-earmark-arrow-down")" aria-hidden="true"></i>
+                        }
+                    </span>
+                    <span class="afs-showcase__title" v-pre>@product.Name</span>
+                    <span class="afs-showcase__price" v-pre>@product.ProductPrice.Price</span>
+                </a>
+            }
+        </div>
+    </div>
+    <div class="afs-showcase__trust">
+        <div class="afs-stack" aria-hidden="true">
+            @foreach (var creator in Model.Creators)
+            {
+                if (creator.PictureUrl != null)
+                {
+                    <img class="afs-avatar" src="@creator.PictureUrl" alt="" loading="lazy">
+                }
+                else
+                {
+                    <span class="afs-avatar afs-avatar--initial">@Initial(creator.Name)</span>
+                }
+            }
+        </div>
+        <p>
+            @if (Model.CreatorCount == 1)
+            {
+                @AfrishopText.Get(Loc, "Theme.Afrishop.Showcase.CountOne")
+            }
+            else
+            {
+                @countParts[0]<strong>@Model.CreatorCount.ToString("N0")</strong>@(countParts.Length > 1 ? countParts[1] : "")
+            }
+        </p>
+    </div>
+</section>

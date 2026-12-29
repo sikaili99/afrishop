@@ -236,88 +236,6 @@ h1, h2, h3, h4,
     font-weight: 700;
 }
 
-/* ---------- hero ---------- */
-
-.afs-hero {
-    display: grid;
-    gap: 40px;
-    align-items: center;
-    margin-top: 32px;
-    padding: clamp(28px, 5vw, 64px);
-    background: var(--afs-surface);
-    border: 1px solid var(--afs-line);
-    border-radius: 24px;
-}
-
-@media (min-width: 992px) {
-    .afs-hero {
-        grid-template-columns: 1.3fr 1fr;
-    }
-}
-
-.afs-hero__title {
-    max-width: 14ch;
-    margin: 0 0 1rem;
-    font-size: clamp(2.2rem, 1.5rem + 3vw, 3.75rem);
-    font-weight: 700;
-    letter-spacing: -.035em;
-    line-height: 1.04;
-}
-
-.afs-hero__lead {
-    max-width: 46ch;
-    margin-bottom: 1.75rem;
-    color: var(--afs-muted-text);
-    font-size: 1.15rem;
-}
-
-.afs-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-}
-
-.afs-steps {
-    display: grid;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: step;
-}
-
-.afs-step {
-    position: relative;
-    display: grid;
-    gap: 2px;
-    padding: 18px 18px 18px 64px;
-    background: var(--afs-bg);
-    border: 1px solid var(--afs-line);
-    border-radius: var(--afs-radius);
-    counter-increment: step;
-}
-
-.afs-step::before {
-    content: counter(step);
-    position: absolute;
-    top: 50%;
-    left: 18px;
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    margin-top: -16px;
-    background: var(--afs-brand);
-    border-radius: 50%;
-    color: var(--afs-brand-ink);
-    font-weight: 700;
-}
-
-.afs-step span {
-    color: var(--afs-muted-text);
-    font-size: .95rem;
-}
-
 /* ---------- category chips ---------- */
 
 .afs-chips {
@@ -676,32 +594,6 @@ h1, h2, h3, h4,
 .afs-pd__assurances i {
     margin-right: .5rem;
     color: var(--afs-brand);
-}
-
-/* ---------- sell band ---------- */
-
-.afs-sell-band {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 24px;
-    align-items: center;
-    justify-content: space-between;
-    margin: 64px 0 24px;
-    padding: clamp(28px, 4vw, 48px);
-    background: #16181d;
-    border-radius: 24px;
-    color: #fff;
-}
-
-.afs-sell-band h2 {
-    margin: 0 0 .4rem;
-    color: #fff;
-    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem);
-}
-
-.afs-sell-band p {
-    margin: 0;
-    color: #c9ccd3;
 }
 
 .afs-pd__title,
