@@ -17,13 +17,12 @@ public static class AfsKinds
     };
 
     /// <summary>
-    ///     What the platform sells, as the landing page and the header's Features menu list it: courses and memberships
-    ///     are one entry
+    ///     What the platform sells, as the landing page and the header's Features menu list it
     /// </summary>
     public static IReadOnlyList<(string Key, CreatorKind[] Kinds)> Groups { get; } = [
         ("File", [CreatorKind.File]),
         ("Content", [CreatorKind.Content]),
-        ("Course", [CreatorKind.Course, CreatorKind.Membership]),
+        ("OnlineCourse", [CreatorKind.Course]),
         ("Ticket", [CreatorKind.Ticket]),
         ("Booking", [CreatorKind.Booking]),
         ("Physical", [CreatorKind.Physical])

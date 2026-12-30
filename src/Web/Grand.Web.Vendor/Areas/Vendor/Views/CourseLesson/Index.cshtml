@@ -1,0 +1,74 @@
+@using Grand.Domain.Courses
+@model IList<CourseSubject>
+@{
+    var product = (Grand.Domain.Catalog.Product)ViewBag.Product;
+    var sections = Model;
+    var lessons = (IList<CourseLesson>)ViewBag.Lessons;
+    ViewBag.Title = Loc["Vendor.Creator.Course.Lessons"];
+}
+<admin-page title="@product.Name" icon="bi-mortarboard" meta="@Loc["Vendor.Creator.Course.Lessons"]"
+            back-url="@Url.Action("Edit", "Product", new { id = product.Id })" back-text="@Loc["Vendor.Creator.Course.BackToProduct"]">
+    <p class="text-muted mb-3">@Loc["Vendor.Creator.Course.LessonsHint"]</p>
+    @foreach (var part in sections)
+    {
+        var inSection = lessons.Where(x => x.SubjectId == part.Id).ToList();
+        <div class="creator-section border rounded-3 p-3 mb-3">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <form method="post" asp-controller="CourseLesson" asp-action="RenameSection" class="d-flex gap-2 flex-grow-1">
+                    <input type="hidden" name="productId" value="@product.Id"/>
+                    <input type="hidden" name="sectionId" value="@part.Id"/>
+                    <input name="name" value="@part.Name" class="form-control fw-semibold" aria-label="@Loc["Vendor.Creator.Course.SectionName"]" maxlength="200"/>
+                    <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap">@Loc["Vendor.Creator.Course.Rename"]</button>
+                </form>
+                @if (inSection.Count == 0)
+                {
+                    <form method="post" asp-controller="CourseLesson" asp-action="DeleteSection">
+                        <input type="hidden" name="productId" value="@product.Id"/>
+                        <input type="hidden" name="sectionId" value="@part.Id"/>
+                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@Loc["Vendor.Creator.Course.DeleteSection"]"><i class="bi bi-trash"></i></button>
+                    </form>
+                }
+            </div>
+            @if (inSection.Count > 0)
+            {
+                <ol class="list-group list-group-numbered mb-2">
+                    @for (var i = 0; i < inSection.Count; i++)
+                    {
+                        var lesson = inSection[i];
+                        <li class="list-group-item d-flex align-items-center gap-2">
+                            <span class="flex-grow-1">
+                                <a href="@Url.Action("Lesson", "CourseLesson", new { productId = product.Id, id = lesson.Id })">@lesson.Name</a>
+                                @if (!string.IsNullOrEmpty(lesson.VideoFile))
+                                {
+                                    <i class="bi bi-play-circle text-muted ms-1" title="@Loc["Vendor.Creator.Course.HasVideo"]"></i>
+                                }
+                                @if (!string.IsNullOrEmpty(lesson.AttachmentId))
+                                {
+                                    <i class="bi bi-paperclip text-muted" title="@Loc["Vendor.Creator.Course.HasFile"]"></i>
+                                }
+                                @if (!lesson.Published)
+                                {
+                                    <span class="badge text-bg-secondary ms-1">@Loc["Vendor.Creator.Course.Draft"]</span>
+                                }
+                            </span>
+                            <form method="post" asp-controller="CourseLesson" asp-action="MoveLesson" class="d-inline">
+                                <input type="hidden" name="productId" value="@product.Id"/>
+                                <input type="hidden" name="id" value="@lesson.Id"/>
+                                <button type="submit" name="up" value="true" class="btn btn-link btn-sm p-1" disabled="@(i == 0)" aria-label="@Loc["Vendor.Creator.Course.MoveUp"]"><i class="bi bi-arrow-up"></i></button>
+                                <button type="submit" name="up" value="false" class="btn btn-link btn-sm p-1" disabled="@(i == inSection.Count - 1)" aria-label="@Loc["Vendor.Creator.Course.MoveDown"]"><i class="bi bi-arrow-down"></i></button>
+                            </form>
+                        </li>
+                    }
+                </ol>
+            }
+            <a class="btn btn-outline-primary btn-sm" href="@Url.Action("Lesson", "CourseLesson", new { productId = product.Id, subjectId = part.Id })">
+                <i class="bi bi-plus-lg"></i> @Loc["Vendor.Creator.Course.AddLesson"]
+            </a>
+        </div>
+    }
+    <form method="post" asp-controller="CourseLesson" asp-action="AddSection" class="d-flex gap-2">
+        <input type="hidden" name="productId" value="@product.Id"/>
+        <input name="name" class="form-control" placeholder="@Loc["Vendor.Creator.Course.SectionPlaceholder"]" aria-label="@Loc["Vendor.Creator.Course.SectionName"]" maxlength="200" required/>
+        <button type="submit" class="btn btn-primary text-nowrap"><i class="bi bi-plus-lg"></i> @Loc["Vendor.Creator.Course.AddSection"]</button>
+    </form>
+</admin-page>

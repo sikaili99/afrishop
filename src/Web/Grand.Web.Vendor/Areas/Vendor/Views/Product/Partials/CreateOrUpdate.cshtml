@@ -48,6 +48,16 @@
                 </content>
             </tabstrip-item>
         }
+        @if (kind.HasLessons)
+        {
+            <tabstrip-item text="@Loc["Vendor.Creator.Course.Lessons"]" tab-index="10">
+                <content>
+                    <div>
+                        <partial name="Partials/Additional.Lessons" model="Model"/>
+                    </div>
+                </content>
+            </tabstrip-item>
+        }
         @if (kind.IsBooking)
         {
             <tabstrip-item text="@Loc["Vendor.Creator.Product.Booking"]" tab-index="9">

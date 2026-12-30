@@ -1,0 +1,37 @@
+@using Grand.Business.Core.Interfaces.Catalog.Products
+@using Grand.Business.Core.Interfaces.Marketing.Courses
+@inject IProductCourseService ProductCourseService
+@inject ICourseSubjectService SubjectService
+@inject ICourseLessonService LessonService
+@model ProductModel
+@{
+    var saved = !string.IsNullOrEmpty(Model.Id);
+    var course = saved ? await ProductCourseService.GetCourseByProductId(Model.Id!) : null;
+    var sections = course != null ? (await SubjectService.GetByCourseId(course.Id)).OrderBy(x => x.DisplayOrder).ToList() : [];
+    var lessons = course != null ? await LessonService.GetByCourseId(course.Id) : [];
+}
+<admin-card id="group-creator-lessons" title="@Loc["Vendor.Creator.Course.Lessons"]">
+    <p class="text-muted mb-3">@Loc["Vendor.Creator.Course.LessonsHint"]</p>
+    @if (!saved)
+    {
+        <div class="alert alert-info d-flex align-items-center gap-2 mb-0">
+            <i class="bi bi-info-circle"></i>
+            <span>@Loc["Vendor.Creator.Course.SaveFirst"]</span>
+        </div>
+    }
+    else
+    {
+        @if (sections.Count > 0)
+        {
+            <ul class="list-unstyled mb-3">
+                @foreach (var part in sections)
+                {
+                    <li class="mb-1"><strong>@part.Name</strong> <span class="text-muted">· @string.Format(Loc["Vendor.Creator.Course.LessonCount"], lessons.Count(x => x.SubjectId == part.Id))</span></li>
+                }
+            </ul>
+        }
+        <a class="btn btn-primary" href="@Url.Action("Index", "CourseLesson", new { productId = Model.Id })">
+            <i class="bi bi-mortarboard"></i> @Loc["Vendor.Creator.Course.Manage"]
+        </a>
+    }
+</admin-card>

@@ -28,7 +28,8 @@ public sealed record CreatorKindProfile(
     bool DeliversContent = false,
     bool IsShipped = false,
     bool IsEvent = false,
-    bool IsBooking = false);
+    bool IsBooking = false,
+    bool HasLessons = false);
 
 public static class CreatorKindExtensions
 {
@@ -37,7 +38,7 @@ public static class CreatorKindExtensions
             new(CreatorKind.File, IsAvailable: true, DeliversFile: true),
             new(CreatorKind.Content, IsAvailable: true, DeliversContent: true),
             new(CreatorKind.Physical, IsAvailable: true, IsShipped: true),
-            new(CreatorKind.Course, IsAvailable: false),
+            new(CreatorKind.Course, IsAvailable: true, HasLessons: true),
             new(CreatorKind.Ticket, IsAvailable: true, IsEvent: true),
             new(CreatorKind.Booking, IsAvailable: true, IsBooking: true),
             new(CreatorKind.Membership, IsAvailable: false)

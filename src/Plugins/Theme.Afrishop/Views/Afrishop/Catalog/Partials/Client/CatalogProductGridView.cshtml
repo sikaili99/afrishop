@@ -23,6 +23,7 @@
             <span v-else-if="product.CreatorKind === 10" class="afs-kind"><i class="bi bi-link-45deg" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Kind.Content")</span>
             <span v-else-if="product.CreatorKind === 20" class="afs-kind"><i class="bi bi-box-seam" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Kind.Physical")</span>
             <span v-else-if="product.CreatorKind === 40" class="afs-kind"><i class="bi bi-ticket-perforated" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Kind.Ticket")</span>
+            <span v-else-if="product.CreatorKind === 30" class="afs-kind"><i class="bi bi-mortarboard" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Kind.Course")</span>
             <span v-else-if="product.CreatorKind === 50" class="afs-kind"><i class="bi bi-calendar-check" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Kind.Booking")</span>
             <span v-if="product.ProductType == 40" class="afs-badge afs-badge--auction">@AfrishopText.Get(Loc, "Theme.Afrishop.Badge.Auction")</span>
             <span v-else-if="product.ProductPrice.OldPrice" class="afs-badge afs-badge--sale">@AfrishopText.Get(Loc, "Theme.Afrishop.Badge.Sale")</span>

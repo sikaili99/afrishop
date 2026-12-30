@@ -1,0 +1,71 @@
+@using Grand.Domain.Media
+@using Grand.Web.AdminShared.Models.Courses
+@model CourseLessonModel
+@{
+    string productId = ViewBag.ProductId;
+    var isNew = string.IsNullOrEmpty(Model.Id);
+    ViewBag.Title = isNew ? Loc["Vendor.Creator.Course.AddLesson"] : Model.Name;
+    ViewData["DownloadType"] = DownloadType.Product;
+    ViewData["ReferenceId"] = productId;
+    ViewData["Grand.DownloadEditor.DisableUrl"] = true;
+}
+<form asp-controller="CourseLesson" asp-action="Lesson" method="post" id="lesson-form">
+    <input type="hidden" name="productId" value="@productId"/>
+    <input asp-for="Id" type="hidden"/>
+    <input asp-for="CourseId" type="hidden"/>
+    <admin-page title="@(isNew ? Loc["Vendor.Creator.Course.AddLesson"] : Model.Name)" icon="bi-play-btn" meta="@ViewBag.ProductName"
+                back-url="@Url.Action("Index", new { productId })" back-text="@Loc["Vendor.Creator.Course.BackToLessons"]">
+        <page-actions>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @Loc["Vendor.Creator.Course.SaveLesson"]</button>
+        </page-actions>
+        <div asp-validation-summary="All"></div>
+        <admin-card>
+            <div class="grand-fields grand-fields--2col">
+                <div class="form-group">
+                    <label class="form-label" asp-for="Name">@Loc["Vendor.Creator.Course.LessonName"]</label>
+                    <input asp-for="Name" class="form-control" required maxlength="400"/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="SubjectId">@Loc["Vendor.Creator.Course.Section"]</label>
+                    <select asp-for="SubjectId" asp-items="Model.AvailableSubjects" class="form-select" required>
+                        <option value="">@Loc["Vendor.Creator.Course.ChooseSection"]</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" asp-for="ShortDescription">@Loc["Vendor.Creator.Course.LessonSummary"]</label>
+                <textarea asp-for="ShortDescription" class="form-control" rows="2"></textarea>
+            </div>
+            <admin-field asp-for="Description" asp-template="Editor"/>
+        </admin-card>
+        <admin-card title="@Loc["Vendor.Creator.Course.Media"]">
+            <div class="grand-fields grand-fields--2col">
+                <div class="form-group">
+                    <label class="form-label">@Loc["Vendor.Creator.Course.Video"]</label>
+                    <admin-input asp-for="VideoFile"/>
+                    <small class="form-text text-muted">@Loc["Vendor.Creator.Course.VideoHint"]</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">@Loc["Vendor.Creator.Course.File"]</label>
+                    <admin-input asp-for="AttachmentId"/>
+                    <small class="form-text text-muted">@Loc["Vendor.Creator.Course.FileHint"]</small>
+                </div>
+            </div>
+        </admin-card>
+        <admin-card>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" asp-for="Published"/>
+                <label class="form-check-label" asp-for="Published">@Loc["Vendor.Creator.Course.Published"]</label>
+            </div>
+            <small class="form-text text-muted">@Loc["Vendor.Creator.Course.PublishedHint"]</small>
+        </admin-card>
+    </admin-page>
+</form>
+@if (!isNew)
+{
+    <form asp-controller="CourseLesson" asp-action="DeleteLesson" method="post" class="mt-3">
+        <input type="hidden" name="productId" value="@productId"/>
+        <input type="hidden" name="id" value="@Model.Id"/>
+        <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> @Loc["Vendor.Creator.Course.DeleteLesson"]</button>
+    </form>
+}

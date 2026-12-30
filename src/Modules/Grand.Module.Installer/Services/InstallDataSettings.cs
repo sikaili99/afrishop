@@ -3,6 +3,7 @@ using Grand.Domain.Blogs;
 using Grand.Domain.Catalog;
 using Grand.Domain.Cms;
 using Grand.Domain.Common;
+using Grand.Domain.Courses;
 using Grand.Domain.Customers;
 using Grand.Domain.Directory;
 using Grand.Domain.Knowledgebase;
@@ -42,6 +43,9 @@ public partial class InstallationService
             DisplayBlogMenu = true,
             DisplayContactUsMenu = true
         });
+
+        //a buyer who paid as a guest opens the course they bought from the same browser, and keeps it by registering
+        await _settingRepository.SaveSetting(new CourseSettings { AllowGuestsToAccessCourse = true });
 
         await _settingRepository.SaveSetting(new PdfSettings {
             LogoPictureId = "",
