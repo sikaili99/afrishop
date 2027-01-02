@@ -1,6 +1,10 @@
-@model ProductModel
+﻿@model ProductModel
 <admin-card id="group-delivery" title="@Loc["Vendor.Creator.Product.Delivery"]">
     <p class="text-muted mb-3">@Loc["Vendor.Creator.Product.DeliveryHint"]</p>
+    @if (Model.CreatorKind.Profile().IsMembership)
+    {
+        <div class="alert alert-info">@Loc["Vendor.Creator.Membership.Billing"]</div>
+    }
     <div class="grand-fields">
         <admin-field asp-for="DeliveryContent">
             <admin-textarea asp-for="DeliveryContent"/>

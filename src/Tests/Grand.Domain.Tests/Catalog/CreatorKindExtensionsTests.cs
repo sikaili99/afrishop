@@ -67,6 +67,34 @@ public class CreatorKindExtensionsTests
     }
 
     [TestMethod]
+    public void ApplyCreatorKind_Membership_IsBilledEveryMonthUntilCancelled()
+    {
+        var product = new Product {
+            CreatorKind = CreatorKind.Membership, RecurringCycleLength = 3,
+            RecurringCyclePeriodId = RecurringCyclePeriod.Years, RecurringTotalCycles = 5
+        };
+
+        product.ApplyCreatorKind();
+
+        Assert.IsTrue(product.IsRecurring);
+        Assert.AreEqual(1, product.RecurringCycleLength);
+        Assert.AreEqual(RecurringCyclePeriod.Months, product.RecurringCyclePeriodId);
+        Assert.AreEqual(0, product.RecurringTotalCycles);
+        Assert.IsFalse(product.IsDownload);
+        Assert.IsFalse(product.IsShipEnabled);
+    }
+
+    [TestMethod]
+    public void ApplyCreatorKind_OtherKinds_AreChargedOnce()
+    {
+        var product = new Product { CreatorKind = CreatorKind.Content, IsRecurring = true };
+
+        product.ApplyCreatorKind();
+
+        Assert.IsFalse(product.IsRecurring);
+    }
+
+    [TestMethod]
     public void ApplyCreatorKind_Booking_IsSoldBySlots()
     {
         var product = new Product { CreatorKind = CreatorKind.Booking, Interval = 30, IntervalUnitId = IntervalUnit.Minute };
@@ -99,9 +127,8 @@ public class CreatorKindExtensionsTests
     [TestMethod]
     public void OnlyKindsWithWhatTheyDeliverBuiltCanBePicked()
     {
-        CollectionAssert.AreEqual(new[] { CreatorKind.File, CreatorKind.Content, CreatorKind.Physical, CreatorKind.Course, CreatorKind.Ticket, CreatorKind.Booking },
+        CollectionAssert.AreEqual(new[] { CreatorKind.File, CreatorKind.Content, CreatorKind.Physical, CreatorKind.Course, CreatorKind.Ticket, CreatorKind.Booking, CreatorKind.Membership },
             CreatorKindExtensions.Available.ToArray());
-        Assert.IsFalse(CreatorKind.Membership.IsAvailable());
         Assert.IsFalse(((CreatorKind)999).IsAvailable());
     }
 

@@ -630,3 +630,9 @@
     text-decoration: none;
     white-space: nowrap;
 }
+
+.afs-pd__cycle {
+    margin: .25rem 0 0;
+    font-size: .875rem;
+    color: var(--afs-muted-text);
+}

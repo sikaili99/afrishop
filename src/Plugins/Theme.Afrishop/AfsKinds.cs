@@ -1,4 +1,4 @@
-using Grand.Domain.Catalog;
+﻿using Grand.Domain.Catalog;
 
 namespace Theme.Afrishop;
 
@@ -10,7 +10,8 @@ public static class AfsKinds
     public static string Icon(CreatorKind? kind) => kind switch {
         CreatorKind.Content => "bi-link-45deg",
         CreatorKind.Physical => "bi-box-seam",
-        CreatorKind.Course or CreatorKind.Membership => "bi-mortarboard",
+        CreatorKind.Course => "bi-mortarboard",
+        CreatorKind.Membership => "bi-people",
         CreatorKind.Ticket => "bi-ticket-perforated",
         CreatorKind.Booking => "bi-calendar-check",
         _ => "bi-download"
@@ -22,7 +23,7 @@ public static class AfsKinds
     public static IReadOnlyList<(string Key, CreatorKind[] Kinds)> Groups { get; } = [
         ("File", [CreatorKind.File]),
         ("Content", [CreatorKind.Content]),
-        ("OnlineCourse", [CreatorKind.Course]),
+        ("Course", [CreatorKind.Course, CreatorKind.Membership]),
         ("Ticket", [CreatorKind.Ticket]),
         ("Booking", [CreatorKind.Booking]),
         ("Physical", [CreatorKind.Physical])

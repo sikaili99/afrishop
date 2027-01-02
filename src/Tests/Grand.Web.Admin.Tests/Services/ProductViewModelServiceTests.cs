@@ -1165,7 +1165,7 @@ public class ProductViewModelServiceTests
     public async Task InsertProductModel_VendorScope_AKindNotOpenYetBecomesAFile()
     {
         _scopeMock.Setup(s => s.DefaultVendorId).Returns("vendor1");
-        var model = new ProductModel { Name = "Test product", CreatorKind = CreatorKind.Membership };
+        var model = new ProductModel { Name = "Test product", CreatorKind = (CreatorKind)999 };
 
         var product = await _productViewModelService.InsertProductModel(model);
 

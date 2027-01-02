@@ -1,4 +1,4 @@
-using System.Collections.Frozen;
+﻿using System.Collections.Frozen;
 
 namespace Grand.Domain.Catalog;
 
@@ -29,7 +29,8 @@ public sealed record CreatorKindProfile(
     bool IsShipped = false,
     bool IsEvent = false,
     bool IsBooking = false,
-    bool HasLessons = false);
+    bool HasLessons = false,
+    bool IsMembership = false);
 
 public static class CreatorKindExtensions
 {
@@ -41,7 +42,7 @@ public static class CreatorKindExtensions
             new(CreatorKind.Course, IsAvailable: true, HasLessons: true),
             new(CreatorKind.Ticket, IsAvailable: true, IsEvent: true),
             new(CreatorKind.Booking, IsAvailable: true, IsBooking: true),
-            new(CreatorKind.Membership, IsAvailable: false)
+            new(CreatorKind.Membership, IsAvailable: true, DeliversContent: true, IsMembership: true)
         }.ToFrozenDictionary(x => x.Kind);
 
     /// <summary>
@@ -58,13 +59,20 @@ public static class CreatorKindExtensions
     /// <summary>
     ///     Sets what follows from the product's kind: a file is downloaded, only physical goods are shipped, a booking
     ///     is sold by the slots of its calendar, and an event's tickets are limited to its seats and stop selling when it
-    ///     starts
+    ///     starts. A membership is billed every month until the buyer cancels it.
     /// </summary>
     public static void ApplyCreatorKind(this Product product)
     {
         var profile = product.CreatorKind.Profile();
         product.IsDownload = profile.DeliversFile;
         product.IsShipEnabled = profile.IsShipped;
+        product.IsRecurring = profile.IsMembership;
+        if (profile.IsMembership)
+        {
+            product.RecurringCycleLength = 1;
+            product.RecurringCyclePeriodId = RecurringCyclePeriod.Months;
+            product.RecurringTotalCycles = 0;
+        }
         if (profile.IsBooking)
         {
             product.ProductTypeId = ProductType.Reservation;

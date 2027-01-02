@@ -1,4 +1,4 @@
-using System.Net.Mail;
+﻿using System.Net.Mail;
 using Afrishop.Payments.Gateways;
 using Afrishop.Payments.Infrastructure;
 using Afrishop.Payments.Services;
@@ -63,7 +63,8 @@ public partial class CheckoutController
         if (model.PaymentRequired)
         {
             model.PaymentOptions = await PaymentOptions(cart, currency, country);
-            if (model.PaymentOptions.All(o => o.Channel != PaymentChannel.MobileMoney) &&
+            model.IsSubscription = await _recurringPaymentService.HasRecurringProducts(cart);
+            if (!model.IsSubscription && model.PaymentOptions.All(o => o.Channel != PaymentChannel.MobileMoney) &&
                 await MobileMoneyCurrency(currency, country) is { } local)
             {
                 model.MobileMoneyCurrencyCode = local.CurrencyCode;

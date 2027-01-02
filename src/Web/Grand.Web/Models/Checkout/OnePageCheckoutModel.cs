@@ -1,4 +1,4 @@
-using Afrishop.Payments.Gateways;
+﻿using Afrishop.Payments.Gateways;
 using Grand.Web.Models.ShoppingCart;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -14,6 +14,11 @@ public class OnePageCheckoutModel
     public bool PaymentRequired { get; set; }
     public IList<SelectListItem> Countries { get; set; } = new List<SelectListItem>();
     public IList<OnePagePaymentOption> PaymentOptions { get; set; } = new List<OnePagePaymentOption>();
+
+    /// <summary>
+    ///     Set when the cart holds a membership: it is billed every cycle, so only a method that charges cycles pays it
+    /// </summary>
+    public bool IsSubscription { get; set; }
 
     /// <summary>
     ///     Set when mobile money is not taken in the buyer's currency but is in their country's: offered as a switch

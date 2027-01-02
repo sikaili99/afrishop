@@ -1,4 +1,4 @@
-@using Afrishop.Payments.Gateways
+﻿@using Afrishop.Payments.Gateways
 @inject IPageHeadBuilder pagebuilder
 @model OnePageCheckoutModel
 @{
@@ -68,7 +68,11 @@
             {
                 <section class="afs-checkout__card">
                     <h2 class="afs-checkout__heading">@Loc["Checkout.OnePage.HowToPay"]</h2>
-                    @if (noOptions)
+                    @if (Model.IsSubscription)
+                    {
+                        <p class="afs-checkout__note">@(noOptions ? Loc["Checkout.OnePage.NoSubscriptionMethod"] : Loc["Checkout.OnePage.SubscriptionNote"])</p>
+                    }
+                    else if (noOptions)
                     {
                         <p class="afs-checkout__note">@string.Format(Loc["Checkout.OnePage.NoPaymentMethod"], Model.CurrencyCode)</p>
                     }

@@ -1,5 +1,6 @@
-using Grand.Business.Core.Extensions;
+﻿using Grand.Business.Core.Extensions;
 using Grand.Business.Core.Interfaces.Catalog.Products;
+using Grand.Business.Core.Queries.Checkout.Orders;
 using Grand.Domain.Orders;
 using Grand.Mediator;
 using Grand.Web.Extensions;
@@ -15,9 +16,12 @@ public class GetCheckoutCompletedHandler : IRequestHandler<GetCheckoutCompleted,
 {
     private readonly IProductService _productService;
 
-    public GetCheckoutCompletedHandler(IProductService productService)
+    private readonly IMediator _mediator;
+
+    public GetCheckoutCompletedHandler(IProductService productService, IMediator mediator)
     {
         _productService = productService;
+        _mediator = mediator;
     }
 
     public async Task<CheckoutCompletedModel> Handle(GetCheckoutCompleted request, CancellationToken cancellationToken)
@@ -37,7 +41,10 @@ public class GetCheckoutCompletedHandler : IRequestHandler<GetCheckoutCompleted,
             if (!string.IsNullOrWhiteSpace(product.DeliveryContent))
                 model.Deliveries.Add(new CheckoutCompletedModel.DeliveryItem {
                     ProductName = productName,
-                    ContentHtml = order.IsDeliveryContentAllowed(product) ? product.DeliveryContent.ToDeliveryHtml() : null
+                    ContentHtml = order.IsDeliveryContentAllowed(product) && (!product.IsRecurring ||
+                                  await _mediator.Send(new HasMembershipAccessQuery { Order = order }, cancellationToken))
+                        ? product.DeliveryContent.ToDeliveryHtml()
+                        : null
                 });
 
             if (product.IsDownload)

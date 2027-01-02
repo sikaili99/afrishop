@@ -507,7 +507,9 @@ public class GetOrderDetailsHandler : IRequestHandler<GetOrderDetails, OrderDeta
             //downloadable products
             if (request.Order.IsDownloadAllowed(orderItem, product))
                 orderItemModel.DownloadId = product.DownloadId;
-            if (request.Order.IsDeliveryContentAllowed(product))
+            //a membership shows its content while the buyer's membership lasts
+            if (request.Order.IsDeliveryContentAllowed(product) && (!product.IsRecurring ||
+                    await _mediator.Send(new HasMembershipAccessQuery { Order = request.Order })))
                 orderItemModel.DeliveryContentHtml = product.DeliveryContent.ToDeliveryHtml();
             orderItemModel.Event = product.ToEventModel(_dateTimeService);
             if (request.Order.IsLicenseDownloadAllowed(orderItem, product))

@@ -156,6 +156,10 @@
                                     @{
                                         <partial name="Partials/Prices" model="Model.ProductPrice"/>
                                     }
+                                    @if (Model.CreatorKind == CreatorKind.Membership)
+                                    {
+                                        <p class="afs-pd__cycle">@AfrishopText.Get(Loc, "Theme.Afrishop.Product.MembershipCycle")</p>
+                                    }
                                 </div>
                             </div>
                             <!--delivery-->
@@ -227,6 +231,10 @@
                                             ? string.Format(AfrishopText.Get(Loc, "Theme.Afrishop.Product.DeliveryFee"), Model.AdditionalShippingChargeStr)
                                             : AfrishopText.Get(Loc, "Theme.Afrishop.Product.SentToYou");
                                         <li v-pre><i class="bi bi-truck" aria-hidden="true"></i>@delivery</li>
+                                    }
+                                    else if (Model.CreatorKind == CreatorKind.Membership)
+                                    {
+                                        <li><i class="bi bi-people" aria-hidden="true"></i>@AfrishopText.Get(Loc, "Theme.Afrishop.Product.MembershipInstant")</li>
                                     }
                                     else if (Model.CreatorKind == CreatorKind.Course)
                                     {

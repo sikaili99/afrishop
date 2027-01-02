@@ -1020,6 +1020,11 @@ public partial class CheckoutController : BasePublicController
     [NonAction]
     private async Task<string?> GetPaymentMethodRefusal(IList<ShoppingCartItem> cart, string? paymentMethod)
     {
+        //a membership or other product billed in cycles is paid only with a method that charges every cycle
+        if (!string.IsNullOrEmpty(paymentMethod) && await _recurringPaymentService.HasRecurringProducts(cart) &&
+            !await _paymentService.SupportRecurringPayment(paymentMethod))
+            return _translationService.GetResource("Checkout.RecurringPayment.NoPaymentMethod");
+
         var evaluation = await _orderPlacementService.Evaluate(cart, _contextAccessor.CalculationContext(),
             _contextAccessor.WorkContext.WorkingLanguage, paymentMethod, HttpContext.RequestAborted);
         if (evaluation.Decision == OrderPlacementDecision.Block)
