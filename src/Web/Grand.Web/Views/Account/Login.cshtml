@@ -29,157 +29,94 @@ else if (Model.ExternalSignInUnavailable)
 }
 else
 {
-    <div class="page login-page" vue-island="login">
-        <h2 class="generalTitle text-center mt-3">@Loc["Account.Login.Welcome"]</h2>
-        <div cols="12">
-            <div class="my-3">
-                @* login main block *@
-                <div class="col-12 mx-lg-0 mx-auto mt-3">
-                    <validation-observer v-slot="{ handleSubmit }">
-                        <form asp-route="Login" asp-route-returnurl="@HtmlExtensions.HtmlEncodeSafe(Context.Request.Query["ReturnUrl"])" ref="form" v-on:submit.prevent="handleSubmit(formSubmit)" method="post">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h3 class="h5 mb-0 text-center">
-                                        @Loc["Account.Login.ReturningCustomer"]
-                                    </h3>
-                                </div>
-                                <div class="card-body">
-                                    <div asp-validation-summary="All" class="message-error w-100 pb-0 text-center"></div>
-                                    <div class="col-12 form-group mb-0">
-                                        @if (Model.UsernamesEnabled)
-                                        {
-                                            <div class="row form-group">
-                                                <div class="col-12 col-lg-3 d-flex align-items-start justify-content-sm-start">
-                                                    <label asp-for="Username" class="col-form-label">@Loc["Account.Login.Fields.UserName"]:</label>
-                                                </div>
-                                                <div class="col-lg-9 col-12">
-                                                    <validation-provider tag="div" rules="required" name="UserName" v-slot="{ errors, classes }">
-                                                        <input asp-for="Username" autocomplete="username" v-model="login.Username" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Login.Fields.UserName.Required"]/>
-                                                        <span class="field-validation-error">{{ errors[0] }}</span>
-                                                        <span asp-validation-for="Username"></span>
-                                                    </validation-provider>
-                                                </div>
-                                            </div>
-                                        }
-                                        else
-                                        {
-                                            <div class="row form-group">
-                                                <div class="col-lg-3 col-12 d-flex align-items-start justify-content-start">
-                                                    <label asp-for="Email" class="col-form-label">@Loc["Account.Login.Fields.Email"]:</label>
-                                                </div>
-                                                <div class="col-lg-9 col-12">
-                                                    <validation-provider tag="div" rules="required|email" name="Email" v-slot="{ errors, classes }">
-                                                        <input asp-for="Email" autocomplete="email" v-model="login.Email" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-email=@Loc["Common.WrongEmail"] data-val-required=@Loc["Account.Login.Fields.Email.Required"]/>
-                                                        <span class="field-validation-error">{{ errors[0] }}</span>
-                                                        <span asp-validation-for="Email"></span>
-                                                    </validation-provider>
-
-                                                </div>
-                                            </div>
-                                        }
-                                        <div class="row form-group">
-                                            <div class="col-lg-3 col-12 d-flex align-items-center justify-content-start">
-                                                <label asp-for="Password" class="col-form-label">@Loc["Account.Login.Fields.Password"]:</label>
-                                            </div>
-                                            <div class="col-lg-9 col-12">
-                                                <validation-provider tag="div" rules="required" name="Password" v-slot="{ errors, classes }">
-                                                    <input asp-for="Password" v-model="login.Password" v-bind:class="[classes , 'form-control']" autocomplete="current-password" data-val-required=@Loc["Account.Login.Fields.Password.Required"]/>
-                                                    <span class="field-validation-error">{{ errors[0] }}</span>
-                                                    <span asp-validation-for="Password"></span>
-                                                </validation-provider>
-                                            </div>
-                                        </div>
-                                        <div class="inputs d-flex flex-sm-row flex-column justify-content-center">
-                                            <label class="form-check">
-                                                <input class="form-check-input" asp-for="RememberMe"/>
-                                                <input class="form-check-label" name="RememberMe" type="hidden" value="false">
-                                                <span class="form-check-label"></span>
-                                                <span class="custom-control-description">@Loc["Account.Login.Fields.RememberMe"]</span>
-                                            </label>
-                                            @if (storeAccess != StoreAccess.Closed)
-                                            {
-                                                <span class="ms-3 forgot-password">
-                                                    <a asp-route="PasswordRecovery">@Loc["Account.Login.ForgotPassword"]</a>
-                                                </span>
-                                            }
-                                        </div>
-                                        @if (Model.DisplayCaptcha)
-                                        {
-                                            <div class="captcha-box">
-                                                <captcha/>
-                                            </div>
-                                        }
-                                    </div>
-                                </div>
-                                <div class="card-footer">
-                                    <div class="buttons text-center">
-                                        <button class="btn btn-info login-button px-4" type="submit">@Loc["Account.Login.LoginButton"]</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-                    </validation-observer>
-                    <div class="external-authentication row mx-lg-0 mx-auto mt-3">
-                        @await Component.InvokeAsync("ExternalMethods")
-                    </div>
-                </div>
-                @if (storeAccess == StoreAccess.Closed)
-                {
-                    @* a closed store signs in staff only: registration, password recovery and guest orders lead to Store closed *@
-                }
-                else if (Model.CheckoutAsGuest)
-                {
-                    <div class="col-12 new-wrapper checkout-as-guest-or-register-block mt-3 mx-lg-0 mx-auto">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3 class="h5 mb-0 text-center">
-                                    @Loc["Account.Login.CheckoutAsGuestOrRegister"]
-                                </h3>
-                            </div>
-                            <div class="card-body text-center">
-                                <div class="row text">
-                                    <div class="col-12">
-                                        @await Component.InvokeAsync("PageBlock", new { systemName = "CheckoutAsGuestOrRegister" })
-                                    </div>
-                                </div>
-                                <div class="btn-group buttons text-center mt-1 areYouGuest">
-                                    <button class="btn btn-secondary checkout-as-guest-button" onclick="location.href='@Url.RouteUrl("Checkout")'">
-                                        @Loc["Account.Login.CheckoutAsGuest"]
-                                    </button>
-                                    <button class="btn btn-secondary register-button" onclick="location.href='@registerUrl'">
-                                        @Loc["Account.Register"]
-                                    </button>
-                                </div>
-                            </div>
+    <script defer asp-location="Footer" asp-src="/theme/script/public.auth.js" asp-order="300" asp-append-version="true"></script>
+    <div class="page login-page afs-auth" vue-island="login">
+        <div class="afs-auth__card">
+            <h1 class="afs-auth__title">@Loc["Account.Login.Title"]</h1>
+            @if (storeAccess != StoreAccess.Closed)
+            {
+                <p class="afs-auth__lead">@Loc["Account.Login.NewCustomer"] <a href="@registerUrl">@Loc["Account.Login.CreateAccount"]</a></p>
+            }
+            <validation-observer v-slot="{ handleSubmit }">
+                <form asp-route="Login" asp-route-returnurl="@HtmlExtensions.HtmlEncodeSafe(Context.Request.Query["ReturnUrl"])" ref="form" v-on:submit.prevent="handleSubmit(formSubmit)" method="post">
+                    <div asp-validation-summary="All" class="message-error"></div>
+                    @if (Model.UsernamesEnabled)
+                    {
+                        <div class="afs-auth__field">
+                            <validation-provider tag="div" rules="required" name="UserName" v-slot="{ errors, classes }">
+                                <label asp-for="Username">@Loc["Account.Login.Fields.UserName"]</label>
+                                <input asp-for="Username" autocomplete="username" v-model="login.Username" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Login.Fields.UserName.Required"]/>
+                                <span class="field-validation-error">{{ errors[0] }}</span>
+                                <span asp-validation-for="Username"></span>
+                            </validation-provider>
                         </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="col-12 mx-lg-0 mx-auto mt-3">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="text-center generalMarginSupporter">
-                                    @Loc["Account.Login.NewCustomer"]
-                                </div>
-                                <div class="d-inline-flex align-items-center justify-content-center w-100">
-                                    <a class="btn btn-info ms-3 register-button px-5" href="@registerUrl">
-                                        @Loc["Account.Register"]
-                                    </a>
-                                </div>
-                            </div>
+                    }
+                    else
+                    {
+                        <div class="afs-auth__field">
+                            <validation-provider tag="div" rules="required|email" name="Email" v-slot="{ errors, classes }">
+                                <label asp-for="Email">@Loc["Account.Login.Fields.Email"]</label>
+                                <input asp-for="Email" autocomplete="email" v-model="login.Email" v-bind:class="[classes , 'form-control']" autofocus="autofocus" placeholder="@Loc["Account.Fields.Email.Placeholder"]" data-val-email=@Loc["Common.WrongEmail"] data-val-required=@Loc["Account.Login.Fields.Email.Required"]/>
+                                <span class="field-validation-error">{{ errors[0] }}</span>
+                                <span asp-validation-for="Email"></span>
+                            </validation-provider>
                         </div>
+                    }
+                    <div class="afs-auth__field">
+                        <validation-provider tag="div" rules="required" name="Password" v-slot="{ errors, classes }">
+                            <div class="afs-auth__label-row">
+                                <label asp-for="Password">@Loc["Account.Login.Fields.Password"]</label>
+                                @if (storeAccess != StoreAccess.Closed)
+                                {
+                                    <a asp-route="PasswordRecovery" class="forgot-password">@Loc["Account.Login.ForgotPassword"]</a>
+                                }
+                            </div>
+                            <div class="afs-password">
+                                <input asp-for="Password" v-model="login.Password" v-bind:class="[classes , 'form-control']" autocomplete="current-password" data-val-required=@Loc["Account.Login.Fields.Password.Required"]/>
+                                <button type="button" class="afs-password__toggle" data-afs-reveal aria-controls="Password" aria-pressed="false" data-show="@Loc["Account.Password.Show"]" data-hide="@Loc["Account.Password.Hide"]">@Loc["Account.Password.Show"]</button>
+                            </div>
+                            <span class="field-validation-error">{{ errors[0] }}</span>
+                            <span asp-validation-for="Password"></span>
+                        </validation-provider>
                     </div>
-                }
-                @* the guest order pages need a store the customer may browse *@
-                @if (Model.DisplayGuestOrderLink && storeAccess == StoreAccess.Open)
-                {
-                    <div class="col-12 mx-lg-0 mx-auto mt-3 text-center guest-order-link">
-                        <a asp-route="GuestOrder">@Loc["Account.Login.GuestOrder"]</a>
-                    </div>
-                }
+                    <label class="form-check afs-auth__check">
+                        <input class="form-check-input" asp-for="RememberMe"/>
+                        <input class="form-check-label" name="RememberMe" type="hidden" value="false">
+                        <span class="form-check-label"></span>
+                        <span class="custom-control-description">@Loc["Account.Login.Fields.RememberMe"]</span>
+                    </label>
+                    @if (Model.DisplayCaptcha)
+                    {
+                        <div class="captcha-box">
+                            <captcha/>
+                        </div>
+                    }
+                    <button class="afs-btn afs-btn--brand afs-auth__submit login-button" type="submit">@Loc["Account.Login.LoginButton"]</button>
+                </form>
+            </validation-observer>
+            <div class="afs-auth__external external-authentication">
+                <p class="afs-auth__or"><span>@Loc["Account.Login.OrContinueWith"]</span></p>
+                @await Component.InvokeAsync("ExternalMethods")
             </div>
         </div>
+        @if (storeAccess != StoreAccess.Closed && Model.CheckoutAsGuest)
+        {
+            <div class="afs-auth__card afs-auth__card--quiet checkout-as-guest-or-register-block">
+                <h2 class="afs-auth__subtitle">@Loc["Account.Login.CheckoutAsGuestOrRegister"]</h2>
+                @await Component.InvokeAsync("PageBlock", new { systemName = "CheckoutAsGuestOrRegister" })
+                <div class="afs-auth__actions">
+                    <a class="afs-btn afs-btn--brand checkout-as-guest-button" href="@Url.RouteUrl("Checkout")">@Loc["Account.Login.CheckoutAsGuest"]</a>
+                    <a class="afs-btn afs-btn--ghost register-button" href="@registerUrl">@Loc["Account.Register"]</a>
+                </div>
+            </div>
+        }
+        @* the guest order pages need a store the customer may browse *@
+        @if (Model.DisplayGuestOrderLink && storeAccess == StoreAccess.Open)
+        {
+            <p class="afs-auth__foot guest-order-link">
+                <a asp-route="GuestOrder">@Loc["Account.Login.GuestOrder"]</a>
+            </p>
+        }
     </div>
 }
 @if (!Model.ExternalSignInUnavailable)

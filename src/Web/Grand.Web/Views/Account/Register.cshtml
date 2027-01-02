@@ -1,20 +1,31 @@
 ﻿@model RegisterModel
 @inject IPageHeadBuilder pagebuilder
+@inject Grand.Domain.Customers.CustomerSettings customerSettings
 @{
     Layout = "_GuestAccount";
     //title
     pagebuilder.AddTitleParts(Loc["Title.Register"]);
+
+    //the checklist under the password shows the store's own rule, worded for the usual "at least n characters"
+    var passwordRule = customerSettings.PasswordRegularExpression;
+    var minLength = passwordRule is null ? null : System.Text.RegularExpressions.Regex.Match(passwordRule, @"^\^\.\{(\d+),\}\$$");
+    var passwordRuleText = minLength is { Success: true }
+        ? string.Format(Loc["Account.Password.MinLength"], minLength.Groups[1].Value)
+        : Loc["Account.Password.MeetsRule"].Value;
 }
+<script defer asp-location="Footer" asp-src="/theme/script/public.auth.js" asp-order="300" asp-append-version="true"></script>
 @if (Model.CountryEnabled && Model.StateProvinceEnabled)
 {
 }
 
 
 @*a plain element to mount on: the view's outermost node is a Vue component*@
-<div class="registration-page-island" vue-island="customer">
+<div class="registration-page-island afs-auth" vue-island="customer">
 <validation-observer v-slot="{ handleSubmit }">
-<form asp-route="Register" asp-route-returnurl="@HtmlExtensions.HtmlEncodeSafe(Context.Request.Query["ReturnUrl"])" method="post" ref="form" v-on:submit.prevent="handleSubmit(formSubmit)">
+<form asp-route="Register" asp-route-returnurl="@HtmlExtensions.HtmlEncodeSafe(Context.Request.Query["ReturnUrl"])" method="post" ref="form" v-on:submit.prevent="handleSubmit(formSubmit)" class="afs-auth__card">
 <div class="page registration-page">
+<h1 class="afs-auth__title">@Loc["Account.Register.Title"]</h1>
+<p class="afs-auth__lead">@Loc["Account.Register.HaveAccount"] <a href="@Url.RouteUrl("Login", new { returnUrl = Context.Request.Query["returnUrl"] })">@Loc["Account.Register.LogIn"]</a></p>
 <div asp-validation-summary="All" class="message-error"></div>
 @if (Model.ExternalRegistration)
 {
@@ -23,16 +34,14 @@
         <a href="@Url.RouteUrl("RegisterExternalCancel")" class="btn btn-sm btn-outline-secondary">@Loc["Account.Register.External.Cancel"]</a>
     </div>
 }
-<div class="card my-3">
-    <div class="card-header">
-        <h3 class="h5 mb-0">@Loc["Account.YourPersonalDetails"]</h3>
-    </div>
+<div class="card afs-auth__plain">
+    <h2 class="visually-hidden">@Loc["Account.YourPersonalDetails"]</h2>
     <div class="card-body">
         @if (Model.GenderEnabled)
         {
             <div class="row">
                 <div class="col-lg-3 col-sm-12">
-                    <span>@Loc["Account.Fields.Gender"]:</span>
+                    <span>@Loc["Account.Fields.Gender"]</span>
                 </div>
             </div>
             <fieldset class="gender px-3">
@@ -52,12 +61,12 @@
             </fieldset>
         }
         <div class="row">
-            <fieldset class="col-sm-6 col-12 form-group">
+            <fieldset class="col-6 form-group">
                 <legend class="visually-hidden">@Loc["account.fields.firstname"]</legend>
                 @if (Model.FirstLastNameRequired)
                 {
                     <validation-provider tag="div" rules="required" name="FirstName" v-slot="{ errors, classes }">
-                        <label asp-for="FirstName" class="col-form-label">@Loc["Account.Fields.FirstName"]:</label>
+                        <label asp-for="FirstName" class="col-form-label">@Loc["Account.Fields.FirstName"]</label>
                         <span class="required">*</span>
                         <input asp-for="FirstName" autocomplete="given-name" v-model="customer.FirstName" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Fields.FirstName.Required"]/>
                         <span class="field-validation-error">{{ errors[0] }}</span>
@@ -66,16 +75,16 @@
                 }
                 else
                 {
-                    <label asp-for="FirstName" class="col-form-label">@Loc["Account.Fields.FirstName"]:</label>
+                    <label asp-for="FirstName" class="col-form-label">@Loc["Account.Fields.FirstName"]</label>
                     <input asp-for="FirstName" autocomplete="given-name" class="form-control"/>
                 }
             </fieldset>
-            <fieldset class="col-sm-6 col-12 form-group">
+            <fieldset class="col-6 form-group">
                 <legend class="visually-hidden">@Loc["account.fields.lastname"]</legend>
                 @if (Model.FirstLastNameRequired)
                 {
                     <validation-provider tag="div" rules="required" name="LastName" v-slot="{ errors, classes }">
-                        <label asp-for="LastName" class="col-form-label">@Loc["Account.Fields.LastName"]:</label>
+                        <label asp-for="LastName" class="col-form-label">@Loc["Account.Fields.LastName"]</label>
                         <span class="required">*</span>
                         <input asp-for="LastName" autocomplete="family-name" v-model="customer.LastName" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Fields.LastName.Required"]/>
                         <span class="field-validation-error">{{ errors[0] }}</span>
@@ -84,7 +93,7 @@
                 }
                 else
                 {
-                    <label asp-for="LastName" class="col-form-label">@Loc["Account.Fields.LastName"]:</label>
+                    <label asp-for="LastName" class="col-form-label">@Loc["Account.Fields.LastName"]</label>
                     <input asp-for="LastName" autocomplete="family-name" class="form-control"/>
                 }
             </fieldset>
@@ -95,7 +104,7 @@
             <fieldset class="form-group date-of-birth col-sm-12">
                 <legend class="visually-hidden">@Loc["Account.Fields.DateOfBirth"]</legend>
                 <div class="row">
-                    <span class="col-form-label col-12 py-0 px-0">@Loc["Account.Fields.DateOfBirth"]:<span class="required">*</span></span>
+                    <span class="col-form-label col-12 py-0 px-0">@Loc["Account.Fields.DateOfBirth"]<span class="required">*</span></span>
                     <date-picker-dropdown control-day="@Html.IdFor(x => x.DateOfBirthDay)"
                                           control-month="@Html.IdFor(x => x.DateOfBirthMonth)"
                                           control-year="@Html.IdFor(x => x.DateOfBirthYear)"
@@ -117,9 +126,9 @@
         <fieldset class="form-group mail">
             <legend class="visually-hidden">@Loc["account.fields.email"]</legend>
             <validation-provider tag="div" rules="required" name="Email" v-slot="{ errors, classes }">
-                <label asp-for="Email" class="col-form-label">@Loc["Account.Fields.Email"]:</label>
+                <label asp-for="Email" class="col-form-label">@Loc["Account.Fields.Email"]</label>
                 <span class="required">*</span>
-                <input asp-for="Email" autocomplete="email" v-model="customer.Email" v-bind:class="[classes , 'form-control']" autofocus="autofocus" readonly="@Model.ExternalRegistration" data-val-email=@Loc["Common.WrongEmail"] data-val-required=@Loc["Account.Fields.Email.Required"]/>
+                <input asp-for="Email" autocomplete="email" v-model="customer.Email" placeholder="@Loc["Account.Fields.Email.Placeholder"]" v-bind:class="[classes , 'form-control']" autofocus="autofocus" readonly="@Model.ExternalRegistration" data-val-email=@Loc["Common.WrongEmail"] data-val-required=@Loc["Account.Fields.Email.Required"]/>
                 <span class="field-validation-error">{{ errors[0] }}</span>
                 <span asp-validation-for="Email"></span>
             </validation-provider>
@@ -129,7 +138,7 @@
         {
             <div class="form-group row">
                 <div class="col-12">
-                    <label asp-for="Username" class="col-form-label">@Loc["Account.Fields.Username"]:</label>
+                    <label asp-for="Username" class="col-form-label">@Loc["Account.Fields.Username"]</label>
                     <span class="required">*</span>
                 </div>
                 <div class="col-12">
@@ -159,7 +168,7 @@
                 @if (Model.CompanyRequired)
                 {
                     <validation-provider tag="div" rules="required" name="Company" v-slot="{ errors, classes }">
-                        <label asp-for="Company" class="col-form-label">@Loc["Account.Fields.Company"]:</label>
+                        <label asp-for="Company" class="col-form-label">@Loc["Account.Fields.Company"]</label>
                         <span class="required">*</span>
                         <input asp-for="Company" autocomplete="organization" v-model="customer.Company" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Fields.Company.Required"]/>
                         <span class="field-validation-error">{{ errors[0] }}</span>
@@ -168,7 +177,7 @@
                 }
                 else
                 {
-                    <label asp-for="Company" class="col-form-label">@Loc["Account.Fields.Company"]:</label>
+                    <label asp-for="Company" class="col-form-label">@Loc["Account.Fields.Company"]</label>
                     <input asp-for="Company" autocomplete="organization" class="form-control"/>
                     <span asp-validation-for="Company"></span>
                 }
@@ -181,7 +190,7 @@
     <div class="card mb-3">
         <div class="card-body">
             <div class="form-group">
-                <label asp-for="VatNumber" class="col-form-label">@Loc["Account.Fields.VatNumber"]:</label>
+                <label asp-for="VatNumber" class="col-form-label">@Loc["Account.Fields.VatNumber"]</label>
                 <input asp-for="VatNumber" class="form-control"/>
                 <span class="vat-note">
                     <em>@Loc["Account.Fields.VatNumber.Note"]</em>
@@ -212,7 +221,7 @@
                         @if (Model.StreetAddressRequired)
                         {
                             <validation-provider tag="div" rules="required" name="StreetAddress" v-slot="{ errors, classes }">
-                                <label asp-for="StreetAddress" class="col-form-label">@Loc["Account.Fields.StreetAddress"]:</label>
+                                <label asp-for="StreetAddress" class="col-form-label">@Loc["Account.Fields.StreetAddress"]</label>
                                 <span class="required">*</span>
                                 <input asp-for="StreetAddress" autocomplete="address-line1" v-model="customer.StreetAddress" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Fields.StreetAddress.Required"]/>
                                 <span class="field-validation-error">{{ errors[0] }}</span>
@@ -221,7 +230,7 @@
                         }
                         else
                         {
-                            <label asp-for="StreetAddress" class="col-form-label">@Loc["Account.Fields.StreetAddress"]:</label>
+                            <label asp-for="StreetAddress" class="col-form-label">@Loc["Account.Fields.StreetAddress"]</label>
                             <input asp-for="StreetAddress" autocomplete="address-line1" class="form-control"/>
                             <span asp-validation-for="StreetAddress"></span>
                         }
@@ -234,7 +243,7 @@
                         @if (Model.StreetAddress2Required)
                         {
                             <validation-provider tag="div" rules="required" name="StreetAddress2" v-slot="{ errors, classes }">
-                                <label asp-for="StreetAddress2" class="col-form-label">@Loc["Account.Fields.StreetAddress2"]:</label>
+                                <label asp-for="StreetAddress2" class="col-form-label">@Loc["Account.Fields.StreetAddress2"]</label>
                                 <span class="required">*</span>
                                 <input asp-for="StreetAddress2" autocomplete="address-line2" v-model="customer.StreetAddress2" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Fields.StreetAddress2.Required"]/>
                                 <span class="field-validation-error">{{ errors[0] }}</span>
@@ -243,7 +252,7 @@
                         }
                         else
                         {
-                            <label asp-for="StreetAddress2" class="col-form-label">@Loc["Account.Fields.StreetAddress2"]:</label>
+                            <label asp-for="StreetAddress2" class="col-form-label">@Loc["Account.Fields.StreetAddress2"]</label>
                             <input asp-for="StreetAddress2" autocomplete="address-line2" class="form-control"/>
                             <span asp-validation-for="StreetAddress2"></span>
                         }
@@ -256,7 +265,7 @@
                         @if (Model.ZipPostalCodeRequired)
                         {
                             <validation-provider tag="div" rules="required" name="ZipPostalCode" v-slot="{ errors, classes }">
-                                <label asp-for="ZipPostalCode" class="col-form-label">@Loc["Account.Fields.ZipPostalCode"]:</label>
+                                <label asp-for="ZipPostalCode" class="col-form-label">@Loc["Account.Fields.ZipPostalCode"]</label>
                                 <span class="required">*</span>
                                 <input asp-for="ZipPostalCode" autocomplete="postal-code" v-model="customer.ZipPostalCode" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Fields.ZipPostalCode.Required"]/>
                                 <span class="field-validation-error">{{ errors[0] }}</span>
@@ -265,7 +274,7 @@
                         }
                         else
                         {
-                            <label asp-for="ZipPostalCode" class="col-form-label">@Loc["Account.Fields.ZipPostalCode"]:</label>
+                            <label asp-for="ZipPostalCode" class="col-form-label">@Loc["Account.Fields.ZipPostalCode"]</label>
                             <input asp-for="ZipPostalCode" autocomplete="postal-code" class="form-control"/>
                             <span asp-validation-for="ZipPostalCode"></span>
                         }
@@ -278,7 +287,7 @@
                         @if (Model.CityRequired)
                         {
                             <validation-provider tag="div" rules="required" name="City" v-slot="{ errors, classes }">
-                                <label asp-for="City" class="col-form-label">@Loc["Account.Fields.City"]:</label>
+                                <label asp-for="City" class="col-form-label">@Loc["Account.Fields.City"]</label>
                                 <span class="required">*</span>
                                 <input asp-for="City" autocomplete="address-level2" v-model="customer.City" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Fields.City.Required"]/>
                                 <span class="field-validation-error">{{ errors[0] }}</span>
@@ -287,7 +296,7 @@
                         }
                         else
                         {
-                            <label asp-for="City" class="col-form-label">@Loc["Account.Fields.City"]:</label>
+                            <label asp-for="City" class="col-form-label">@Loc["Account.Fields.City"]</label>
                             <input asp-for="City" autocomplete="address-level2" class="form-control"/>
                             <span asp-validation-for="City"></span>
                         }
@@ -300,7 +309,7 @@
                         @if (Model.CountryRequired)
                         {
                             <validation-provider tag="div" rules="required" name="CountryId" v-slot="{ errors, classes }">
-                                <label asp-for="CountryId" class="col-form-label">@Loc["Account.Fields.Country"]:</label>
+                                <label asp-for="CountryId" class="col-form-label">@Loc["Account.Fields.Country"]</label>
                                 <span class="required">*</span>
                                 <select asp-for="CountryId" autocomplete="country" asp-items="Model.AvailableCountries" data-val-required=@Loc["Account.Fields.Country.Required"] v-bind:class="[classes , 'form-control form-select']" v-model="customer.CountryId">
                                 </select>
@@ -310,7 +319,7 @@
                         }
                         else
                         {
-                            <label asp-for="CountryId" class="col-form-label">@Loc["Account.Fields.Country"]:</label>
+                            <label asp-for="CountryId" class="col-form-label">@Loc["Account.Fields.Country"]</label>
                             <select asp-for="CountryId" autocomplete="country" class="form-select form-control" asp-items="Model.AvailableCountries" v-pre></select>
                             <span asp-validation-for="CountryId"></span>
                         }
@@ -321,7 +330,7 @@
                     <fieldset class="form-group col-12 col-sm-6">
                         <legend class="visually-hidden">@Loc["account.fields.stateprovince"]</legend>
                         <validation-provider tag="div" rules="required" name="StateProvinceId" v-slot="{ errors, classes }">
-                            <label asp-for="StateProvinceId" class="col-form-label">@Loc["Account.Fields.StateProvince"]:</label>
+                            <label asp-for="StateProvinceId" class="col-form-label">@Loc["Account.Fields.StateProvince"]</label>
                             <span class="required">*</span>
                             <select asp-for="StateProvinceId" autocomplete="address-level1" data-val-required="@Loc["Address.Fields.StateProvince.Required"]" v-bind:class="[classes , 'form-control form-select']" v-model="customer.StateProvinceId">
                                 <option v-for="s in customer.AvailableStates" :key="s.id" :value="s.id">{{s.name}}</option>
@@ -352,7 +361,7 @@
                         @if (Model.PhoneRequired)
                         {
                             <validation-provider tag="div" rules="required" name="Phone" v-slot="{ errors, classes }">
-                                <label asp-for="Phone" class="col-form-label">@Loc["Account.Fields.Phone"]:</label>
+                                <label asp-for="Phone" class="col-form-label">@Loc["Account.Fields.Phone"]</label>
                                 <span class="required">*</span>
                                 <input asp-for="Phone" autocomplete="tel" v-model="customer.Phone" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Fields.Phone.Required"]/>
                                 <span class="field-validation-error">{{ errors[0] }}</span>
@@ -361,7 +370,7 @@
                         }
                         else
                         {
-                            <label asp-for="Phone" class="col-form-label">@Loc["Account.Fields.Phone"]:</label>
+                            <label asp-for="Phone" class="col-form-label">@Loc["Account.Fields.Phone"]</label>
                             <input asp-for="Phone" autocomplete="tel" class="form-control"/>
                             <span asp-validation-for="Phone"></span>
                         }
@@ -374,7 +383,7 @@
                         @if (Model.FaxRequired)
                         {
                             <validation-provider tag="div" rules="required" name="Fax" v-slot="{ errors, classes }">
-                                <label asp-for="Fax" class="col-form-label">@Loc["Account.Fields.Fax"]:</label>
+                                <label asp-for="Fax" class="col-form-label">@Loc["Account.Fields.Fax"]</label>
                                 <span class="required">*</span>
                                 <input asp-for="Fax" v-model="customer.Fax" v-bind:class="[classes , 'form-control']" autofocus="autofocus" data-val-required=@Loc["Account.Fields.Fax.Required"]/>
                                 <span class="field-validation-error">{{ errors[0] }}</span>
@@ -383,7 +392,7 @@
                         }
                         else
                         {
-                            <label asp-for="Fax" class="col-form-label">@Loc["Account.Fields.Fax"]:</label>
+                            <label asp-for="Fax" class="col-form-label">@Loc["Account.Fields.Fax"]</label>
                             <input asp-for="Fax" class="form-control"/>
                             <span asp-validation-for="Fax"></span>
                         }
@@ -404,7 +413,7 @@
             @if (Model.NewsletterEnabled)
             {
                 <div class="form-group">
-                    <label for="Newsletter" class="ms-1 form-check">
+                    <label for="Newsletter" class="form-check">
                         <input class="form-check-input" asp-for="Newsletter"/>
                         <span class="form-check-label">@Loc["account.fields.newsletter"]</span>
                         <span class="visually-hidden">@Loc["account.fields.newsletter"]</span>
@@ -420,28 +429,38 @@
         </div>
     </div>
 }
-<div class="card mb-3" hidden="@(Model.ExternalConnects && !Model.DisplayCaptcha)">
+<div class="card afs-auth__plain" hidden="@(Model.ExternalConnects && !Model.DisplayCaptcha)">
     @if (!Model.ExternalConnects || Model.DisplayCaptcha)
     {
-        <div class="card-header">
-            <h3 class="h5 mb-0">@Loc["Account.YourPassword"]</h3>
-        </div>
+        <h2 class="visually-hidden">@Loc["Account.YourPassword"]</h2>
     }
     <div class="card-body">
         @if (!Model.ExternalConnects)
         {
             <div class="form-group">
                 <validation-provider tag="div" vid="customer.Password" rules="required" v-slot="{ errors, classes }">
-                    <label asp-for="Password" class="col-form-label">@Loc["Account.Fields.Password"]:</label>
-                    <input asp-for="Password" v-model="customer.Password" v-bind:class="[classes , 'form-control']" autocomplete="new-password" data-val-required=@Loc["Account.Fields.Password.Required"]/>
+                    <label asp-for="Password" class="col-form-label">@Loc["Account.Fields.Password"]</label>
+                    <div class="afs-password">
+                        <input asp-for="Password" v-model="customer.Password" v-bind:class="[classes , 'form-control']" autocomplete="new-password" aria-describedby="password-rules" data-val-required=@Loc["Account.Fields.Password.Required"]/>
+                        <button type="button" class="afs-password__toggle" data-afs-reveal aria-controls="Password" aria-pressed="false" data-show="@Loc["Account.Password.Show"]" data-hide="@Loc["Account.Password.Hide"]">@Loc["Account.Password.Show"]</button>
+                    </div>
                     <span class="field-validation-error">{{ errors[0] }}</span>
                     <span asp-validation-for="Password"></span>
+                    @if (!string.IsNullOrEmpty(passwordRule))
+                    {
+                        <ul class="afs-password__rules" id="password-rules" v-pre data-afs-rules="Password" data-pattern="@passwordRule">
+                            <li data-rule>@passwordRuleText</li>
+                        </ul>
+                    }
                 </validation-provider>
             </div>
             <div class="form-group">
                 <validation-provider tag="div" vid="customer.ConfirmPassword" rules="required|confirmed:@@customer.Password" v-slot="{ errors, classes }">
-                    <label asp-for="ConfirmPassword" class="col-form-label">@Loc["Account.Fields.ConfirmPassword"]:</label>
-                    <input asp-for="ConfirmPassword" v-model="customer.ConfirmPassword" v-bind:class="[classes , 'form-control']" autocomplete="new-password" data-val-equalto=@Loc["Account.Fields.Password.EnteredPasswordsDoNotMatch"] data-val-required=@Loc["Account.Fields.Password.Required"]/>
+                    <label asp-for="ConfirmPassword" class="col-form-label">@Loc["Account.Fields.ConfirmPassword"]</label>
+                    <div class="afs-password">
+                        <input asp-for="ConfirmPassword" v-model="customer.ConfirmPassword" v-bind:class="[classes , 'form-control']" autocomplete="new-password" data-val-equalto=@Loc["Account.Fields.Password.EnteredPasswordsDoNotMatch"] data-val-required=@Loc["Account.Fields.Password.Required"]/>
+                        <button type="button" class="afs-password__toggle" data-afs-reveal aria-controls="ConfirmPassword" aria-pressed="false" data-show="@Loc["Account.Password.Show"]" data-hide="@Loc["Account.Password.Hide"]">@Loc["Account.Password.Show"]</button>
+                    </div>
                     <span class="field-validation-error">{{ errors[0] }}</span>
                     <span asp-validation-for="ConfirmPassword"></span>
                 </validation-provider>
@@ -471,7 +490,14 @@
     </validation-provider>
 }
 </div>
-<input type="submit" id="register-button" class="btn btn-secondary register-next-step-button my-3" value="@Loc["Account.Register.Button"]"/>
+<button type="submit" id="register-button" class="afs-btn afs-btn--brand afs-auth__submit register-next-step-button">@Loc["Account.Register.Button"]</button>
+@if (!Model.ExternalRegistration)
+{
+    <div class="afs-auth__external external-authentication">
+        <p class="afs-auth__or"><span>@Loc["Account.Register.Or"]</span></p>
+        @await Component.InvokeAsync("ExternalMethods")
+    </div>
+}
 </form>
 </validation-observer>
 </div>
